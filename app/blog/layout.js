@@ -2,9 +2,14 @@ import Logo from "@/components/Logo";
 import ThemeToggle from "@/components/ThemeToggle";
 import ColorThemeSwitcher from "@/components/ColorThemeSwitcher";
 import { getBusinessInfo } from "@/lib/businessInfo";
+import { getHomeLayout } from "@/lib/homeLayout";
 
 export default async function BlogLayout({ children }) {
-  const business = await getBusinessInfo();
+  const [business, homeLayout] = await Promise.all([getBusinessInfo(), getHomeLayout()]);
+  // Mirrors app/page.js's sectionMaxW: Home Page Layout's "Fill browser width" toggle is a
+  // site-wide content-width setting, not home-page-only, so this page's <main> respects it too.
+  // The header <nav> stays at max-w-6xl regardless, same as the home page's own header.
+  const mainMaxW = homeLayout.contentWidth === "fill" ? "max-w-none" : "max-w-4xl";
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-10 border-b border-border bg-background/80 backdrop-blur">
@@ -26,7 +31,7 @@ export default async function BlogLayout({ children }) {
         </nav>
       </header>
 
-      <main className="mx-auto max-w-4xl px-6 py-16">{children}</main>
+      <main className={`mx-auto ${mainMaxW} px-6 py-16`}>{children}</main>
 
       <footer className="border-t border-border py-8 text-center text-sm text-muted">
         <a href="/" className="hover:text-foreground">
