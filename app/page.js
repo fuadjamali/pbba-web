@@ -449,6 +449,7 @@ export default async function Home({ searchParams }) {
           only status "Active" partners shown) */}
       {partnersEnabled && partnerItems.length > 0 && (
         <section
+          id="partners"
           className="border-b border-border bg-surface-alt py-12"
           style={{ order: sectionOrder.trustedBy }}
         >
