@@ -455,29 +455,27 @@ export default async function Home({ searchParams }) {
         >
           <div className={`mx-auto ${sectionMaxW} px-6 text-center`}>
             <p className="text-sm font-medium text-muted">{partners.heading}</p>
-            <div className="mt-8 grid grid-cols-2 items-center gap-8 sm:grid-cols-3 md:grid-cols-5">
-              {partnerItems.map((partner) =>
-                partner.logo ? (
-                  // Admin-editable image source — plain <img>, same reasoning as
-                  // products/blog/reviews.
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    key={partner.id}
-                    src={partner.logo}
-                    alt={partner.name}
-                    title={partner.name}
-                    className="mx-auto h-8 w-24 object-contain opacity-70"
-                  />
-                ) : (
-                  <div
-                    key={partner.id}
-                    className="mx-auto flex h-8 w-24 items-center justify-center px-1 text-center text-xs font-medium leading-tight text-muted opacity-70"
-                    title={partner.name}
-                  >
-                    {partner.name}
-                  </div>
-                )
-              )}
+            <div className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3">
+              {partnerItems.map((partner) => (
+                <div key={partner.id} className="flex flex-col items-center">
+                  {partner.logo ? (
+                    // Admin-editable image source — plain <img>, same reasoning as
+                    // products/blog/reviews.
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={partner.logo}
+                      alt={partner.name}
+                      className="h-10 w-24 object-contain opacity-90"
+                    />
+                  ) : (
+                    <div className="h-10 w-24 rounded bg-gray-200 dark:bg-gray-700 opacity-90" />
+                  )}
+                  <p className="mt-3 font-semibold text-foreground">{partner.name}</p>
+                  {partner.description && (
+                    <p className="mt-1 text-sm text-muted">{partner.description}</p>
+                  )}
+                </div>
+              ))}
             </div>
           </div>
         </section>
