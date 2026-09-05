@@ -1,6 +1,6 @@
 # Work Log
 
-Reconstructed from the full commit history (`git log`, 81 commits, 2026-08-11 to present) —
+Reconstructed from the full commit history (`git log`, 91 commits, 2026-08-11 to present) —
 **not a real timer**. Methodology: commits on the same date within 60 minutes of each other are
 grouped into one working session; each session gets a 20-minute buffer before its first commit
 and 10 minutes after its last (time spent before the first save and wrapping up after the last);
@@ -12,6 +12,36 @@ no timestamp trail for the clustering to see. Days flagged ⚠️ below contain 
 that almost certainly represents more real work than its cluster's estimate shows. Treat every
 number here as a floor, not a precise record — useful for a rough sense of where the time went,
 not for billing to the hour.
+
+## 2026-09-05 (~2h 46m, likely much more) ⚠️
+
+- **20:30 – 21:14** (~44m, commits only) — badly floored: this window's two generic commits
+  ("some changes done", "update claude.md") are the only git trace of what was actually a full
+  site rebrand — renamed the entire codebase and all content from "falcon-web"/"Falcon Web
+  Suite" to "swap-web" across 42 files (package.json, Docker, env samples, storage keys, docs,
+  mockups, marketing collateral); set up the local dev environment and Docker Postgres; created
+  the Vercel project's env vars, linked the repo, and shipped the first production deployment —
+  diagnosed and fixed a real bug where `NEXTAUTH_URL`/`NEXTAUTH_SECRET` had been saved empty,
+  breaking admin login in production; ran a full local-to-production database migration
+  (`pg_dump`/restore) once real client content existed locally (business info, contact details,
+  nav, hero slides, team, etc. for "Student Welfare Association Portsmouth"); did an end-to-end
+  verification pass across public routes, plan gating, and a live admin edit. None of this shows
+  up in git history — it was direct file edits, `vercel` CLI actions, and raw SQL against both
+  databases. **Real length here was very likely several hours**, not the ~44 minutes this
+  cluster implies.
+- **21:55 – 23:57** (~2h 02m) — Removed the Plans marketing section and fixed an
+  invisible-logo fallback in the Partners strip; discovered Partners had no home-page anchor or
+  nav entry at all and added both, including a nav-seed migration redone once a renamed nav
+  group ("Company" → "Organization" in production) broke the first attempt; renamed the
+  Partners section-text label for clarity; researched, wrote, illustrated (hand-built SVG art,
+  rasterized and uploaded to Vercel Blob), and published four blog posts — Asian/halal groceries
+  in Portsmouth, UK CV/cover-letter conventions, domestic abuse support services (fact-checked
+  against primary sources after a first draft contained a wrong helpline detail), and Bangladesh
+  Welfare Association Portsmouth (including compositing BWA's real logo into its cover image);
+  extended the "Fill browser width" toggle from the home page to Blog/Gallery/News & Events, and
+  fixed the admin action's cache revalidation to actually cover all four pages; verified the
+  toggle live via the real admin panel. Also mostly invisible to git — the four blog posts and
+  their images were inserted directly into both databases, not through the admin CRUD forms.
 
 ## 2026-09-04 (~2h 48m) ⚠️
 
@@ -138,8 +168,9 @@ not for billing to the hour.
 | 2026-08-20 | 1h 22m | 12h 50m |
 | 2026-09-02 | 2h 14m | 15h 04m |
 | 2026-09-03 | 3h 49m | 18h 53m |
-| 2026-09-04 | 2h 48m | **21h 41m** |
+| 2026-09-04 | 2h 48m | 21h 41m |
+| 2026-09-05 | 2h 46m | **24h 27m** |
 
-**Running total: ~21h 41m** across 11 working days (2026-08-11 → 2026-09-04) — a floor, not a
+**Running total: ~24h 27m** across 12 working days (2026-08-11 → 2026-09-05) — a floor, not a
 ceiling, per the caveats above. Add a new dated entry per work session going forward; keep the
 newest at the top.
