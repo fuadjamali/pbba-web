@@ -470,9 +470,11 @@ export default async function Home({ searchParams }) {
                 ) : (
                   <div
                     key={partner.id}
-                    className="mx-auto h-8 w-24 rounded bg-gray-200 dark:bg-gray-700 opacity-70"
+                    className="mx-auto flex h-8 w-24 items-center justify-center px-1 text-center text-xs font-medium leading-tight text-muted opacity-70"
                     title={partner.name}
-                  />
+                  >
+                    {partner.name}
+                  </div>
                 )
               )}
             </div>
