@@ -1,6 +1,6 @@
 # To-Do: Live Site Launch — Compliance & Client Acquisition
 
-Compiled after reviewing the live production site (falcon-web-puce.vercel.app) for UK
+Compiled after reviewing the live production site (swap-web-puce.vercel.app) for UK
 compliance and for how well it lands with a general (non-technical) business owner. Nothing
 in this list has been actioned except where marked done — review and decide what to pursue.
 

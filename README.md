@@ -1,4 +1,4 @@
-# Falcon Web
+# Swap Web
 
 A minimal MVP template: a public marketing home page, an admin login, and a protected admin
 dashboard — built as a starting point, not a full production app.
@@ -29,7 +29,7 @@ Access control is enforced centrally in `proxy.js`.
    docker-compose up -d
    ```
 
-   Runs Postgres on `localhost:5433` (not 5432 — see note below) with credentials matching
+   Runs Postgres on `localhost:5437` (not 5432 — see note below) with credentials matching
    `.env.local.example`.
 
 2. **Copy env files:**
@@ -72,12 +72,13 @@ Access control is enforced centrally in `proxy.js`.
    Visit [http://localhost:3000](http://localhost:3000). Sign in at `/admin/login` with the
    seeded credentials.
 
-### Why port 5433, not 5432?
+### Why port 5437, not 5432?
 
-`docker-compose.yml` maps Postgres to `5433` on the host. If your machine already runs a native
-Postgres install on the default `5432`, Docker's mapping can silently lose the port to it. Change
-it back to `5432:5432` (and update `DATABASE_URL` in your env files to match) if you don't have
-anything else on that port.
+`docker-compose.yml` maps Postgres to `5437` on the host — chosen to avoid clashing with a native
+Postgres install on the default `5432`, and with other local client-site projects on this machine
+that each run their own Dockerized Postgres on their own port. Change it to whatever's free on
+your machine (and update `DATABASE_URL` in your env files to match) if `5437` collides with
+something else.
 
 ## Customizing the template for a real project
 

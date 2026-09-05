@@ -1,4 +1,4 @@
-# Falcon Web — Modules & Features Blueprint
+# Swap Web — Modules & Features Blueprint
 
 Full inventory of every module built into this codebase, with sub-features and field-level
 detail. This is the "what exists and what it does" reference — for pricing/packaging see
@@ -70,7 +70,7 @@ default Next.js 404. Its heading/message/error-code label are admin-editable (se
 
 ### 1.10 Fully admin-editable site chrome
 Everything a visitor sees is now Postgres-backed and admin-editable — `config/site.js` holds
-exactly one remaining static key (`plans`, Falcon's own demo pricing, `null`'d on every real
+exactly one remaining static key (`plans`, Swap's own demo pricing, `null`'d on every real
 client deployment). No code change is needed to reword or restructure any of the following:
 
 - **Header nav menu** (`/admin/nav`, `lib/navItems.js`) — full CRUD for top-level links and
@@ -211,7 +211,7 @@ directly outside the system first), then dismisses the request or closes the acc
 ## 4. Commerce
 
 ### 4.1 Shopping cart
-- Client-side, `localStorage`-backed (`falcon_cart` key) — guest-usable, no login required
+- Client-side, `localStorage`-backed (`swap_cart` key) — guest-usable, no login required
 - Add/remove/update-quantity from any product with a cart price set
 - Cart icon in the header with live item-count badge
 - `/cart` page: line items, quantity edit, subtotal, proceed to checkout
@@ -428,7 +428,7 @@ running deployment, no auth required. See `docs/developer-notes.md` for usage.
 | `docs/developer-notes.md` | Env vars, deployment steps, architecture detail |
 | `docs/theme-prompt-template.md` | Prompt template for generating a custom color theme |
 | `docs/project-profile-intake-form.docx` | Client content-intake form for onboarding |
-| `docs/falcon-web-features-profile.html` | Marketing-styled features one-pager |
+| `docs/swap-web-features-profile.html` | Marketing-styled features one-pager |
 | `docs/future-work.md` | Deferred feature ideas — backlog, not a roadmap |
 
 Keep this file in sync whenever a module is added, removed, or its fields change — it's the

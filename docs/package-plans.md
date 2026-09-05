@@ -1,4 +1,4 @@
-# Falcon Web — Package Plans
+# Swap Web — Package Plans
 
 Client-facing pricing tiers. Each tier maps directly to a `PLAN` value enforced in the
 codebase (see `docs/developer-notes.md` → "Plan tiers") — what's sold is what's actually

@@ -78,12 +78,12 @@ not for billing to the hour.
 - **02:00 – 02:04** — Added the AI content assistant, booking system, and Premium
   commerce/trust features; fixed a production build failure (DB `search_path`).
 - **~19:01** — Added self-serve AI Assistant settings (API key + on/off toggle).
-- **~21:46** — Rebranded as the Falcon Web Suite demo site, with Plans, pricing, and hero
+- **~21:46** — Rebranded as the Swap Web Suite demo site, with Plans, pricing, and hero
   visuals.
 
 ## 2026-08-16 (~31 min)
 
-- **21:29 – 21:30** — Updated the project intake form and added the Falcon Web features
+- **21:29 – 21:30** — Updated the project intake form and added the Swap Web features
   profile; added Vercel Blob image uploads across every admin CRUD feature; fixed home page nav
   anchors landing under the sticky header.
 
@@ -110,11 +110,11 @@ not for billing to the hour.
   analytics (visit tracking, world map, country filter), the blog section + CRUD, products CRUD,
   cookie consent + SEO basics + a branded error page, the Contact Us info section, 6 selectable
   color themes; fixed header nav (scroll-to-top, spacing, mobile overflow); renamed the project
-  from falcon-app to falcon-web (app + local Docker DB); updated the tutorial doc.
+  from swap-app to swap-web (app + local Docker DB); updated the tutorial doc.
 
 ## 2026-08-11 (~2h 34m) ⚠️
 
-- **~10:52** — Added `CLAUDE.md` with the initial falcon-app project brief.
+- **~10:52** — Added `CLAUDE.md` with the initial swap-app project brief.
 - **13:02 – 14:06** — **Full initial Next.js scaffold: auth, admin panel, home page** (single
   commit — this is the single most understated entry in the whole log, a scaffold like this
   realistically took hours, not the ~1h34m this cluster shows); master color theme system;

@@ -3,19 +3,19 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Falcon Web — Developer Tutorial</title>
+<title>Swap Web — Developer Tutorial</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='%23111827' fill-rule='evenodd'%3E%3Cpath d='M50,10 L85,20 L92,50 L80,80 L55,92 L40,92 L48,70 L35,66 L12,72 L25,56 L5,48 L25,38 L18,26 L32,18 Z M38,34 A6,6 0 1,1 37.99,34 Z'/%3E%3C/svg%3E" />
 <script src="https://cdn.tailwindcss.com"></script>
 <script>tailwind.config = { darkMode: "class" };</script>
 <script>
 (function () {
-  var stored = localStorage.getItem("falcon-theme");
+  var stored = localStorage.getItem("swap-theme");
   var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
   var theme = stored || (prefersDark ? "dark" : "light");
   if (theme === "dark") document.documentElement.classList.add("dark");
-  window.toggleFalconTheme = function () {
+  window.toggleSwapTheme = function () {
     var isDark = document.documentElement.classList.toggle("dark");
-    localStorage.setItem("falcon-theme", isDark ? "dark" : "light");
+    localStorage.setItem("swap-theme", isDark ? "dark" : "light");
   };
 })();
 </script>
@@ -34,9 +34,9 @@
         <svg viewBox="0 0 100 100" class="h-6 w-6" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
           <path d="M50,10 L85,20 L92,50 L80,80 L55,92 L40,92 L48,70 L35,66 L12,72 L25,56 L5,48 L25,38 L18,26 L32,18 Z M38,34 A6,6 0 1,1 37.99,34 Z"/>
         </svg>
-        Falcon Web — Developer Tutorial
+        Swap Web — Developer Tutorial
       </span>
-      <button onclick="toggleFalconTheme()"
+      <button onclick="toggleSwapTheme()"
               class="rounded-full border border-gray-300 dark:border-gray-700 px-3 py-1.5 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800">
         Toggle theme
       </button>
@@ -70,7 +70,7 @@
     <main class="prose-body min-w-0 flex-1 max-w-3xl">
 
       <section id="intro" class="scroll-mt-24 pb-14">
-        <h1 class="text-3xl font-extrabold tracking-tight">Falcon Web — Developer Tutorial</h1>
+        <h1 class="text-3xl font-extrabold tracking-tight">Swap Web — Developer Tutorial</h1>
         <p class="mt-4 text-lg text-gray-600 dark:text-gray-400">
           A full walkthrough of this project: what it is, why each tool was chosen, how it was
           built step by step, and the real mistakes made (and fixed) along the way.
@@ -87,7 +87,7 @@
 
         <h2 class="mt-8 text-xl font-bold">What this project is</h2>
         <p class="mt-3">
-          Falcon Web is an MVP (minimum viable product) template for small-business websites: a
+          Swap Web is an MVP (minimum viable product) template for small-business websites: a
           public marketing home page, an admin login, and a protected admin dashboard. It's meant
           to be copied and customized for real client projects rather than used as-is — see
           <a href="#new-project" class="text-blue-600 underline dark:text-blue-400">Section 12</a>
@@ -841,7 +841,7 @@ await db.query(
             <p class="mt-2 text-gray-600 dark:text-gray-400">
               <strong>Cause:</strong> the terminal's working directory was one level up (the
               parent folder containing multiple unrelated projects), not inside
-              <code>falcon-web</code> — easy to miss if you're not checking the prompt path.
+              <code>swap-web</code> — easy to miss if you're not checking the prompt path.
             </p>
             <p class="mt-2 text-gray-600 dark:text-gray-400">
               <strong>Lesson:</strong> always check <em>where</em> a command actually ran before
@@ -854,7 +854,7 @@ await db.query(
             <h3 class="font-semibold">Postgres port conflict (5432 already in use)</h3>
             <p class="mt-2 text-gray-600 dark:text-gray-400">
               <strong>Symptom:</strong> the seed script failed with
-              <code>password authentication failed for user "falcon"</code>, even though the
+              <code>password authentication failed for user "swap"</code>, even though the
               Docker container's credentials were verifiably correct when tested from inside the
               container.
             </p>
@@ -964,9 +964,9 @@ await db.query(
         <p class="mt-3">
           <code>components/ColorThemeSwitcher.js</code> is the dropdown that sets
           <code>data-theme</code> and persists the choice to
-          <code>localStorage</code> under <code>falcon-color-theme</code>, mirroring how
+          <code>localStorage</code> under <code>swap-color-theme</code>, mirroring how
           <code>components/ThemeToggle.js</code> toggles <code>.dark</code> and persists to
-          <code>falcon-theme</code>. Both controls are wired in next to each other everywhere
+          <code>swap-theme</code>. Both controls are wired in next to each other everywhere
           the header appears: the home page, admin layout, login, blog, and the error/401 pages.
         </p>
         <p class="mt-3">

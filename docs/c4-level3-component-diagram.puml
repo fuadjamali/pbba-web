@@ -1,4 +1,4 @@
-@startuml falcon-web-c4-level3-component-diagram
+@startuml swap-web-c4-level3-component-diagram
 ' C4 model — Level 3: Component diagram
 ' Zooms into the "Next.js Web Application" container from the Level 2
 ' Container diagram and shows the internal components that make it up.
@@ -11,7 +11,7 @@
 LAYOUT_TOP_DOWN()
 LAYOUT_WITH_LEGEND()
 
-title Component diagram (C4 Level 3) — Falcon App / Next.js Web Application
+title Component diagram (C4 Level 3) — Swap App / Next.js Web Application
 
 Person(visitor, "Visitor", "A member of the public browsing the marketing site.")
 Person(admin, "Admin", "The business owner/staff managing the site.")

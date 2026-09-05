@@ -1,16 +1,16 @@
 services:
   postgres:
     image: postgres:17-alpine
-    container_name: falcon-web-db
+    container_name: swap-web-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: falcon
-      POSTGRES_PASSWORD: falcon
-      POSTGRES_DB: falcon_web
+      POSTGRES_USER: swap
+      POSTGRES_PASSWORD: swap
+      POSTGRES_DB: swap_web
     ports:
-      - "5436:5432"
+      - "5437:5432"
     volumes:
-      - falcon-web-db-data:/var/lib/postgresql/data
+      - swap-web-db-data:/var/lib/postgresql/data
 
 volumes:
-  falcon-web-db-data:
+  swap-web-db-data:

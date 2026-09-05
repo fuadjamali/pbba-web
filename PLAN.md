@@ -1,8 +1,8 @@
-# falcon-web — Build Plan
+# swap-web — Build Plan
 
 ## Pages
 
-- `/` — Home, public. Real home page branded "Falcon App" (usable for marketing later, not just a static placeholder).
+- `/` — Home, public. Real home page branded "Swap App" (usable for marketing later, not just a static placeholder).
 - `/admin/login` — public login form, calls `signIn("credentials", ...)`.
 - `/admin` — protected, minimal dashboard. Shared admin layout adds a section-wise nav (Home, Trusted By, Products, Portfolio, Reviews, About, Certifications, Contact Us) mapping to `config/site.js` keys, plus sign-out. Nav links point to future per-section edit routes — groundwork for letting the admin edit site content instead of hardcoding it. **Products and Blog are now actually built** (see "Products CRUD" and "Blog CRUD" below; Blog's admin link lives outside this original nav array, in `admin.nav`); the rest (Trusted By, Portfolio, Reviews, About, Certifications, Contact Us) are still unbuilt placeholder links.
 - Site Unavailable (401) — component/page rendered for unmatched routes. Mockup at `mockup/site-unavailable.html`.
@@ -365,8 +365,8 @@ not full production completeness.
      and lives on plain `:root`/`.dark` so the page still has color before the inline theme
      script runs.
    - New `components/ColorThemeSwitcher.js` (client component, `<select>` of the 6 names) sets
-     `data-theme` on `<html>` and persists to `localStorage` under `falcon-color-theme`, mirroring
-     the existing `ThemeToggle`/`falcon-theme` pattern for light/dark. `components/ThemeScript.js`
+     `data-theme` on `<html>` and persists to `localStorage` under `swap-color-theme`, mirroring
+     the existing `ThemeToggle`/`swap-theme` pattern for light/dark. `components/ThemeScript.js`
      was extended to read and apply the stored color theme synchronously (no flash).
    - Wired the switcher in next to every existing `ThemeToggle` instance: `SiteHeader` (desktop +
      mobile menu), admin layout, `/admin/login`, blog layout, `error.js`, and `/site-unavailable` —
@@ -435,11 +435,11 @@ theoretical race has always existed for every other self-healing table in this c
 hadn't been hit before now. Not specially guarded against, consistent with the rest of the
 pattern.
 
-**Also fixed in passing**: after the `falcon-app` → `falcon-web` rename, `docker-compose`'s
+**Also fixed in passing**: after the `swap-app` → `swap-web` rename, `docker-compose`'s
 project name changed too (it's derived from the folder name), which orphaned the local DB
-volume under a stale `falcon-app_...` prefix and left `falcon-web-db` unable to start at all
+volume under a stale `swap-app_...` prefix and left `swap-web-db` unable to start at all
 on a port (5433) another unrelated project's container had since claimed. Moved local Postgres
-to port 5434 and migrated the actual data into a correctly-prefixed `falcon-web_...` volume
+to port 5434 and migrated the actual data into a correctly-prefixed `swap-web_...` volume
 (verified all 6 tables' row counts survived) — `docker-compose.yml` and all `.env*` files
 updated to match.
 
