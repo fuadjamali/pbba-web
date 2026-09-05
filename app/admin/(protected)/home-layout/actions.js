@@ -32,8 +32,12 @@ export async function updateHomeLayoutAction(prevState, formData) {
 
   await setHomeLayout({ layoutName, sectionOrder, asidePosition, asideContent, contentWidth });
 
-  // Only the home page's section order changes — revalidate that, not "layout" broadly.
+  // contentWidth (Fill browser width) also governs Blog/Gallery/News & Events' <main> width
+  // (see those layouts), not just the home page's own sections — revalidate all four.
   revalidatePath("/");
+  revalidatePath("/blog");
+  revalidatePath("/gallery");
+  revalidatePath("/news-events");
   revalidatePath("/admin/home-layout");
 
   const messages = {
