@@ -1,6 +1,4 @@
 import Logo from "@/components/Logo";
-import ThemeToggle from "@/components/ThemeToggle";
-import ColorThemeSwitcher from "@/components/ColorThemeSwitcher";
 import { getBusinessInfo } from "@/lib/businessInfo";
 import { getHomeLayout } from "@/lib/homeLayout";
 
@@ -19,7 +17,7 @@ export default async function BlogLayout({ children }) {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="glass-surface sticky top-0 z-10 border-b border-border">
-        <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:gap-x-6 sm:px-6 sm:py-4">
+        <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:gap-x-6 sm:px-6 sm:py-4 lg:flex-nowrap">
           <a href="/" className="flex shrink-0 items-center gap-2 sm:gap-3 lg:gap-4">
             <span className="flex h-[65px] w-[65px] shrink-0 items-center justify-center rounded-full bg-transparent lg:h-[133px] lg:w-[133px]">
               <Logo className="h-[42px] w-[42px] text-primary lg:h-[96px] lg:w-[96px]" />
@@ -37,15 +35,13 @@ export default async function BlogLayout({ children }) {
               </span>
             </span>
           </a>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium">
+          <div className="flex flex-nowrap items-center gap-x-4 gap-y-2 text-sm font-medium">
             <a href="/" className="hover:text-muted">
               Home
             </a>
             <a href="/blog" className="hover:text-muted">
               Blog
             </a>
-            <ColorThemeSwitcher />
-            <ThemeToggle />
           </div>
         </nav>
       </header>

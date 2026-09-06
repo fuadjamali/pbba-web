@@ -3,8 +3,6 @@
 import { useState } from "react";
 import { IconChevronDown, IconMenu2, IconUserCircle } from "@tabler/icons-react";
 import Logo from "@/components/Logo";
-import ThemeToggle from "@/components/ThemeToggle";
-import ColorThemeSwitcher from "@/components/ColorThemeSwitcher";
 import CartIcon from "@/components/CartIcon";
 import SiteNavDropdown from "@/components/SiteNavDropdown";
 
@@ -13,7 +11,6 @@ export default function SiteHeader({
   businessName,
   cartEnabled = true,
   membersEnabled = true,
-  themesEnabled = true,
   footerEnabled = true,
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -29,7 +26,7 @@ export default function SiteHeader({
 
   return (
     <header className="glass-surface sticky top-0 z-10 border-b border-border">
-      <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:gap-x-6 sm:px-6 sm:py-4">
+      <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:gap-x-6 sm:px-6 sm:py-4 lg:flex-nowrap">
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
@@ -52,7 +49,7 @@ export default function SiteHeader({
           </span>
         </button>
 
-        <div className="hidden items-center gap-8 text-base font-medium lg:flex">
+        <div className="hidden items-center gap-5 text-base font-medium lg:flex">
           {navItems.map((item) =>
             item.children ? (
               <SiteNavDropdown key={item.label} label={item.label} items={item.children} />
@@ -82,8 +79,6 @@ export default function SiteHeader({
 
         <div className="flex items-center gap-3">
           {cartEnabled && <CartIcon />}
-          {themesEnabled && <ColorThemeSwitcher className="hidden sm:inline-block" />}
-          <ThemeToggle className="hidden sm:inline-block" />
           {membersEnabled && (
             <a
               href="/member/login"
@@ -174,11 +169,6 @@ export default function SiteHeader({
                 Member Login
               </a>
             )}
-
-            <div className="mt-2 flex items-center gap-2 sm:hidden">
-              {themesEnabled && <ColorThemeSwitcher />}
-              <ThemeToggle />
-            </div>
           </div>
         </div>
       )}
