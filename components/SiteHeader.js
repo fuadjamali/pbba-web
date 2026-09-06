@@ -35,8 +35,8 @@ export default function SiteHeader({
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           className="flex shrink-0 cursor-pointer items-center gap-2 text-left sm:gap-3 lg:gap-4"
         >
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-transparent lg:h-[115px] lg:w-[115px]">
-            <Logo className="h-9 w-9 text-primary lg:h-[83px] lg:w-[83px]" />
+          <span className="flex h-[62px] w-[62px] shrink-0 items-center justify-center rounded-full bg-transparent lg:h-[127px] lg:w-[127px]">
+            <Logo className="h-10 w-10 text-primary lg:h-[91px] lg:w-[91px]" />
           </span>
           <span className="shrink-0">
             <span className="block text-[46px] leading-none font-extrabold tracking-tight whitespace-nowrap lg:text-[92px]">
