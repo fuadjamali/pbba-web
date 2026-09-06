@@ -32,18 +32,18 @@ export default function SiteHeader({
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           className="flex shrink-0 cursor-pointer items-center gap-1 text-left sm:gap-3 lg:gap-4"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-transparent lg:h-[133px] lg:w-[133px]">
-            <Logo className="h-6 w-6 text-primary lg:h-[96px] lg:w-[96px]" />
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-transparent lg:h-[133px] lg:w-[133px]">
+            <Logo className="h-9 w-9 text-primary lg:h-[96px] lg:w-[96px]" />
           </span>
           <span className="shrink-0">
-            <span className="block text-[82px] leading-none font-extrabold tracking-tight whitespace-nowrap lg:text-[100px]">
+            <span className="block text-[50px] leading-none font-extrabold tracking-tight whitespace-nowrap lg:text-[100px]">
               {initials.split("").map((letter, i) => (
                 <span key={i} className={i % 2 === 0 ? "text-primary" : "text-accent"}>
                   {letter}
                 </span>
               ))}
             </span>
-            <span className="mt-1 block max-w-[130px] text-[10px] leading-tight font-semibold tracking-wide text-foreground uppercase lg:max-w-none lg:text-[12px]">
+            <span className="mt-1 block whitespace-nowrap text-[8px] leading-tight font-semibold tracking-wide text-foreground uppercase lg:text-[12px]">
               {businessName}
             </span>
           </span>
