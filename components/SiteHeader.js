@@ -39,7 +39,7 @@ export default function SiteHeader({
             <Logo className="h-8 w-8 text-primary" />
           </span>
           <span>
-            <span className="block text-[75px] leading-none font-extrabold tracking-tight">
+            <span className="block text-[98px] leading-none font-extrabold tracking-tight">
               {initials.split("").map((letter, i) => (
                 <span key={i} className={i % 2 === 0 ? "text-primary" : "text-accent"}>
                   {letter}
