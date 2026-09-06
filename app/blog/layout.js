@@ -19,10 +19,10 @@ export default async function BlogLayout({ children }) {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="glass-surface sticky top-0 z-10 border-b border-border">
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+        <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <a href="/" className="flex items-center gap-4">
-            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-transparent">
-              <Logo className="h-8 w-8 text-primary" />
+            <span className="flex h-24 w-24 items-center justify-center rounded-full bg-transparent">
+              <Logo className="h-16 w-16 text-primary" />
             </span>
             <span>
               <span className="block text-[98px] leading-none font-extrabold tracking-tight">

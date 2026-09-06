@@ -305,11 +305,12 @@ body {
   font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
-/* Compensates for SiteHeader's sticky ~69px header: without this, every #anchor jump
-   (nav links, hero buttons, "View full ___" links) lands the target section exactly
-   under the header, hiding its heading. */
+/* Compensates for SiteHeader's sticky ~150px header (grew from ~69px once the SWAP wordmark
+   was enlarged): without this, every #anchor jump (nav links, hero buttons, "View full ___"
+   links) lands the target section exactly under the header, hiding its heading. Re-measure
+   and update this if the header's logo/wordmark size changes again. */
 html {
-  scroll-padding-top: 88px;
+  scroll-padding-top: 160px;
   scroll-behavior: smooth;
 }
 

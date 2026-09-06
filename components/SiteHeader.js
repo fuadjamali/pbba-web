@@ -29,14 +29,14 @@ export default function SiteHeader({
 
   return (
     <header className="glass-surface sticky top-0 z-10 border-b border-border">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-3">
+      <nav className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-4">
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           className="flex shrink-0 cursor-pointer items-center gap-4 whitespace-nowrap text-left"
         >
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-transparent">
-            <Logo className="h-8 w-8 text-primary" />
+          <span className="flex h-24 w-24 items-center justify-center rounded-full bg-transparent">
+            <Logo className="h-16 w-16 text-primary" />
           </span>
           <span>
             <span className="block text-[98px] leading-none font-extrabold tracking-tight">
@@ -52,7 +52,7 @@ export default function SiteHeader({
           </span>
         </button>
 
-        <div className="hidden items-center gap-6 text-sm font-medium lg:flex">
+        <div className="hidden items-center gap-8 text-base font-medium lg:flex">
           {navItems.map((item) =>
             item.children ? (
               <SiteNavDropdown key={item.label} label={item.label} items={item.children} />
@@ -60,7 +60,7 @@ export default function SiteHeader({
               <a
                 key={item.href}
                 href={item.href}
-                className="btn-glossy shine whitespace-nowrap rounded-full px-4 py-1.5 text-primary-foreground"
+                className="btn-glossy shine whitespace-nowrap rounded-full px-5 py-2 text-primary-foreground"
               >
                 {item.label}
               </a>
@@ -68,7 +68,7 @@ export default function SiteHeader({
               <a
                 key={item.href}
                 href={item.href}
-                className="whitespace-nowrap rounded-full border border-accent px-4 py-1.5 text-accent hover:bg-accent hover:text-white"
+                className="whitespace-nowrap rounded-full border border-accent px-5 py-2 text-accent hover:bg-accent hover:text-white"
               >
                 {item.label}
               </a>
@@ -87,7 +87,7 @@ export default function SiteHeader({
           {membersEnabled && (
             <a
               href="/member/login"
-              className="hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-surface-alt lg:inline-flex"
+              className="hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-border px-5 py-2.5 text-sm font-medium text-foreground hover:bg-surface-alt lg:inline-flex"
             >
               <IconUserCircle size={16} />
               Member Login
@@ -96,7 +96,7 @@ export default function SiteHeader({
           {footerEnabled && (
             <a
               href="#contact"
-              className="btn-glossy shine hidden whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium text-primary-foreground lg:inline-block"
+              className="btn-glossy shine hidden whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-medium text-primary-foreground lg:inline-block"
             >
               Get in touch
             </a>
