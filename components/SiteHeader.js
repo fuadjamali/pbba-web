@@ -26,7 +26,7 @@ export default function SiteHeader({
 
   return (
     <header className="glass-surface sticky top-0 z-10 border-b border-border">
-      <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:gap-x-6 sm:px-6 sm:py-4 lg:flex-nowrap">
+      <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:gap-x-6 sm:px-6 sm:py-4 lg:flex-nowrap lg:px-4">
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
@@ -49,7 +49,7 @@ export default function SiteHeader({
           </span>
         </button>
 
-        <div className="hidden items-center gap-5 text-base font-medium lg:flex">
+        <div className="hidden items-center gap-3 text-base font-medium lg:flex">
           {navItems.map((item) =>
             item.children ? (
               <SiteNavDropdown key={item.label} label={item.label} items={item.children} />
