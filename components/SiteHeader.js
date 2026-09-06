@@ -29,24 +29,24 @@ export default function SiteHeader({
 
   return (
     <header className="glass-surface sticky top-0 z-10 border-b border-border">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-4">
+      <nav className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:gap-6 sm:px-6 sm:py-4">
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className="flex shrink-0 cursor-pointer items-center gap-4 whitespace-nowrap text-left"
+          className="flex min-w-0 shrink cursor-pointer items-center gap-2 text-left sm:gap-3 lg:gap-4"
         >
-          <span className="flex h-24 w-24 items-center justify-center rounded-full bg-transparent">
-            <Logo className="h-[70px] w-[70px] text-primary" />
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-transparent sm:h-16 sm:w-16 lg:h-24 lg:w-24">
+            <Logo className="h-7 w-7 text-primary sm:h-11 sm:w-11 lg:h-[70px] lg:w-[70px]" />
           </span>
-          <span>
-            <span className="block text-[96px] leading-none font-extrabold tracking-tight">
+          <span className="min-w-0">
+            <span className="block text-3xl leading-none font-extrabold tracking-tight whitespace-nowrap sm:text-5xl lg:text-[96px]">
               {initials.split("").map((letter, i) => (
                 <span key={i} className={i % 2 === 0 ? "text-primary" : "text-accent"}>
                   {letter}
                 </span>
               ))}
             </span>
-            <span className="mt-1 block text-[11px] font-semibold tracking-wide text-foreground uppercase">
+            <span className="mt-0.5 block text-[8px] leading-tight font-semibold tracking-wide text-foreground uppercase sm:mt-1 sm:text-[10px] lg:text-[11px]">
               {businessName}
             </span>
           </span>

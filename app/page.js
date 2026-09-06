@@ -287,7 +287,7 @@ export default async function Home({ searchParams }) {
   // quick-chat CTA (same link the footer's own button uses) below every card, rather than one
   // per card, so the sidebar earns its space on every page view without repeating itself.
   const asideNode = showAside && (
-    <aside className="w-full">
+    <aside className="w-full min-w-0">
       <div className="sticky top-24 space-y-4">
         {activeAsideList.map((source) => (
           <div
