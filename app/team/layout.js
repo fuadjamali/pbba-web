@@ -16,18 +16,18 @@ export default async function TeamLayout({ children }) {
       <header className="glass-surface sticky top-0 z-10 border-b border-border">
         <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:gap-x-6 sm:px-6 sm:py-4">
           <a href="/" className="flex shrink-0 items-center gap-2 sm:gap-3 lg:gap-4">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-transparent sm:h-20 sm:w-20 lg:h-32 lg:w-32">
-              <Logo className="h-8 w-8 text-primary sm:h-14 sm:w-14 lg:h-[92px] lg:w-[92px]" />
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-transparent lg:h-[115px] lg:w-[115px]">
+              <Logo className="h-9 w-9 text-primary lg:h-[83px] lg:w-[83px]" />
             </span>
             <span className="shrink-0">
-              <span className="block text-4xl leading-none font-extrabold tracking-tight whitespace-nowrap sm:text-6xl lg:text-[128px]">
+              <span className="block text-[46px] leading-none font-extrabold tracking-tight whitespace-nowrap lg:text-[115px]">
                 {initials.split("").map((letter, i) => (
                   <span key={i} className={i % 2 === 0 ? "text-primary" : "text-accent"}>
                     {letter}
                   </span>
                 ))}
               </span>
-              <span className="mt-0.5 block text-[9px] leading-tight font-semibold tracking-wide text-foreground uppercase sm:mt-1 sm:text-[11px] lg:text-[13px]">
+              <span className="mt-1 block text-[11px] leading-tight font-semibold tracking-wide text-foreground uppercase lg:text-[12px]">
                 {business.name}
               </span>
             </span>
