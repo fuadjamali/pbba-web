@@ -26,14 +26,14 @@ export default function SiteHeader({
 
   return (
     <header className="glass-surface sticky top-0 z-10 border-b border-border">
-      <nav className="mx-auto flex max-w-6xl flex-nowrap items-center justify-between gap-y-2 px-1 py-3 sm:gap-x-6 sm:px-6 sm:py-4 lg:px-4">
+      <nav className="mx-auto flex max-w-6xl flex-nowrap items-center justify-between gap-y-2 px-0.5 py-3 sm:gap-x-6 sm:px-6 sm:py-4 lg:px-4">
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className="flex shrink-0 cursor-pointer items-center gap-1 text-left sm:gap-3 lg:gap-4"
+          className="flex shrink-0 cursor-pointer items-center gap-0.5 text-left sm:gap-3 lg:gap-4"
         >
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-transparent lg:h-[133px] lg:w-[133px]">
-            <Logo className="h-9 w-9 text-primary lg:h-[96px] lg:w-[96px]" />
+          <span className="flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-transparent lg:h-[133px] lg:w-[133px]">
+            <Logo className="h-[72px] w-[72px] text-primary lg:h-[96px] lg:w-[96px]" />
           </span>
           <span className="shrink-0">
             <span className="block text-[50px] leading-none font-extrabold tracking-tight whitespace-nowrap lg:text-[100px]">

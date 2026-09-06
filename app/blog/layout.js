@@ -17,10 +17,10 @@ export default async function BlogLayout({ children }) {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="glass-surface sticky top-0 z-10 border-b border-border">
-        <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-1 gap-y-2 px-1 py-3 sm:gap-x-6 sm:px-6 sm:py-4 lg:flex-nowrap lg:px-4">
+        <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-0.5 gap-y-2 px-0.5 py-3 sm:gap-x-6 sm:px-6 sm:py-4 lg:flex-nowrap lg:px-4">
           <a href="/" className="flex shrink-0 items-center gap-2 sm:gap-3 lg:gap-4">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-transparent lg:h-[133px] lg:w-[133px]">
-              <Logo className="h-9 w-9 text-primary lg:h-[96px] lg:w-[96px]" />
+            <span className="flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-transparent lg:h-[133px] lg:w-[133px]">
+              <Logo className="h-[72px] w-[72px] text-primary lg:h-[96px] lg:w-[96px]" />
             </span>
             <span className="shrink-0">
               <span className="block text-[50px] leading-none font-extrabold tracking-tight whitespace-nowrap lg:text-[100px]">
