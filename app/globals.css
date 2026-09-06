@@ -28,16 +28,18 @@
  * and .dark selector), so they don't shift when the light/dark toggle is used.
  */
 
-/* Ocean Blue — crystal glossy finishing (default) */
+/* Ocean Blue — crystal glossy finishing (default). Primary/accent match SWAP's own logo
+   (flag blue + red), not a generic ocean palette, since this deployment is SWAP's dedicated
+   site rather than the reusable template. */
 :root {
   --background: #f0f9ff;
   --foreground: #0c2d48;
 
-  --primary: #0284c7;
-  --primary-hover: #0369a1;
+  --primary: #1565c0;
+  --primary-hover: #0d4c96;
   --primary-foreground: #ffffff;
 
-  --accent: #06b6d4;
+  --accent: #e5252a;
   --accent-foreground: #ffffff;
 
   --surface: #ffffff;
@@ -50,11 +52,11 @@
   --background: #01121f;
   --foreground: #e0f2fe;
 
-  --primary: #38bdf8;
-  --primary-hover: #7dd3fc;
+  --primary: #4d94e0;
+  --primary-hover: #7db3ea;
   --primary-foreground: #01121f;
 
-  --accent: #22d3ee;
+  --accent: #f0555a;
   --accent-foreground: #01121f;
 
   --surface: #0c2d48;
@@ -312,4 +314,63 @@ html {
   html {
     scroll-behavior: auto;
   }
+}
+
+/*
+ * GLOSSY VISUAL TREATMENT
+ * =======================
+ * Shared utilities for the site's glass/gradient/shine look — built entirely from the
+ * theme tokens above (var(--surface), var(--primary), var(--accent), ...), so they
+ * automatically follow whichever of the 8 color themes and light/dark mode is active,
+ * rather than being tied to one palette. Apply these classes; don't hardcode hex colors
+ * or duplicate this CSS inline in a component.
+ */
+
+.glass-surface {
+  background: color-mix(in oklab, var(--surface) 70%, transparent);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid color-mix(in oklab, var(--surface) 40%, var(--border));
+}
+
+.shine {
+  position: relative;
+  overflow: hidden;
+}
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, color-mix(in oklab, white 55%, transparent) 0%, transparent 35%);
+  pointer-events: none;
+}
+.dark .shine::after {
+  background: linear-gradient(120deg, color-mix(in oklab, white 15%, transparent) 0%, transparent 35%);
+}
+
+.btn-glossy {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--primary) 78%, white) 0%,
+    var(--primary) 55%,
+    color-mix(in oklab, var(--primary) 82%, black) 100%
+  );
+  box-shadow:
+    0 10px 24px -8px color-mix(in oklab, var(--primary) 60%, transparent),
+    inset 0 1px 0 color-mix(in oklab, white 50%, transparent);
+}
+.btn-glossy:hover {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--primary-hover) 78%, white) 0%,
+    var(--primary-hover) 55%,
+    color-mix(in oklab, var(--primary-hover) 82%, black) 100%
+  );
+}
+
+.text-gradient-brand {
+  background: linear-gradient(100deg, var(--primary), var(--accent) 60%, var(--primary-hover));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }

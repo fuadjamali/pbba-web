@@ -31,7 +31,7 @@ export default async function TeamPage() {
                 {group.members.map((member) => (
                   <div
                     key={member.id}
-                    className="rounded-xl border border-border bg-surface p-4"
+                    className="rounded-xl glass-surface shine bg-surface p-4"
                   >
                     {member.photo && (
                       <img

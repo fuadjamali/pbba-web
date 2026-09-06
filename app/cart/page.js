@@ -42,7 +42,7 @@ export default function CartPage() {
               {items.map((item) => (
                 <div
                   key={item.productId}
-                  className="flex items-center gap-4 rounded-xl border border-border p-4"
+                  className="flex items-center gap-4 rounded-xl glass-surface shine p-4"
                 >
                   <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-800">
                     {item.image && (

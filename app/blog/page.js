@@ -25,7 +25,7 @@ export default async function BlogIndexPage() {
             <a
               key={post.slug}
               href={`/blog/${post.slug}`}
-              className="overflow-hidden rounded-xl border border-border shadow-sm transition hover:shadow-md"
+              className="overflow-hidden rounded-xl glass-surface shine shadow-sm transition hover:shadow-md"
             >
               <div className="relative aspect-video overflow-hidden bg-gray-100 dark:bg-gray-800">
                 {post.image && (

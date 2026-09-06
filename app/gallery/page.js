@@ -24,7 +24,7 @@ export default async function GalleryPage() {
           {photos.map((photo) => (
             <figure
               key={photo.id}
-              className="overflow-hidden rounded-xl border border-border shadow-sm"
+              className="overflow-hidden rounded-xl glass-surface shine shadow-sm"
             >
               <div className="relative aspect-square overflow-hidden bg-gray-100 dark:bg-gray-800">
                 {/* Admin-editable image source — plain <img>, same reasoning as products/blog. */}

@@ -292,7 +292,7 @@ export default async function Home({ searchParams }) {
         {activeAsideList.map((source) => (
           <div
             key={source.key}
-            className="overflow-hidden rounded-xl border border-border bg-surface shadow-sm"
+            className="overflow-hidden rounded-xl glass-surface shine bg-surface shadow-sm"
           >
             <div className="border-b border-border bg-surface-alt px-5 py-4">
               <h2 className="text-lg font-bold text-foreground">{source.heading}</h2>
@@ -364,7 +364,7 @@ export default async function Home({ searchParams }) {
             href={footerWhatsappHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 rounded-lg bg-primary py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+            className="btn-glossy shine flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold text-primary-foreground"
           >
             <IconBrandWhatsapp size={16} />
             Chat on WhatsApp
@@ -437,7 +437,7 @@ export default async function Home({ searchParams }) {
           <div className={`mx-auto grid ${sectionMaxW} grid-cols-2 gap-8 px-6 text-center sm:grid-cols-4`}>
             {statItems.map((stat) => (
               <div key={stat.id}>
-                <p className="text-3xl font-extrabold">{stat.value}</p>
+                <p className="text-gradient-brand text-3xl font-extrabold">{stat.value}</p>
                 <p className="mt-1 text-sm text-muted">{stat.label}</p>
               </div>
             ))}
@@ -532,7 +532,7 @@ export default async function Home({ searchParams }) {
                 href={`/products/${product.id}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="overflow-hidden rounded-xl border border-border shadow-sm transition hover:shadow-md"
+                className="overflow-hidden rounded-xl glass-surface shine shadow-sm transition hover:shadow-md"
               >
                 <div className="relative aspect-video overflow-hidden bg-gray-100 dark:bg-gray-800">
                   {product.image && (
@@ -663,7 +663,7 @@ export default async function Home({ searchParams }) {
               {portfolioItems.map((item) => (
                 <figure
                   key={item.id}
-                  className="overflow-hidden rounded-xl border border-border shadow-sm"
+                  className="overflow-hidden rounded-xl glass-surface shine shadow-sm"
                 >
                   <div className="relative aspect-square overflow-hidden bg-gray-200 dark:bg-gray-800">
                     {/* Admin-editable image source (Blob URL or local path) — plain <img>
@@ -702,7 +702,7 @@ export default async function Home({ searchParams }) {
             {recentPhotos.map((photo) => (
               <figure
                 key={photo.id}
-                className="overflow-hidden rounded-xl border border-border shadow-sm"
+                className="overflow-hidden rounded-xl glass-surface shine shadow-sm"
               >
                 <div className="relative aspect-square overflow-hidden bg-gray-100 dark:bg-gray-800">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -750,7 +750,7 @@ export default async function Home({ searchParams }) {
                 href={platform.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex flex-col items-center rounded-xl border border-border p-6 text-center transition hover:shadow-md"
+                className="flex flex-col items-center rounded-xl glass-surface shine p-6 text-center transition hover:shadow-md"
               >
                 {platform.logo ? (
                   // Admin-editable image source — plain <img>, same reasoning as products/blog.
@@ -789,7 +789,7 @@ export default async function Home({ searchParams }) {
           {testimonials.length > 0 && (
             <div className="grid gap-6 sm:grid-cols-3">
               {testimonials.map((t) => (
-                <div key={t.id} className="rounded-xl border border-border p-6">
+                <div key={t.id} className="rounded-xl glass-surface shine p-6">
                   <p className="text-yellow-500" aria-label={`${t.rating} out of 5 stars`}>
                     {"★".repeat(t.rating)}
                     <span className="text-gray-300 dark:text-gray-600">
@@ -829,7 +829,7 @@ export default async function Home({ searchParams }) {
                 <a
                   key={post.slug}
                   href={`/blog/${post.slug}`}
-                  className="overflow-hidden rounded-xl border border-border bg-background shadow-sm transition hover:shadow-md"
+                  className="overflow-hidden rounded-xl glass-surface shine bg-background shadow-sm transition hover:shadow-md"
                 >
                   <div className="relative aspect-video overflow-hidden bg-gray-100 dark:bg-gray-800">
                     {post.image && (
@@ -884,7 +884,7 @@ export default async function Home({ searchParams }) {
                 <a
                   key={item.slug}
                   href={`/news-events/${item.slug}`}
-                  className="overflow-hidden rounded-xl border border-border shadow-sm transition hover:shadow-md"
+                  className="overflow-hidden rounded-xl glass-surface shine shadow-sm transition hover:shadow-md"
                 >
                   <div className="relative aspect-video overflow-hidden bg-gray-100 dark:bg-gray-800">
                     {item.image && (
@@ -991,7 +991,7 @@ export default async function Home({ searchParams }) {
                     {group.members.map((member) => (
                       <div
                         key={member.id}
-                        className="rounded-xl border border-border bg-background p-4"
+                        className="rounded-xl glass-surface shine bg-background p-4"
                       >
                         {member.photo && (
                           <img
@@ -1067,7 +1067,7 @@ export default async function Home({ searchParams }) {
         >
           <h2 className="text-center text-3xl font-bold">{map.heading}</h2>
           <p className="mt-2 text-center text-muted">{contactInfo.address}</p>
-          <div className="mt-10 aspect-16/6 w-full overflow-hidden rounded-xl border border-border">
+          <div className="mt-10 aspect-16/6 w-full overflow-hidden rounded-xl glass-surface shine">
             <iframe
               title="Business location map"
               className="h-full w-full grayscale"
@@ -1153,16 +1153,24 @@ export default async function Home({ searchParams }) {
       {footerEnabled && (
       <footer
         id="contact"
-        className="flex min-h-[calc(100vh-88px)] flex-col items-center justify-center bg-gray-900 dark:bg-black py-16 text-center text-white"
+        className="relative flex min-h-[calc(100vh-88px)] flex-col items-center justify-center overflow-hidden bg-gray-900 dark:bg-black py-16 text-center text-white"
         style={{ order: 999 }}
       >
-        <h2 className="text-2xl font-bold">{footer.heading}</h2>
-        <p className="mt-2 text-gray-300">{footer.subheading}</p>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-20 -top-32 h-96 w-96 rounded-full bg-accent opacity-20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-32 -left-16 h-80 w-80 rounded-full bg-primary opacity-25 blur-3xl"
+        />
+        <h2 className="relative text-2xl font-bold">{footer.heading}</h2>
+        <p className="relative mt-2 text-gray-300">{footer.subheading}</p>
         <a
           href={footerWhatsappHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-gray-900 hover:bg-gray-200"
+          className="shine relative mt-6 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-gray-900 hover:bg-gray-200"
         >
           Chat on WhatsApp
         </a>

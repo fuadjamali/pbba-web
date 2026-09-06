@@ -19,17 +19,37 @@ export default function SiteHeader({
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileGroupOpen, setMobileGroupOpen] = useState(null);
   const navItems = nav || [];
+  // Derived, not hardcoded, so a business-name edit at /admin/business keeps this in sync —
+  // e.g. "Student Welfare Association Portsmouth" -> "SWAP", alternating brand colors.
+  const initials = (businessName || "")
+    .split(" ")
+    .filter(Boolean)
+    .map((w) => w[0].toUpperCase())
+    .join("");
 
   return (
-    <header className="sticky top-0 z-10 border-b border-border bg-background/80 backdrop-blur">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-4">
+    <header className="glass-surface sticky top-0 z-10 border-b border-border">
+      <nav className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-3">
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className="flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap text-xl font-bold"
+          className="flex shrink-0 cursor-pointer items-center gap-4 whitespace-nowrap text-left"
         >
-          <Logo className="h-7 w-7 text-foreground" />
-          {businessName}
+          <span className="shine flex h-14 w-14 items-center justify-center rounded-full bg-primary shadow-lg">
+            <Logo className="h-8 w-8 text-primary-foreground" />
+          </span>
+          <span>
+            <span className="block text-3xl leading-none font-extrabold tracking-tight">
+              {initials.split("").map((letter, i) => (
+                <span key={i} className={i % 2 === 0 ? "text-primary" : "text-accent"}>
+                  {letter}
+                </span>
+              ))}
+            </span>
+            <span className="mt-1 block text-[11px] font-semibold tracking-wide text-foreground uppercase">
+              {businessName}
+            </span>
+          </span>
         </button>
 
         <div className="hidden items-center gap-6 text-sm font-medium lg:flex">
@@ -40,7 +60,7 @@ export default function SiteHeader({
               <a
                 key={item.href}
                 href={item.href}
-                className="whitespace-nowrap rounded-full bg-primary px-4 py-1.5 text-primary-foreground hover:bg-primary-hover"
+                className="btn-glossy shine whitespace-nowrap rounded-full px-4 py-1.5 text-primary-foreground"
               >
                 {item.label}
               </a>
@@ -76,7 +96,7 @@ export default function SiteHeader({
           {footerEnabled && (
             <a
               href="#contact"
-              className="hidden whitespace-nowrap rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover lg:inline-block"
+              className="btn-glossy shine hidden whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium text-primary-foreground lg:inline-block"
             >
               Get in touch
             </a>
@@ -134,7 +154,7 @@ export default function SiteHeader({
                   onClick={() => setMenuOpen(false)}
                   className={
                     item.cta
-                      ? "mt-2 rounded-lg bg-primary px-3 py-2 text-center font-semibold text-primary-foreground hover:bg-primary-hover"
+                      ? "btn-glossy shine mt-2 rounded-lg px-3 py-2 text-center font-semibold text-primary-foreground"
                       : item.highlight
                         ? "rounded-lg border border-accent px-3 py-2 font-semibold text-accent hover:bg-accent hover:text-white"
                         : "rounded-lg px-3 py-2 hover:bg-surface-alt"

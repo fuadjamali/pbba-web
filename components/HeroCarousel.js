@@ -194,7 +194,7 @@ export default function HeroCarousel({ slides, sectionMaxW }) {
           {slide.primary_cta_label && (
             <a
               href={slide.primary_cta_href || "#"}
-              className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+              className="btn-glossy shine rounded-full px-6 py-3 text-sm font-semibold text-primary-foreground"
             >
               {slide.primary_cta_label}
             </a>

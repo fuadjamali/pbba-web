@@ -106,7 +106,7 @@ export default function MembershipPage() {
         )}
 
         {result && (
-          <div className="mt-6 rounded-xl border border-border p-6 text-center">
+          <div className="mt-6 rounded-xl glass-surface shine p-6 text-center">
             {result.found ? (
               <>
                 <p className="text-sm text-muted">

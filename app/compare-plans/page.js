@@ -111,7 +111,7 @@ export default async function ComparePlansPage() {
         <div className="mt-12">
           {/* Desktop / tablet: grouped table, sticky feature column so it scrolls cleanly on
               narrower widths instead of the whole page shifting. */}
-          <div className="hidden overflow-x-auto rounded-xl border border-border sm:block">
+          <div className="hidden overflow-x-auto rounded-xl glass-surface shine sm:block">
             <table className="w-full min-w-[560px] border-collapse text-sm">
               <thead>
                 <tr className="bg-surface-alt">

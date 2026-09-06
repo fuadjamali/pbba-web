@@ -10,13 +10,32 @@ export default async function GalleryLayout({ children }) {
   // site-wide content-width setting, not home-page-only, so this page's <main> respects it too.
   // The header <nav> stays at max-w-6xl regardless, same as the home page's own header.
   const mainMaxW = homeLayout.contentWidth === "fill" ? "max-w-none" : "max-w-6xl";
+  // Same derived-initials wordmark as SiteHeader.js — kept in sync with a business-name edit.
+  const initials = (business.name || "")
+    .split(" ")
+    .filter(Boolean)
+    .map((w) => w[0].toUpperCase())
+    .join("");
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-10 border-b border-border bg-background/80 backdrop-blur">
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <a href="/" className="flex items-center gap-2 text-xl font-bold">
-            <Logo className="h-7 w-7" />
-            {business.name}
+      <header className="glass-surface sticky top-0 z-10 border-b border-border">
+        <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+          <a href="/" className="flex items-center gap-4">
+            <span className="shine flex h-14 w-14 items-center justify-center rounded-full bg-primary shadow-lg">
+              <Logo className="h-8 w-8 text-primary-foreground" />
+            </span>
+            <span>
+              <span className="block text-3xl leading-none font-extrabold tracking-tight">
+                {initials.split("").map((letter, i) => (
+                  <span key={i} className={i % 2 === 0 ? "text-primary" : "text-accent"}>
+                    {letter}
+                  </span>
+                ))}
+              </span>
+              <span className="mt-1 block text-[11px] font-semibold tracking-wide text-foreground uppercase">
+                {business.name}
+              </span>
+            </span>
           </a>
           <div className="flex items-center gap-6 text-sm font-medium">
             <a href="/" className="hover:text-muted">
