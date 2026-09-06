@@ -292,14 +292,17 @@
   --color-surface-alt: var(--surface-alt);
   --color-border: var(--border-color);
   --color-text-muted: var(--text-muted);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-manrope);
   --font-mono: var(--font-geist-mono);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /* Was hardcoded to Arial/Helvetica, silently overriding the actual loaded font (Manrope,
+     via next/font/google in app/layout.js) with the browser default — every page rendered
+     in plain Arial despite the font being loaded. Fixed to actually use it. */
+  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
 /* Compensates for SiteHeader's sticky ~69px header: without this, every #anchor jump
