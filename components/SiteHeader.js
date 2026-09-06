@@ -35,11 +35,11 @@ export default function SiteHeader({
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           className="flex shrink-0 cursor-pointer items-center gap-4 whitespace-nowrap text-left"
         >
-          <span className="shine flex h-14 w-14 items-center justify-center rounded-full bg-primary shadow-lg">
-            <Logo className="h-8 w-8 text-primary-foreground" />
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-transparent">
+            <Logo className="h-8 w-8 text-primary" />
           </span>
           <span>
-            <span className="block text-3xl leading-none font-extrabold tracking-tight">
+            <span className="block text-[75px] leading-none font-extrabold tracking-tight">
               {initials.split("").map((letter, i) => (
                 <span key={i} className={i % 2 === 0 ? "text-primary" : "text-accent"}>
                   {letter}
