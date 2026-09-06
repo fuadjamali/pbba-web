@@ -20,7 +20,7 @@ export default async function TeamLayout({ children }) {
               <Logo className="h-9 w-9 text-primary lg:h-[83px] lg:w-[83px]" />
             </span>
             <span className="shrink-0">
-              <span className="block text-[46px] leading-none font-extrabold tracking-tight whitespace-nowrap lg:text-[115px]">
+              <span className="block text-[46px] leading-none font-extrabold tracking-tight whitespace-nowrap lg:text-[92px]">
                 {initials.split("").map((letter, i) => (
                   <span key={i} className={i % 2 === 0 ? "text-primary" : "text-accent"}>
                     {letter}
