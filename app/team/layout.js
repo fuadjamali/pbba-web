@@ -16,8 +16,8 @@ export default async function TeamLayout({ children }) {
       <header className="glass-surface sticky top-0 z-10 border-b border-border">
         <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:gap-x-6 sm:px-6 sm:py-4">
           <a href="/" className="flex shrink-0 items-center gap-2 sm:gap-3 lg:gap-4">
-            <span className="flex h-[62px] w-[62px] shrink-0 items-center justify-center rounded-full bg-transparent lg:h-[127px] lg:w-[127px]">
-              <Logo className="h-10 w-10 text-primary lg:h-[91px] lg:w-[91px]" />
+            <span className="flex h-[65px] w-[65px] shrink-0 items-center justify-center rounded-full bg-transparent lg:h-[133px] lg:w-[133px]">
+              <Logo className="h-[42px] w-[42px] text-primary lg:h-[96px] lg:w-[96px]" />
             </span>
             <span className="shrink-0">
               <span className="block text-[46px] leading-none font-extrabold tracking-tight whitespace-nowrap lg:text-[92px]">
