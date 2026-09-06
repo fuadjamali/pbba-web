@@ -36,10 +36,10 @@ export default function SiteHeader({
           className="flex shrink-0 cursor-pointer items-center gap-4 whitespace-nowrap text-left"
         >
           <span className="flex h-24 w-24 items-center justify-center rounded-full bg-transparent">
-            <Logo className="h-16 w-16 text-primary" />
+            <Logo className="h-[70px] w-[70px] text-primary" />
           </span>
           <span>
-            <span className="block text-[98px] leading-none font-extrabold tracking-tight">
+            <span className="block text-[96px] leading-none font-extrabold tracking-tight">
               {initials.split("").map((letter, i) => (
                 <span key={i} className={i % 2 === 0 ? "text-primary" : "text-accent"}>
                   {letter}

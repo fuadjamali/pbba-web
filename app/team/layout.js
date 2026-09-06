@@ -17,10 +17,10 @@ export default async function TeamLayout({ children }) {
         <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <a href="/" className="flex items-center gap-4">
             <span className="flex h-24 w-24 items-center justify-center rounded-full bg-transparent">
-              <Logo className="h-16 w-16 text-primary" />
+              <Logo className="h-[70px] w-[70px] text-primary" />
             </span>
             <span>
-              <span className="block text-[98px] leading-none font-extrabold tracking-tight">
+              <span className="block text-[96px] leading-none font-extrabold tracking-tight">
                 {initials.split("").map((letter, i) => (
                   <span key={i} className={i % 2 === 0 ? "text-primary" : "text-accent"}>
                     {letter}
