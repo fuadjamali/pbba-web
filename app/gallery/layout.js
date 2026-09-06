@@ -17,20 +17,20 @@ export default async function GalleryLayout({ children }) {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="glass-surface sticky top-0 z-10 border-b border-border">
-        <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:gap-x-6 sm:px-6 sm:py-4 lg:flex-nowrap">
+        <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-1 gap-y-2 px-1 py-3 sm:gap-x-6 sm:px-6 sm:py-4 lg:flex-nowrap lg:px-4">
           <a href="/" className="flex shrink-0 items-center gap-2 sm:gap-3 lg:gap-4">
-            <span className="flex h-[65px] w-[65px] shrink-0 items-center justify-center rounded-full bg-transparent lg:h-[133px] lg:w-[133px]">
-              <Logo className="h-[42px] w-[42px] text-primary lg:h-[96px] lg:w-[96px]" />
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-transparent lg:h-[133px] lg:w-[133px]">
+              <Logo className="h-6 w-6 text-primary lg:h-[96px] lg:w-[96px]" />
             </span>
             <span className="shrink-0">
-              <span className="block text-[40px] leading-none font-extrabold tracking-tight whitespace-nowrap lg:text-[100px]">
+              <span className="block text-[82px] leading-none font-extrabold tracking-tight whitespace-nowrap lg:text-[100px]">
                 {initials.split("").map((letter, i) => (
                   <span key={i} className={i % 2 === 0 ? "text-primary" : "text-accent"}>
                     {letter}
                   </span>
                 ))}
               </span>
-              <span className="mt-1 block text-[11px] leading-tight font-semibold tracking-wide text-foreground uppercase lg:text-[12px]">
+              <span className="mt-1 block max-w-[130px] text-[10px] leading-tight font-semibold tracking-wide text-foreground uppercase lg:max-w-none lg:text-[12px]">
                 {business.name}
               </span>
             </span>
