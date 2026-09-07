@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
-import { OVERLAY_OPACITY_CLASSES, TEXT_STYLE_CLASSES } from "@/lib/overlaySettings";
+import { TEXT_STYLE_CLASSES } from "@/lib/overlaySettings";
 
 const AUTOPLAY_MS = 7000;
 
@@ -127,7 +127,6 @@ export default function HeroCarousel({ slides, sectionMaxW }) {
   }
 
   const slide = slides[index];
-  const overlayClass = OVERLAY_OPACITY_CLASSES[slide.overlay_strength] || OVERLAY_OPACITY_CLASSES.medium;
   const heroStyle = TEXT_STYLE_CLASSES[slide.text_style] || TEXT_STYLE_CLASSES.auto;
   const textAnimClass = reducedMotion ? "" : "hero-slide-text-enter";
 
@@ -165,11 +164,6 @@ export default function HeroCarousel({ slides, sectionMaxW }) {
           }`}
         >
           <SlideMedia slide={s} active={i === index} reducedMotion={reducedMotion} />
-          <div
-            className={`absolute inset-0 ${
-              OVERLAY_OPACITY_CLASSES[s.overlay_strength] || OVERLAY_OPACITY_CLASSES.medium
-            }`}
-          />
         </div>
       ))}
 
