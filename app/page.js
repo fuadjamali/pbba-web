@@ -759,14 +759,14 @@ export default async function Home({ searchParams }) {
           style={{ order: sectionOrder.reviews }}
         >
           <h2 className="text-center text-3xl font-bold">{reviews.heading}</h2>
-          <div className="mt-10 grid gap-6 sm:grid-cols-3">
+          <div className="mt-10 flex flex-wrap justify-center gap-6">
             {reviewItems.map((platform) => (
               <a
                 key={platform.id}
                 href={platform.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex flex-col items-center rounded-xl glass-surface shine p-6 text-center transition hover:shadow-md"
+                className="flex w-full max-w-xs flex-1 flex-col items-center rounded-xl glass-surface shine p-6 text-center transition hover:shadow-md sm:w-72 sm:flex-none"
               >
                 {platform.logo ? (
                   // Admin-editable image source — plain <img>, same reasoning as products/blog.
