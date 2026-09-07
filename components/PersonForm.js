@@ -1,11 +1,32 @@
+"use client";
+
 import ImageFileInput from "@/components/ImageFileInput";
 
 const fieldClass =
   "mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder-muted focus:border-accent focus:outline-none";
 
-export default function PersonForm({ action, person, submitLabel }) {
+// No database-level unique constraint on name — two different people can genuinely share one
+// (e.g. two members both named "Mohammed Ahmed"), so this can't be a hard block. But the whole
+// point of splitting people out from team memberships was to avoid accidentally re-creating
+// someone who already exists instead of reusing them, so a same-name match on submit gets a
+// confirm() prompt instead of silently sailing through. `existingNames` excludes the person
+// being edited (if any), so saving them unchanged never warns against themselves.
+export default function PersonForm({ action, person, existingNames, submitLabel }) {
+  function handleSubmit(e) {
+    const name = e.currentTarget.elements.name.value.trim().toLowerCase();
+    const isDuplicate = existingNames.some((n) => n.trim().toLowerCase() === name);
+    if (isDuplicate) {
+      const proceed = window.confirm(
+        `A person named "${e.currentTarget.elements.name.value.trim()}" already exists. Create another anyway? (Choose Cancel if you meant to reuse the existing person instead.)`
+      );
+      if (!proceed) {
+        e.preventDefault();
+      }
+    }
+  }
+
   return (
-    <form action={action} className="mt-6 space-y-4">
+    <form action={action} onSubmit={handleSubmit} className="mt-6 space-y-4">
       <div>
         <label className="block text-sm font-medium text-foreground">Name</label>
         <input
