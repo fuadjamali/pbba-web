@@ -23,7 +23,7 @@ function splitMissionVision(body) {
 // the plain-paragraph treatment, same as splitMissionVision above.
 function parseTimeline(body) {
   const blocks = body
-    .split(/\n{2,}/)
+    .split(/(?:\r?\n\s*){2,}/)
     .map((b) => b.trim())
     .filter(Boolean);
   const dateLineRe = /^([A-Za-z]+ \d{1,2},?\s*\d{4}):\s*([\s\S]+)$/;
