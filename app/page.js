@@ -1002,23 +1002,32 @@ export default async function Home({ searchParams }) {
             <div className="mt-10 space-y-12">
               {teamGroups.map((group) => (
                 <div key={group.id}>
-                  <h3 className="text-lg font-semibold text-foreground">{group.name}</h3>
-                  <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  <h3 className="flex items-center justify-center gap-2 text-lg font-bold text-foreground sm:justify-start">
+                    <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                    {group.name}
+                  </h3>
+                  <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     {group.members.map((member) => (
                       <div
                         key={member.id}
-                        className="rounded-xl glass-surface shine bg-background p-4"
+                        className="glass-surface shine rounded-2xl p-6 text-center transition-transform duration-300 hover:-translate-y-1"
                       >
-                        {member.photo && (
+                        {member.photo ? (
                           <img
                             src={member.photo}
                             alt=""
-                            className="mb-3 h-16 w-16 rounded-full object-cover"
+                            className="mx-auto h-20 w-20 rounded-full object-cover ring-4 ring-primary/20"
                           />
+                        ) : (
+                          <div className="btn-glossy mx-auto flex h-20 w-20 items-center justify-center rounded-full text-2xl font-bold text-primary-foreground">
+                            {member.name.charAt(0)}
+                          </div>
                         )}
-                        <p className="font-semibold text-foreground">{member.name}</p>
+                        <p className="mt-4 font-semibold text-foreground">{member.name}</p>
                         {member.title && (
-                          <p className="mt-1 text-sm text-muted">{member.title}</p>
+                          <p className="mt-2 inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+                            {member.title}
+                          </p>
                         )}
                       </div>
                     ))}
