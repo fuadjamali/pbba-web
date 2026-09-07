@@ -35,7 +35,7 @@ function SlideMedia({ slide, active, reducedMotion }) {
         muted
         loop
         playsInline
-        preload={active ? "auto" : "none"}
+        preload="auto"
         className={`h-full w-full object-cover object-center ${kenBurnsClass}`}
       />
     );
