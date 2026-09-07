@@ -458,11 +458,11 @@ export default async function Home({ searchParams }) {
         >
           <div className={`mx-auto ${sectionMaxW} px-6 text-center`}>
             <p className="text-gradient-brand text-lg font-bold sm:text-xl">{partners.heading}</p>
-            <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3">
+            <div className="mt-10 flex flex-wrap justify-center gap-6">
               {partnerItems.map((partner) => (
                 <div
                   key={partner.id}
-                  className="glass-surface shine flex flex-col items-center rounded-2xl p-6 transition-transform duration-300 hover:-translate-y-1"
+                  className="glass-surface shine flex w-full max-w-xs flex-1 flex-col items-center rounded-2xl p-6 transition-transform duration-300 hover:-translate-y-1 sm:w-72 sm:flex-none"
                 >
                   {partner.logo ? (
                     <div className="flex h-16 w-full items-center justify-center rounded-xl bg-white p-2">
