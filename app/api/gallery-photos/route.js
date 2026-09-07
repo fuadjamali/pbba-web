@@ -12,9 +12,10 @@ export async function GET(request) {
   const tag = searchParams.get("tag") || null;
   const year = parseInt(searchParams.get("year"), 10) || null;
   const month = parseInt(searchParams.get("month"), 10) || null;
+  const search = searchParams.get("search")?.trim() || null;
   const offset = Math.max(0, parseInt(searchParams.get("offset"), 10) || 0);
   const limit = Math.min(MAX_LIMIT, Math.max(1, parseInt(searchParams.get("limit"), 10) || 24));
 
-  const { photos, hasMore } = await getPhotosPage({ tag, year, month, offset, limit });
+  const { photos, hasMore } = await getPhotosPage({ tag, year, month, search, offset, limit });
   return NextResponse.json({ photos, hasMore });
 }

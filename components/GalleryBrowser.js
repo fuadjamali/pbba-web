@@ -21,13 +21,18 @@ function pillClassName(active) {
 const selectClassName =
   "rounded-full border border-border bg-surface px-3 py-1.5 text-sm font-medium text-foreground focus:border-accent focus:outline-none";
 
-function buildFilterQuery({ tag, year, month }) {
+function buildFilterQuery({ tag, year, month, search }) {
   let query = "";
   if (tag) query += `&tag=${encodeURIComponent(tag)}`;
   if (year) query += `&year=${year}`;
   if (month) query += `&month=${month}`;
+  if (search) query += `&search=${encodeURIComponent(search)}`;
   return query;
 }
+
+// How long to wait after the visitor stops typing before searching — short enough to feel
+// responsive, long enough that a normal typing speed doesn't fire a request per keystroke.
+const SEARCH_DEBOUNCE_MS = 350;
 
 // Tag pills + a Year/Month timeline filter, on top of the masonry GalleryGrid, plus infinite
 // scroll — the point of all three is the same problem: a gallery with hundreds of photos
@@ -42,6 +47,11 @@ export default function GalleryBrowser({ initialPhotos, initialHasMore, tagCount
   const [activeTag, setActiveTag] = useState(null);
   const [activeYear, setActiveYear] = useState(null);
   const [activeMonth, setActiveMonth] = useState(null);
+  // `searchInput` tracks the box on every keystroke; `activeSearch` only updates after the
+  // visitor pauses typing (below) and is what actually drives the fetch, so typing fast doesn't
+  // fire a request per character.
+  const [searchInput, setSearchInput] = useState("");
+  const [activeSearch, setActiveSearch] = useState(null);
   const [photos, setPhotos] = useState(initialPhotos);
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [loading, setLoading] = useState(false);
@@ -50,23 +60,34 @@ export default function GalleryBrowser({ initialPhotos, initialHasMore, tagCount
   // away from) overwriting the results of a newer one that resolved first.
   const requestIdRef = useRef(0);
 
+  useEffect(() => {
+    const id = setTimeout(() => {
+      setActiveSearch(searchInput.trim() || null);
+    }, SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(id);
+  }, [searchInput]);
+
   const years = useMemo(() => [...new Set(timeline.map((t) => t.year))], [timeline]);
   const monthsForActiveYear = useMemo(
     () => (activeYear ? timeline.filter((t) => t.year === activeYear) : []),
     [timeline, activeYear]
   );
 
-  const isFirstRun = useRef(true);
   useEffect(() => {
-    // The very first render already has the right data via initialPhotos/initialHasMore — only
-    // re-fetch when a filter actually changes after that.
-    if (isFirstRun.current) {
-      isFirstRun.current = false;
+    // No filter active — this is either the initial mount or every filter just got cleared.
+    // Either way initialPhotos/initialHasMore (from the server) already has the right,
+    // unfiltered page 1, so restore that directly instead of re-fetching identical data. (A
+    // "skip only on mount" ref-based guard looks equivalent but isn't — it breaks under React's
+    // dev-only Strict Mode double-effect-invocation, which flips it before this effect's real
+    // first run and fires a spurious extra request.)
+    if (!activeTag && !activeYear && !activeMonth && !activeSearch) {
+      setPhotos(initialPhotos);
+      setHasMore(initialHasMore);
       return;
     }
     const requestId = ++requestIdRef.current;
     setLoading(true);
-    const query = buildFilterQuery({ tag: activeTag, year: activeYear, month: activeMonth });
+    const query = buildFilterQuery({ tag: activeTag, year: activeYear, month: activeMonth, search: activeSearch });
     fetch(`/api/gallery-photos?limit=${PAGE_SIZE}${query}`)
       .then((r) => r.json())
       .then((data) => {
@@ -77,13 +98,13 @@ export default function GalleryBrowser({ initialPhotos, initialHasMore, tagCount
       .finally(() => {
         if (requestIdRef.current === requestId) setLoading(false);
       });
-  }, [activeTag, activeYear, activeMonth]);
+  }, [activeTag, activeYear, activeMonth, activeSearch, initialPhotos, initialHasMore]);
 
   const loadMore = useCallback(() => {
     if (loading || !hasMore) return;
     const requestId = ++requestIdRef.current;
     setLoading(true);
-    const query = buildFilterQuery({ tag: activeTag, year: activeYear, month: activeMonth });
+    const query = buildFilterQuery({ tag: activeTag, year: activeYear, month: activeMonth, search: activeSearch });
     fetch(`/api/gallery-photos?limit=${PAGE_SIZE}&offset=${photos.length}${query}`)
       .then((r) => r.json())
       .then((data) => {
@@ -94,7 +115,7 @@ export default function GalleryBrowser({ initialPhotos, initialHasMore, tagCount
       .finally(() => {
         if (requestIdRef.current === requestId) setLoading(false);
       });
-  }, [loading, hasMore, activeTag, activeYear, activeMonth, photos.length]);
+  }, [loading, hasMore, activeTag, activeYear, activeMonth, activeSearch, photos.length]);
 
   useEffect(() => {
     const el = sentinelRef.current;
@@ -114,13 +135,24 @@ export default function GalleryBrowser({ initialPhotos, initialHasMore, tagCount
     setActiveMonth(null);
   }
 
-  const filterKey = `${activeTag || ""}-${activeYear || ""}-${activeMonth || ""}`;
-  const hasActiveFilter = activeTag || activeYear || activeMonth;
+  const filterKey = `${activeTag || ""}-${activeYear || ""}-${activeMonth || ""}-${activeSearch || ""}`;
+  const hasActiveFilter = activeTag || activeYear || activeMonth || activeSearch;
 
   return (
     <>
+      <div className="mt-6 flex justify-center">
+        <input
+          type="search"
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+          placeholder="Search captions and tags…"
+          aria-label="Search photos"
+          className="w-full max-w-sm rounded-full border border-border bg-surface px-4 py-2 text-sm text-foreground placeholder-muted focus:border-accent focus:outline-none"
+        />
+      </div>
+
       {(tagCounts.length > 0 || years.length > 0) && (
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
           {years.length > 0 && (
             <div className="flex items-center gap-2">
               <select
