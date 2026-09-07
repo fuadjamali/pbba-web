@@ -715,7 +715,11 @@ export default async function Home({ searchParams }) {
           <h2 className="text-3xl font-bold">{gallery.heading}</h2>
           <p className="mt-2 text-muted">{gallery.subheading}</p>
 
-          <GalleryGrid photos={recentPhotos} gridClassName="mt-10 grid items-start gap-6 sm:grid-cols-3" />
+          <GalleryGrid
+            photos={recentPhotos}
+            layout="grid"
+            gridClassName="mt-10 grid items-start gap-6 sm:grid-cols-3"
+          />
 
           <div className="mt-10 text-center">
             <a
