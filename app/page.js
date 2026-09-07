@@ -1228,6 +1228,17 @@ export default async function Home({ searchParams }) {
             ))}
           </p>
         )}
+        <p className="mt-2 text-xs text-gray-400">
+          Designed and developed by{" "}
+          <a
+            href="https://www.linkedin.com/in/fuad-jamali-181b3694/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-white"
+          >
+            Fuad Jamali
+          </a>
+        </p>
       </footer>
       )}
       </main>

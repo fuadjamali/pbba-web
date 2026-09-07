@@ -50,6 +50,17 @@ export default async function TeamLayout({ children }) {
         <p className="mt-4">
           © {new Date().getFullYear()} {business.name}. All rights reserved.
         </p>
+        <p className="mt-2 text-xs">
+          Designed and developed by{" "}
+          <a
+            href="https://www.linkedin.com/in/fuad-jamali-181b3694/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-foreground"
+          >
+            Fuad Jamali
+          </a>
+        </p>
       </footer>
     </div>
   );
