@@ -1,5 +1,3 @@
-import ImageFileInput from "@/components/ImageFileInput";
-
 const fieldClass =
   "mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder-muted focus:border-accent focus:outline-none";
 
@@ -9,89 +7,62 @@ function toDateInputValue(date) {
   return Number.isNaN(d.getTime()) ? "" : d.toISOString().slice(0, 10);
 }
 
-export default function TeamMemberForm({ action, member, teams, submitLabel }) {
+// A "team member" here is one team *membership* (person + team + role + dates), not the person
+// themselves — see lib/people.js. Picking an existing person rather than re-typing their name/
+// photo/contact lets the same person be assigned to more than one team (e.g. this year's
+// Executive Committee and last year's, now Former) without duplicating their record.
+export default function TeamMemberForm({ action, member, teams, people, submitLabel }) {
   return (
     <form action={action} className="mt-6 space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className="block text-sm font-medium text-foreground">ID No</label>
-          <input
-            type="text"
-            name="idNo"
-            defaultValue={member?.id_no}
-            placeholder="EMP-001"
-            className={fieldClass}
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-foreground">Team</label>
-          <select
-            name="teamId"
-            required
-            defaultValue={member?.team_id ?? ""}
-            className={fieldClass}
-          >
-            <option value="" disabled>
-              Select a team
-            </option>
-            {teams.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      <ImageFileInput
-        name="photoFile"
-        label="Photo"
-        currentImage={member?.photo}
-        previewClassName="mt-2 h-24 w-24 rounded-full border border-border object-cover"
-      />
-
       <div>
-        <label className="block text-sm font-medium text-foreground">Name</label>
-        <input
-          type="text"
-          name="name"
+        <label className="block text-sm font-medium text-foreground">Person</label>
+        <select
+          name="personId"
           required
-          defaultValue={member?.name}
-          placeholder="Full name"
+          defaultValue={member?.person_id ?? ""}
           className={fieldClass}
-        />
+        >
+          <option value="" disabled>
+            Select a person
+          </option>
+          {people.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+        <p className="mt-1 text-xs text-muted">
+          Not listed yet?{" "}
+          <a href="/admin/people/new" className="underline">
+            Add a new person
+          </a>{" "}
+          first, then come back here.
+        </p>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-foreground">Title</label>
+        <label className="block text-sm font-medium text-foreground">Team</label>
+        <select name="teamId" required defaultValue={member?.team_id ?? ""} className={fieldClass}>
+          <option value="" disabled>
+            Select a team
+          </option>
+          {teams.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium text-foreground">Title / role</label>
         <input
           type="text"
           name="title"
           defaultValue={member?.title}
-          placeholder="Job title"
+          placeholder="Job title for this team"
           className={fieldClass}
         />
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className="block text-sm font-medium text-foreground">Contact number</label>
-          <input
-            type="text"
-            name="contactNo"
-            defaultValue={member?.contact_no}
-            className={fieldClass}
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-foreground">Email</label>
-          <input
-            type="email"
-            name="email"
-            defaultValue={member?.email}
-            className={fieldClass}
-          />
-        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">

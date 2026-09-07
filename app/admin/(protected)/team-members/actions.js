@@ -2,16 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { createTeamMember, updateTeamMember, deleteTeamMember, getTeamMember } from "@/lib/teamMembers";
-import { uploadImage, deleteImage } from "@/lib/blob";
+import { createTeamMember, updateTeamMember, deleteTeamMember } from "@/lib/teamMembers";
 
 function readForm(formData) {
   return {
-    idNo: formData.get("idNo")?.toString().trim() || "",
-    name: formData.get("name")?.toString().trim() || "",
+    personId: formData.get("personId") ? parseInt(formData.get("personId"), 10) : null,
     title: formData.get("title")?.toString().trim() || "",
-    contactNo: formData.get("contactNo")?.toString().trim() || "",
-    email: formData.get("email")?.toString().trim() || "",
     serviceJoinDate: formData.get("serviceJoinDate")?.toString().trim() || "",
     serviceEndDate: formData.get("serviceEndDate")?.toString().trim() || "",
     teamId: formData.get("teamId") ? parseInt(formData.get("teamId"), 10) : null,
@@ -23,9 +19,7 @@ function readForm(formData) {
 
 export async function createTeamMemberAction(formData) {
   const data = readForm(formData);
-  if (!data.name || !data.teamId) return;
-
-  data.photo = await uploadImage(formData.get("photoFile"), "team");
+  if (!data.personId || !data.teamId) return;
 
   await createTeamMember(data);
 
@@ -38,16 +32,7 @@ export async function createTeamMemberAction(formData) {
 
 export async function updateTeamMemberAction(id, formData) {
   const data = readForm(formData);
-  if (!data.name || !data.teamId) return;
-
-  const existing = await getTeamMember(id);
-  const uploaded = await uploadImage(formData.get("photoFile"), "team");
-  if (uploaded) {
-    await deleteImage(existing?.photo);
-    data.photo = uploaded;
-  } else {
-    data.photo = existing?.photo || null;
-  }
+  if (!data.personId || !data.teamId) return;
 
   await updateTeamMember(id, data);
 
@@ -62,8 +47,8 @@ export async function deleteTeamMemberAction(formData) {
   const id = formData.get("id");
   if (!id) return;
 
-  const existing = await getTeamMember(id);
-  await deleteImage(existing?.photo);
+  // The person themselves isn't touched — this only removes the membership row (deleting the
+  // person, with all their memberships, happens at /admin/people instead).
   await deleteTeamMember(id);
 
   revalidatePath("/");
