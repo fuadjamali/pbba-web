@@ -1,4 +1,4 @@
-import { getPhotosPage, getTopTags } from "@/lib/gallery";
+import { getPhotosPage, getTopTags, getPhotoTimeline } from "@/lib/gallery";
 import { getSectionHeadings } from "@/lib/sectionHeadings";
 import GalleryBrowser from "@/components/GalleryBrowser";
 
@@ -12,10 +12,11 @@ export async function generateMetadata() {
 }
 
 export default async function GalleryPage() {
-  const [headings, { photos, hasMore }, tagCounts] = await Promise.all([
+  const [headings, { photos, hasMore }, tagCounts, timeline] = await Promise.all([
     getSectionHeadings(),
     getPhotosPage({ limit: PAGE_SIZE }),
     getTopTags(),
+    getPhotoTimeline(),
   ]);
   const { gallery } = headings;
 
@@ -24,7 +25,12 @@ export default async function GalleryPage() {
       <h1 className="text-center text-3xl font-bold">{gallery.heading}</h1>
       <p className="mt-2 text-center text-muted">{gallery.subheading}</p>
 
-      <GalleryBrowser initialPhotos={photos} initialHasMore={hasMore} tagCounts={tagCounts} />
+      <GalleryBrowser
+        initialPhotos={photos}
+        initialHasMore={hasMore}
+        tagCounts={tagCounts}
+        timeline={timeline}
+      />
     </div>
   );
 }
