@@ -3,6 +3,12 @@ import ImageFileInput from "@/components/ImageFileInput";
 const fieldClass =
   "mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder-muted focus:border-accent focus:outline-none";
 
+function toDateInputValue(date) {
+  if (!date) return "";
+  const d = new Date(date);
+  return Number.isNaN(d.getTime()) ? "" : d.toISOString().slice(0, 10);
+}
+
 export default function GalleryPhotoForm({ action, photo, submitLabel }) {
   return (
     <form action={action} className="mt-6 space-y-4">
@@ -29,6 +35,19 @@ export default function GalleryPhotoForm({ action, photo, submitLabel }) {
           placeholder="Short caption shown under the photo"
           className={fieldClass}
         />
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium text-foreground">Date</label>
+        <input
+          type="date"
+          name="photoDate"
+          defaultValue={toDateInputValue(photo?.photo_date)}
+          className={fieldClass}
+        />
+        <p className="mt-1 text-xs text-muted">
+          The gallery sorts photos by this date, latest first. Leave blank to use today.
+        </p>
       </div>
 
       <div className="flex gap-3">

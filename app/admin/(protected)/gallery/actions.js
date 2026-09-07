@@ -8,6 +8,7 @@ import { uploadImage, deleteImage } from "@/lib/blob";
 function readForm(formData) {
   return {
     caption: formData.get("caption")?.toString().trim() || "",
+    photoDate: formData.get("photoDate")?.toString().trim() || null,
   };
 }
 

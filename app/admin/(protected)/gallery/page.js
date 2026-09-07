@@ -49,7 +49,7 @@ export default async function AdminGalleryPage() {
                       {photo.caption || "(no caption)"}
                     </p>
                     <p className="text-sm text-muted">
-                      Added {new Date(photo.created_at).toLocaleDateString()}
+                      {new Date(photo.photo_date).toLocaleDateString()}
                     </p>
                   </div>
                 </div>
