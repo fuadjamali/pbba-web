@@ -11,10 +11,15 @@ function distance(touches) {
   return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
 }
 
-// Public /gallery grid with a click-to-zoom lightbox (scroll/pinch to zoom, drag to pan) —
-// same interaction model as components/ProductGallery.js, but browsing the whole photo set
-// with prev/next arrows instead of a fixed thumbnail strip under one product.
-export default function GalleryGrid({ photos }) {
+// Public /gallery grid — and the home page's "3 most recent photos" preview — with a
+// click-to-zoom lightbox (scroll/pinch to zoom, drag to pan). Same interaction model as
+// components/ProductGallery.js, but browsing the whole `photos` array with prev/next arrows
+// instead of a fixed thumbnail strip under one product. `gridClassName` lets each caller keep
+// its own column layout (the home preview is always 3-up; the full page goes 2-up then 3-up).
+export default function GalleryGrid({
+  photos,
+  gridClassName = "mt-10 grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3",
+}) {
   const [index, setIndex] = useState(null);
   const [zoom, setZoom] = useState({ scale: 1, x: 0, y: 0 });
   const dragState = useRef(null);
@@ -124,7 +129,7 @@ export default function GalleryGrid({ photos }) {
 
   return (
     <>
-      <div className="mt-10 grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className={gridClassName}>
         {photos.map((photo, i) => (
           <figure key={photo.id} className="overflow-hidden rounded-xl glass-surface shine shadow-sm">
             <button
