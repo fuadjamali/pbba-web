@@ -50,6 +50,20 @@ export default function GalleryPhotoForm({ action, photo, submitLabel }) {
         </p>
       </div>
 
+      <div>
+        <label className="block text-sm font-medium text-foreground">Tags</label>
+        <input
+          type="text"
+          name="tags"
+          defaultValue={(photo?.tags || []).join(", ")}
+          placeholder="e.g. cricket, workshop, canoe lake"
+          className={fieldClass}
+        />
+        <p className="mt-1 text-xs text-muted">
+          Comma-separated. Powers the tag filter pills on the public gallery.
+        </p>
+      </div>
+
       <div className="flex gap-3">
         <button
           type="submit"

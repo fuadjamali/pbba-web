@@ -18,6 +18,7 @@ const PUBLIC_PREFIXES = [
   "/api/track-visit",
   "/api/verify-membership",
   "/api/upload-product-photo",
+  "/api/gallery-photos",
   "/blog",
   "/products",
   "/news-events",

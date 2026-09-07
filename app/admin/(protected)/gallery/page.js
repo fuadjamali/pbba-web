@@ -51,6 +51,18 @@ export default async function AdminGalleryPage() {
                     <p className="text-sm text-muted">
                       {new Date(photo.photo_date).toLocaleDateString()}
                     </p>
+                    {photo.tags?.length > 0 && (
+                      <div className="mt-1 flex flex-wrap gap-1">
+                        {photo.tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
                 <div className="flex gap-2">

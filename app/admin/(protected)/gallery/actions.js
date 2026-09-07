@@ -5,10 +5,22 @@ import { redirect } from "next/navigation";
 import { createPhoto, updatePhoto, deletePhoto, getPhoto } from "@/lib/gallery";
 import { uploadImage, deleteImage } from "@/lib/blob";
 
+function parseTags(value) {
+  return [
+    ...new Set(
+      (value || "")
+        .split(",")
+        .map((t) => t.trim().toLowerCase())
+        .filter(Boolean)
+    ),
+  ];
+}
+
 function readForm(formData) {
   return {
     caption: formData.get("caption")?.toString().trim() || "",
     photoDate: formData.get("photoDate")?.toString().trim() || null,
+    tags: parseTags(formData.get("tags")?.toString()),
   };
 }
 
