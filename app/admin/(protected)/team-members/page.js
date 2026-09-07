@@ -4,8 +4,11 @@ import TeamMembersList from "@/components/TeamMembersList";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminTeamMembersPage() {
+export default async function AdminTeamMembersPage({ searchParams }) {
+  const { team } = await searchParams;
   const members = await getTeamMembers();
+
+  const addMemberHref = team ? `/admin/team-members/new?team=${encodeURIComponent(team)}` : "/admin/team-members/new";
 
   return (
     <div className="w-full max-w-4xl px-6">
@@ -23,14 +26,14 @@ export default async function AdminTeamMembersPage() {
             </p>
           </div>
           <a
-            href="/admin/team-members/new"
+            href={addMemberHref}
             className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
           >
             Add member
           </a>
         </div>
 
-        <TeamMembersList members={members} deleteAction={deleteTeamMemberAction} />
+        <TeamMembersList members={members} deleteAction={deleteTeamMemberAction} initialTeam={team} />
       </div>
     </div>
   );

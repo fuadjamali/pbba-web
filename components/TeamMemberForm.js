@@ -13,9 +13,14 @@ function toDateInputValue(date) {
 // themselves — see lib/people.js. Picking an existing person rather than re-typing their name/
 // photo/contact lets the same person be assigned to more than one team (e.g. this year's
 // Executive Committee and last year's, now Former) without duplicating their record.
-export default function TeamMemberForm({ action, member, teams, people, submitLabel }) {
+export default function TeamMemberForm({ action, member, teams, people, returnTeam, submitLabel }) {
+  const cancelHref = returnTeam
+    ? `/admin/team-members?team=${encodeURIComponent(returnTeam)}`
+    : "/admin/team-members";
+
   return (
     <form action={action} className="mt-6 space-y-4">
+      {returnTeam && <input type="hidden" name="returnTeam" value={returnTeam} />}
       <div>
         <label className="block text-sm font-medium text-foreground">Person</label>
         <div className="mt-1">
@@ -143,7 +148,7 @@ export default function TeamMemberForm({ action, member, teams, people, submitLa
           {submitLabel}
         </button>
         <a
-          href="/admin/team-members"
+          href={cancelHref}
           className="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-surface-alt"
         >
           Cancel

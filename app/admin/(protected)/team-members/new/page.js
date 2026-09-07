@@ -5,8 +5,13 @@ import { createTeamMemberAction } from "../actions";
 
 export const dynamic = "force-dynamic";
 
-export default async function NewTeamMemberPage() {
+export default async function NewTeamMemberPage({ searchParams }) {
+  const { team: returnTeam } = await searchParams;
   const [teams, people] = await Promise.all([getTeams(), getPeople()]);
+
+  // Arriving from a filtered Team Members list (?team=<name>) — preselect that team, since
+  // that's almost always why an admin clicked "Add member" from a filtered view.
+  const preselectedTeam = returnTeam ? teams.find((t) => t.name === returnTeam) : null;
 
   return (
     <div className="w-full max-w-lg px-6">
@@ -33,6 +38,8 @@ export default async function NewTeamMemberPage() {
             action={createTeamMemberAction}
             teams={teams}
             people={people}
+            member={preselectedTeam ? { team_id: preselectedTeam.id } : undefined}
+            returnTeam={returnTeam}
             submitLabel="Create member"
           />
         )}

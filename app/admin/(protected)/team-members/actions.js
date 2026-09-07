@@ -18,6 +18,14 @@ function readForm(formData) {
   };
 }
 
+// Carries the Team Members list's "Filter by team" selection back through create/update/delete,
+// so finishing any of those doesn't dump the admin back on an unfiltered list — see
+// TeamMemberForm.js/TeamMembersList.js for how this hidden field gets set.
+function redirectPath(formData) {
+  const returnTeam = formData.get("returnTeam")?.toString();
+  return returnTeam ? `/admin/team-members?team=${encodeURIComponent(returnTeam)}` : "/admin/team-members";
+}
+
 export async function createTeamMemberAction(formData) {
   const data = readForm(formData);
   if (!data.personId || !data.teamId) return;
@@ -28,7 +36,7 @@ export async function createTeamMemberAction(formData) {
   revalidatePath("/team");
   revalidatePath("/admin/team-members");
   revalidatePath("/admin/team");
-  redirect("/admin/team-members");
+  redirect(redirectPath(formData));
 }
 
 export async function updateTeamMemberAction(id, formData) {
@@ -41,7 +49,7 @@ export async function updateTeamMemberAction(id, formData) {
   revalidatePath("/team");
   revalidatePath("/admin/team-members");
   revalidatePath("/admin/team");
-  redirect("/admin/team-members");
+  redirect(redirectPath(formData));
 }
 
 export async function deleteTeamMemberAction(formData) {
@@ -56,5 +64,5 @@ export async function deleteTeamMemberAction(formData) {
   revalidatePath("/team");
   revalidatePath("/admin/team-members");
   revalidatePath("/admin/team");
-  redirect("/admin/team-members");
+  redirect(redirectPath(formData));
 }

@@ -8,13 +8,19 @@ function formatDate(date) {
   return date ? new Date(date).toLocaleDateString() : null;
 }
 
-export default async function AdminTeamMemberDetailPage({ params }) {
+export default async function AdminTeamMemberDetailPage({ params, searchParams }) {
   const { id } = await params;
+  const { team: returnTeam } = await searchParams;
   const member = await getTeamMember(id);
 
   if (!member) {
     notFound();
   }
+
+  const editHref = returnTeam
+    ? `/admin/team-members/${member.id}/edit?team=${encodeURIComponent(returnTeam)}`
+    : `/admin/team-members/${member.id}/edit`;
+  const backHref = returnTeam ? `/admin/team-members?team=${encodeURIComponent(returnTeam)}` : "/admin/team-members";
 
   return (
     <div className="w-full max-w-2xl px-6">
@@ -35,15 +41,12 @@ export default async function AdminTeamMemberDetailPage({ params }) {
           </h1>
           <div className="flex gap-2">
             <a
-              href={`/admin/team-members/${member.id}/edit`}
+              href={editHref}
               className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-foreground hover:bg-surface-alt"
             >
               Edit
             </a>
-            <a
-              href="/admin/team-members"
-              className="self-center text-sm font-medium text-muted hover:underline"
-            >
+            <a href={backHref} className="self-center text-sm font-medium text-muted hover:underline">
               &larr; Back to team members
             </a>
           </div>

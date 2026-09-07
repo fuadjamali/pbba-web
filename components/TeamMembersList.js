@@ -1,20 +1,33 @@
 "use client";
 
-import { useState } from "react";
+import { useRouter } from "next/navigation";
 import DeleteButton from "@/components/DeleteButton";
 
 const fieldClass =
   "w-full sm:w-64 rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground focus:border-accent focus:outline-none";
 
-// `teamOptions` is the distinct set of team names actually present among `members` (including
-// "No team" for any orphaned row) — built from the same data being filtered, so the dropdown
-// never offers a team with zero members in it.
-export default function TeamMembersList({ members, deleteAction }) {
-  const [teamFilter, setTeamFilter] = useState("all");
+// The team filter lives in the URL (?team=...), not local state — a plain useState here reset
+// on every full-page navigation (e.g. after creating a new member and redirecting back), which
+// is exactly the bug this was written to fix: picking a team, adding a member to it, and
+// landing back on an unfiltered list. Every row's View/Edit link, the delete form, and the
+// page's own "Add member" link (built in page.js) all carry the current filter forward too, so
+// the whole create/edit/delete round trip preserves it.
+export default function TeamMembersList({ members, deleteAction, initialTeam }) {
+  const router = useRouter();
+  const teamFilter = initialTeam || "all";
 
   const teamOptions = [...new Set(members.map((m) => m.team_name || "No team"))].sort();
   const filtered =
     teamFilter === "all" ? members : members.filter((m) => (m.team_name || "No team") === teamFilter);
+
+  function handleFilterChange(value) {
+    const query = value === "all" ? "" : `?team=${encodeURIComponent(value)}`;
+    router.replace(`/admin/team-members${query}`);
+  }
+
+  function withFilter(href) {
+    return teamFilter === "all" ? href : `${href}?team=${encodeURIComponent(teamFilter)}`;
+  }
 
   return (
     <>
@@ -22,7 +35,7 @@ export default function TeamMembersList({ members, deleteAction }) {
         <label className="block text-sm font-medium text-foreground">Filter by team</label>
         <select
           value={teamFilter}
-          onChange={(e) => setTeamFilter(e.target.value)}
+          onChange={(e) => handleFilterChange(e.target.value)}
           className={`mt-1 ${fieldClass}`}
         >
           <option value="all">All teams</option>
@@ -78,19 +91,20 @@ export default function TeamMembersList({ members, deleteAction }) {
               </div>
               <div className="flex gap-2">
                 <a
-                  href={`/admin/team-members/${member.id}`}
+                  href={withFilter(`/admin/team-members/${member.id}`)}
                   className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-foreground hover:bg-surface-alt"
                 >
                   View
                 </a>
                 <a
-                  href={`/admin/team-members/${member.id}/edit`}
+                  href={withFilter(`/admin/team-members/${member.id}/edit`)}
                   className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-foreground hover:bg-surface-alt"
                 >
                   Edit
                 </a>
                 <form action={deleteAction}>
                   <input type="hidden" name="id" value={member.id} />
+                  {teamFilter !== "all" && <input type="hidden" name="returnTeam" value={teamFilter} />}
                   <DeleteButton
                     confirmMessage={`Delete "${member.name}"? This can't be undone.`}
                     className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-surface-alt dark:text-red-400"
