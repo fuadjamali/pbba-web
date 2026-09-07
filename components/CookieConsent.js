@@ -21,7 +21,7 @@ export default function CookieConsent({ message, acceptLabel, declineLabel }) {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-6 left-6 z-30 max-w-sm rounded-xl border border-border bg-surface p-4 shadow-lg">
+    <div className="fixed inset-x-4 bottom-6 z-30 mx-auto max-w-sm rounded-xl border border-border bg-surface p-4 shadow-lg sm:inset-x-auto sm:left-6 sm:mx-0">
       <p className="text-sm text-foreground">{message}</p>
       <div className="mt-3 flex gap-2">
         <button
