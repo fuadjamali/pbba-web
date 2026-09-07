@@ -17,16 +17,19 @@ function splitMissionVision(body) {
 
 // history's body is likewise free-form, but this deployment's own content (and the natural
 // shape of a "history" section generally) is intro paragraph(s), then a short label like
-// "Milestones That Shaped Us", then a run of "<Month Day, Year>: <what happened>" paragraphs,
-// then an optional closing paragraph. When at least two dated paragraphs are found, render them
-// as an actual timeline instead of plain text with dates buried in it; otherwise fall through to
-// the plain-paragraph treatment, same as splitMissionVision above.
+// "Milestones That Shaped Us", then a run of "<date-ish prefix>: <what happened>" paragraphs,
+// then an optional closing paragraph. The date prefix is deliberately loose — "August 5, 2024",
+// "End of Feb-2026", "Early 2025" all qualify — since it just needs to end in a year and read
+// as a date at a glance; the only real constraint is a plain-language admin isn't forced into
+// one exact date format. When at least two dated paragraphs are found, render them as an actual
+// timeline instead of plain text with dates buried in it; otherwise fall through to the
+// plain-paragraph treatment, same as splitMissionVision above.
 function parseTimeline(body) {
   const blocks = body
     .split(/(?:\r?\n\s*){2,}/)
     .map((b) => b.trim())
     .filter(Boolean);
-  const dateLineRe = /^([A-Za-z]+ \d{1,2},?\s*\d{4}):\s*([\s\S]+)$/;
+  const dateLineRe = /^([A-Za-z][A-Za-z0-9,.\-\s]{2,40}\d{4}):\s*([\s\S]+)$/;
 
   const i0 = blocks.findIndex((b) => dateLineRe.test(b));
   if (i0 === -1) return null;
