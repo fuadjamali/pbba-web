@@ -1117,24 +1117,30 @@ export default async function Home({ searchParams }) {
               <p className="mt-2 text-muted">{contactInfo.subheading}</p>
             )}
 
-            <div className="mt-10 space-y-4">
+            <div className="mt-10 grid gap-4 sm:grid-cols-3">
               {contactInfo.address && (
-                <div className="flex items-center justify-center gap-3 text-sm">
-                  <IconMapPin size={20} className="shrink-0 text-muted" />
+                <div className="glass-surface shine flex flex-col items-center gap-2 rounded-xl p-5 text-sm">
+                  <span className="btn-glossy flex h-10 w-10 items-center justify-center rounded-full text-primary-foreground">
+                    <IconMapPin size={18} />
+                  </span>
                   <span className="text-foreground">{contactInfo.address}</span>
                 </div>
               )}
               {contactInfo.phone && (
-                <div className="flex items-center justify-center gap-3 text-sm">
-                  <IconPhone size={20} className="shrink-0 text-muted" />
+                <div className="glass-surface shine flex flex-col items-center gap-2 rounded-xl p-5 text-sm">
+                  <span className="btn-glossy flex h-10 w-10 items-center justify-center rounded-full text-primary-foreground">
+                    <IconPhone size={18} />
+                  </span>
                   <a href={`tel:${contactInfo.phone}`} className="text-foreground hover:underline">
                     {contactInfo.phone}
                   </a>
                 </div>
               )}
               {contactInfo.email && (
-                <div className="flex items-center justify-center gap-3 text-sm">
-                  <IconMail size={20} className="shrink-0 text-muted" />
+                <div className="glass-surface shine flex flex-col items-center gap-2 rounded-xl p-5 text-sm">
+                  <span className="btn-glossy flex h-10 w-10 items-center justify-center rounded-full text-primary-foreground">
+                    <IconMail size={18} />
+                  </span>
                   <a
                     href={`mailto:${contactInfo.email}`}
                     className="text-foreground hover:underline"
@@ -1159,7 +1165,11 @@ export default async function Home({ searchParams }) {
             <h2 className="text-center text-3xl font-bold">{enquiryForm.heading}</h2>
             <p className="mt-2 text-center text-muted">{enquiryForm.subheading}</p>
 
-            <EnquiryForm />
+            {/* EnquiryForm's own top-level <form> already carries mt-10 for its gap from the
+                subheading above — omitted here to avoid doubling that spacing inside the card. */}
+            <div className="glass-surface rounded-2xl p-6 sm:p-8">
+              <EnquiryForm />
+            </div>
           </div>
         </section>
       )}
@@ -1191,14 +1201,16 @@ export default async function Home({ searchParams }) {
         />
         <h2 className="relative text-2xl font-bold">{footer.heading}</h2>
         <p className="relative mt-2 text-gray-300">{footer.subheading}</p>
-        <a
-          href={footerWhatsappHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="shine relative mt-6 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-gray-900 hover:bg-gray-200"
-        >
-          Chat on WhatsApp
-        </a>
+        {socialSettings.whatsapp_number && (
+          <a
+            href={footerWhatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="shine relative mt-6 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-gray-900 hover:bg-gray-200"
+          >
+            Chat on WhatsApp
+          </a>
+        )}
 
         {/* COMPONENT: social-links (optional) */}
         <SocialLinks />

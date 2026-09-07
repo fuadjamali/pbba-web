@@ -19,7 +19,16 @@ export async function updateSectionHeadingAction(prevState, formData) {
     subheading: formData.get("subheading")?.toString().trim(),
   });
 
+  // getSectionHeadings() also backs the standalone blog/gallery/news-events/team pages'
+  // own headings (each imports it directly, not just via the home page's section render) —
+  // revalidating only "/" left those four showing stale text until ISR's own 3600s window
+  // expired, same class of bug the Fill-browser-width toggle had before it revalidated all
+  // four pages too.
   revalidatePath("/");
+  revalidatePath("/blog");
+  revalidatePath("/gallery");
+  revalidatePath("/news-events");
+  revalidatePath("/team");
   revalidatePath("/admin/section-text");
 
   return { success: `${heading} saved.` };
