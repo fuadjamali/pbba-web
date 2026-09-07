@@ -7,6 +7,9 @@ import {
   IconArticle,
   IconStar,
   IconBrandWhatsapp,
+  IconUserPlus,
+  IconUsers,
+  IconSparkles,
 } from "@tabler/icons-react";
 import SiteHeader from "@/components/SiteHeader";
 import EnquiryForm from "@/components/EnquiryForm";
@@ -491,16 +494,22 @@ export default async function Home({ searchParams }) {
           <h2 className="text-center text-3xl font-bold">{howItWorks.heading}</h2>
           <p className="mt-2 text-center text-muted">{howItWorks.subheading}</p>
 
-          <div className="mt-10 grid gap-8 sm:grid-cols-3">
-            {howItWorksSteps.map((step, index) => (
-              <div key={step.id} className="text-center">
-                <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
-                  {index + 1}
+          <div className="relative mt-10 grid gap-8 sm:grid-cols-3">
+            {/* connecting line between step badges, echoing the 1-2-3 flow the numbers used to
+                carry on their own — hidden on mobile where the steps stack vertically instead */}
+            <div className="absolute top-7 right-[16.5%] left-[16.5%] hidden h-0.5 bg-gradient-to-r from-primary via-accent to-primary sm:block" />
+            {howItWorksSteps.map((step, index) => {
+              const StepIcon = [IconUserPlus, IconUsers, IconSparkles][index % 3];
+              return (
+                <div key={step.id} className="glass-surface shine relative rounded-2xl p-6 text-center">
+                  <span className="btn-glossy mx-auto flex h-14 w-14 items-center justify-center rounded-full text-primary-foreground">
+                    <StepIcon size={26} />
+                  </span>
+                  <h3 className="mt-4 font-semibold">{step.title}</h3>
+                  <p className="mt-1 text-sm text-muted">{step.description}</p>
                 </div>
-                <h3 className="mt-4 font-semibold">{step.title}</h3>
-                <p className="mt-1 text-sm text-muted">{step.description}</p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}
