@@ -15,6 +15,37 @@ function splitMissionVision(body) {
   return { mission: mission.trim(), vision: vision.trim() };
 }
 
+// The two Mission/Vision cards, shared by all three layouts below (text-only, image left/right,
+// image "behind") so a client can freely switch image position without the Mission/Vision
+// treatment itself changing. `onImage` swaps in a translucent white surface + solid dark text —
+// glass-surface's own tint is theme-background-based, which reads muddy against the "behind"
+// layout's own photo + color scrim underneath it.
+function MissionVisionCards({ missionVision, stacked, onImage }) {
+  const cardClass = onImage
+    ? "rounded-2xl border border-white/40 bg-white/90 p-6 text-left shadow-lg backdrop-blur-sm"
+    : "glass-surface shine rounded-2xl p-6 text-left";
+  const headingClass = onImage ? "mt-4 text-lg font-bold text-primary" : "text-gradient-brand mt-4 text-lg font-bold";
+  const bodyClass = onImage ? "mt-2 whitespace-pre-line text-sm text-gray-700" : "mt-2 whitespace-pre-line text-sm text-muted";
+  return (
+    <div className={`grid gap-5 ${stacked ? "" : "sm:grid-cols-2"}`}>
+      <div className={cardClass}>
+        <span className="btn-glossy inline-flex h-11 w-11 items-center justify-center rounded-full text-primary-foreground">
+          <IconTargetArrow size={22} />
+        </span>
+        <h3 className={headingClass}>Our Mission</h3>
+        <p className={bodyClass}>{missionVision.mission}</p>
+      </div>
+      <div className={cardClass}>
+        <span className="btn-glossy inline-flex h-11 w-11 items-center justify-center rounded-full text-primary-foreground">
+          <IconTelescope size={22} />
+        </span>
+        <h3 className={headingClass}>Our Vision</h3>
+        <p className={bodyClass}>{missionVision.vision}</p>
+      </div>
+    </div>
+  );
+}
+
 // Shared home-page renderer for a singleton "image + heading + body" section — used by the
 // about, vision-mission, and history blocks in app/page.js, which render identically off their
 // own Postgres row (lib/aboutInfo.js, lib/visionMissionInfo.js, lib/historyInfo.js). Three real
@@ -38,6 +69,8 @@ function splitMissionVision(body) {
 // max-w-4xl regardless of Fill, since a solid paragraph of body text reading edge-to-edge on a
 // wide monitor is a readability regression, not a win, unlike a two-column image+text layout.
 export default function ImageTextSection({ id, data, sectionStyle, maxW = "max-w-6xl" }) {
+  const missionVision = splitMissionVision(data.body);
+
   if (data.image && data.image_position === "behind") {
     const overlayClass = OVERLAY_OPACITY_CLASSES[data.overlay_strength] || OVERLAY_OPACITY_CLASSES.medium;
     const textStyle = TEXT_STYLE_CLASSES[data.text_style] || TEXT_STYLE_CLASSES.auto;
@@ -52,9 +85,15 @@ export default function ImageTextSection({ id, data, sectionStyle, maxW = "max-w
           />
           <div className={`absolute inset-0 ${overlayClass}`} />
         </div>
-        <div className="relative mx-auto max-w-4xl px-6 py-20 text-center">
+        <div className={`relative mx-auto px-6 py-20 text-center ${missionVision ? "max-w-5xl" : "max-w-4xl"}`}>
           <h2 className={`text-3xl font-bold ${textStyle.heading}`}>{data.heading}</h2>
-          <p className={`mt-4 whitespace-pre-line ${textStyle.subheading}`}>{data.body}</p>
+          {missionVision ? (
+            <div className="mt-10">
+              <MissionVisionCards missionVision={missionVision} onImage />
+            </div>
+          ) : (
+            <p className={`mt-4 whitespace-pre-line ${textStyle.subheading}`}>{data.body}</p>
+          )}
         </div>
       </section>
     );
@@ -65,38 +104,33 @@ export default function ImageTextSection({ id, data, sectionStyle, maxW = "max-w
       <section id={id} className={`mx-auto ${maxW} px-6 py-20`} style={sectionStyle}>
         <div className="grid items-center gap-10 md:grid-cols-2">
           <div className={data.image_position === "right" ? "md:order-2" : ""}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={data.image} alt="" className="w-full rounded-2xl object-cover" />
+            <div className="relative">
+              <div className="absolute -inset-3 -z-10 rounded-[2rem] bg-gradient-to-br from-primary/30 to-accent/30 blur-xl" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={data.image} alt="" className="glass-surface w-full rounded-2xl object-cover p-1.5" />
+            </div>
           </div>
           <div className={data.image_position === "right" ? "md:order-1" : ""}>
             <h2 className="text-3xl font-bold">{data.heading}</h2>
-            <p className="mt-4 whitespace-pre-line text-muted">{data.body}</p>
+            {missionVision ? (
+              <div className="mt-6">
+                <MissionVisionCards missionVision={missionVision} stacked />
+              </div>
+            ) : (
+              <p className="mt-4 whitespace-pre-line text-muted">{data.body}</p>
+            )}
           </div>
         </div>
       </section>
     );
   }
 
-  const missionVision = splitMissionVision(data.body);
   if (missionVision) {
     return (
       <section id={id} className="mx-auto max-w-5xl px-6 py-20 text-center" style={sectionStyle}>
         <h2 className="text-3xl font-bold">{data.heading}</h2>
-        <div className="mt-10 grid gap-6 text-left sm:grid-cols-2">
-          <div className="glass-surface shine rounded-2xl p-8">
-            <span className="btn-glossy inline-flex h-12 w-12 items-center justify-center rounded-full text-primary-foreground">
-              <IconTargetArrow size={24} />
-            </span>
-            <h3 className="text-gradient-brand mt-5 text-xl font-bold">Our Mission</h3>
-            <p className="mt-3 whitespace-pre-line text-muted">{missionVision.mission}</p>
-          </div>
-          <div className="glass-surface shine rounded-2xl p-8">
-            <span className="btn-glossy inline-flex h-12 w-12 items-center justify-center rounded-full text-primary-foreground">
-              <IconTelescope size={24} />
-            </span>
-            <h3 className="text-gradient-brand mt-5 text-xl font-bold">Our Vision</h3>
-            <p className="mt-3 whitespace-pre-line text-muted">{missionVision.vision}</p>
-          </div>
+        <div className="mt-10">
+          <MissionVisionCards missionVision={missionVision} />
         </div>
       </section>
     );
