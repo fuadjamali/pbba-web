@@ -54,6 +54,11 @@ export default async function AdminTeamPage() {
                   <div>
                     <p className="font-semibold text-foreground">
                       {team.name}
+                      {team.is_former && (
+                        <span className="ml-2 rounded-full bg-gray-200 px-2 py-0.5 text-xs font-medium text-gray-600 dark:bg-gray-700 dark:text-gray-300">
+                          Former
+                        </span>
+                      )}
                       {team.show_on_home && (
                         <span className="ml-2 rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700 dark:bg-green-900/40 dark:text-green-400">
                           Home

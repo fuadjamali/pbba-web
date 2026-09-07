@@ -122,7 +122,7 @@ export default function TeamMemberForm({ action, member, teams, submitLabel }) {
           defaultChecked={member?.active ?? true}
           className="h-4 w-4 rounded border-border"
         />
-        Active (shown on the /team page)
+        Active (unchecking removes them from the site entirely)
       </label>
 
       <label className="flex items-center gap-2 text-sm font-medium text-foreground">
@@ -141,6 +141,25 @@ export default function TeamMemberForm({ action, member, teams, submitLabel }) {
           /team
         </a>{" "}
         page.
+      </p>
+
+      <label className="flex items-center gap-2 text-sm font-medium text-foreground">
+        <input
+          type="checkbox"
+          name="isFormer"
+          defaultChecked={member?.is_former ?? false}
+          className="h-4 w-4 rounded border-border"
+        />
+        Former member (left before the team&apos;s term ended)
+      </label>
+      <p className="-mt-3 text-xs text-muted">
+        Moves just this person to their team&apos;s &quot;Former&quot; section on /team, without
+        affecting the rest of the team. For a whole committee stepping down together, use that
+        team&apos;s own Former flag instead (in{" "}
+        <a href="/admin/team" className="underline">
+          Teams
+        </a>
+        ).
       </p>
 
       <div className="flex gap-3">

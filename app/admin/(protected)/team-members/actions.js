@@ -17,6 +17,7 @@ function readForm(formData) {
     teamId: formData.get("teamId") ? parseInt(formData.get("teamId"), 10) : null,
     active: formData.get("active") === "on",
     showOnHome: formData.get("showOnHome") === "on",
+    isFormer: formData.get("isFormer") === "on",
   };
 }
 

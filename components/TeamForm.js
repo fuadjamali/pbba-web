@@ -54,6 +54,22 @@ export default function TeamForm({ action, team, submitLabel }) {
         page, not the home page.
       </p>
 
+      <label className="flex items-center gap-2 text-sm font-medium text-foreground">
+        <input
+          type="checkbox"
+          name="isFormer"
+          defaultChecked={team?.is_former ?? false}
+          className="h-4 w-4 rounded border-border"
+        />
+        Former team (whole team has stepped down)
+      </label>
+      <p className="-mt-3 text-xs text-muted">
+        Moves every member of this team to a &quot;Former {team?.name || "..."}&quot; section on
+        the /team page&apos;s side nav, regardless of each member&apos;s own Former flag. Use
+        this when an entire committee&apos;s term ends; use a member&apos;s own Former flag
+        instead for one person leaving early while the team stays current.
+      </p>
+
       <div className="flex gap-3">
         <button
           type="submit"
