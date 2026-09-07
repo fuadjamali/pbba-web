@@ -20,17 +20,26 @@ function readForm(formData) {
 
 // Carries the Team Members list's "Filter by team" selection back through create/update/delete,
 // so finishing any of those doesn't dump the admin back on an unfiltered list — see
-// TeamMemberForm.js/TeamMembersList.js for how this hidden field gets set.
-function redirectPath(formData) {
+// TeamMemberForm.js/TeamMembersList.js for how this hidden field gets set. `error` surfaces a
+// blocked duplicate-membership save (see lib/teamMembers.js's hasActiveDuplicateMembership) as
+// a banner on the list page rather than a silent no-op.
+function redirectPath(formData, error) {
+  const params = new URLSearchParams();
   const returnTeam = formData.get("returnTeam")?.toString();
-  return returnTeam ? `/admin/team-members?team=${encodeURIComponent(returnTeam)}` : "/admin/team-members";
+  if (returnTeam) params.set("team", returnTeam);
+  if (error) params.set("error", error);
+  const query = params.toString();
+  return `/admin/team-members${query ? `?${query}` : ""}`;
 }
 
 export async function createTeamMemberAction(formData) {
   const data = readForm(formData);
   if (!data.personId || !data.teamId) return;
 
-  await createTeamMember(data);
+  const created = await createTeamMember(data);
+  if (!created) {
+    redirect(redirectPath(formData, "duplicate"));
+  }
 
   revalidatePath("/");
   revalidatePath("/team");
@@ -43,7 +52,10 @@ export async function updateTeamMemberAction(id, formData) {
   const data = readForm(formData);
   if (!data.personId || !data.teamId) return;
 
-  await updateTeamMember(id, data);
+  const updated = await updateTeamMember(id, data);
+  if (!updated) {
+    redirect(redirectPath(formData, "duplicate"));
+  }
 
   revalidatePath("/");
   revalidatePath("/team");

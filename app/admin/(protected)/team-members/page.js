@@ -5,7 +5,7 @@ import TeamMembersList from "@/components/TeamMembersList";
 export const dynamic = "force-dynamic";
 
 export default async function AdminTeamMembersPage({ searchParams }) {
-  const { team } = await searchParams;
+  const { team, error } = await searchParams;
   const members = await getTeamMembers();
 
   const addMemberHref = team ? `/admin/team-members/new?team=${encodeURIComponent(team)}` : "/admin/team-members/new";
@@ -32,6 +32,13 @@ export default async function AdminTeamMembersPage({ searchParams }) {
             Add member
           </a>
         </div>
+
+        {error === "duplicate" && (
+          <p className="mt-4 rounded-lg border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-800 dark:border-yellow-900/50 dark:bg-yellow-900/20 dark:text-yellow-400">
+            Not saved — that person already has an active membership on that team. Edit their
+            existing row instead of adding a second one.
+          </p>
+        )}
 
         <TeamMembersList members={members} deleteAction={deleteTeamMemberAction} initialTeam={team} />
       </div>
