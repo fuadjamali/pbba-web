@@ -1,6 +1,6 @@
 import { getPhotos } from "@/lib/gallery";
 import { getSectionHeadings } from "@/lib/sectionHeadings";
-import { ASPECT_RATIOS } from "@/lib/photoAspectRatios";
+import GalleryGrid from "@/components/GalleryGrid";
 
 export const revalidate = 3600;
 
@@ -21,30 +21,7 @@ export default async function GalleryPage() {
       {photos.length === 0 ? (
         <p className="mt-10 text-center text-muted">No photos yet.</p>
       ) : (
-        <div className="mt-10 grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {photos.map((photo) => (
-            <figure
-              key={photo.id}
-              className="overflow-hidden rounded-xl glass-surface shine shadow-sm"
-            >
-              <div
-                className="relative overflow-hidden bg-gray-100 dark:bg-gray-800"
-                style={{ aspectRatio: (ASPECT_RATIOS[photo.aspect_ratio] || ASPECT_RATIOS["1:1"]).cssRatio }}
-              >
-                {/* Admin-editable image source — plain <img>, same reasoning as products/blog. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={photo.image}
-                  alt={photo.caption || ""}
-                  className="h-full w-full object-cover"
-                />
-              </div>
-              {photo.caption && (
-                <figcaption className="p-3 text-sm text-muted">{photo.caption}</figcaption>
-              )}
-            </figure>
-          ))}
-        </div>
+        <GalleryGrid photos={photos} />
       )}
     </div>
   );
