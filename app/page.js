@@ -216,7 +216,7 @@ export default async function Home({ searchParams }) {
     isEnabled("newsEvents", moduleStates) ? getRecentItems(3) : Promise.resolve([]),
     statsEnabled ? getStats() : Promise.resolve([]),
     isEnabled("howItWorks", moduleStates) ? getSteps() : Promise.resolve([]),
-    isEnabled("gallery", moduleStates) ? getRecentPhotos(6) : Promise.resolve([]),
+    isEnabled("gallery", moduleStates) ? getRecentPhotos(10) : Promise.resolve([]),
     isEnabled("portfolio", moduleStates) ? getPortfolioItems() : Promise.resolve([]),
     isEnabled("certifications", moduleStates) ? getCertifications() : Promise.resolve([]),
   ]);
@@ -704,7 +704,7 @@ export default async function Home({ searchParams }) {
         </section>
       )}
 
-      {/* COMPONENT: gallery (optional — live from Postgres, editable at /admin/gallery; the 6
+      {/* COMPONENT: gallery (optional — live from Postgres, editable at /admin/gallery; the 10
           most recent photos show here as an auto-sliding filmstrip, the full set lives at
           /gallery as a masonry collage) */}
       {isEnabled("gallery", moduleStates) && recentPhotos.length > 0 && (
