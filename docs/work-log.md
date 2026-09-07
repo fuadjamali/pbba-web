@@ -1,6 +1,6 @@
 # Work Log
 
-Reconstructed from the full commit history (`git log`, 91 commits, 2026-08-11 to present) —
+Reconstructed from the full commit history (`git log`, 114 commits, 2026-08-11 to present) —
 **not a real timer**. Methodology: commits on the same date within 60 minutes of each other are
 grouped into one working session; each session gets a 20-minute buffer before its first commit
 and 10 minutes after its last (time spent before the first save and wrapping up after the last);
@@ -12,6 +12,40 @@ no timestamp trail for the clustering to see. Days flagged ⚠️ below contain 
 that almost certainly represents more real work than its cluster's estimate shows. Treat every
 number here as a floor, not a precise record — useful for a rough sense of where the time went,
 not for billing to the hour.
+
+## 2026-09-07 (~38m)
+
+- **00:46 – 01:24** — Removed the hero carousel's dimming scrim (`bg-background/N` over every
+  slide's image/video), which had been washing photos out with a light-blue haze in the default
+  theme; diagnosed and fixed a real video-visibility bug where the hero video only started
+  downloading once its slide became active (`preload="none"` until then) — fine when a user
+  clicks to it, but when the autoplay carousel switches to it instead, it had no head start and
+  could still be buffering (blank/black) for its whole 7-second window on a mobile connection.
+  Confirming the fix took real back-and-forth: an initial fix attempt (checking `video.paused`/
+  `readyState` after clicking a slide dot) looked fine because that same click gave the browser
+  a "user gesture" and time to buffer, masking the actual autoplay-path bug; had to correlate the
+  active slide index against the rendered heading and a batched click+screenshot to catch the
+  real failure mode before finding the `preload` root cause.
+
+## 2026-09-06 (~3h 31m, likely more) ⚠️
+
+- **20:08 – 23:39** — Applied the "glossy" visual redesign (glass-surface cards, shine/gradient
+  buttons, gradient stat numbers) site-wide across home/blog/gallery/news-events, without
+  changing any admin-configured layout; found and fixed a real bug where the site's loaded font
+  (Manrope) was being silently overridden by a hardcoded `Arial, Helvetica, sans-serif` in
+  `globals.css`, so every page had been rendering in the browser default font the whole time.
+  Spent most of this session on an extended, highly iterative header-sizing pass driven by a long
+  back-and-forth over exact logo/wordmark/nav proportions on both desktop and mobile — enlarged
+  the SWAP wordmark, then reduced it, rebalanced logo vs. wordmark sizing repeatedly, removed the
+  color-theme switcher and dark-mode toggle from the nav to reclaim space, and fixed two distinct
+  real overflow bugs along the way: a CSS Grid `min-width:auto` bug causing horizontal scroll, and
+  a mobile bug where the hamburger menu button was wrapping onto its own line — the second one
+  traced back to the organization-name subtitle forcing a wide single-line box regardless of the
+  wordmark's own size, not the wordmark itself, which had been masking the real fix for several
+  rounds. Every round of this required live resizing/screenshotting at 320/360/375px and desktop
+  widths to verify, none of which shows up in the commit count — **real time here was very likely
+  well beyond what ~20 commits over 3.5 hours implies**, given how much of it was visual
+  iteration and verification rather than code changes.
 
 ## 2026-09-05 (~2h 46m, likely much more) ⚠️
 
@@ -169,8 +203,10 @@ not for billing to the hour.
 | 2026-09-02 | 2h 14m | 15h 04m |
 | 2026-09-03 | 3h 49m | 18h 53m |
 | 2026-09-04 | 2h 48m | 21h 41m |
-| 2026-09-05 | 2h 46m | **24h 27m** |
+| 2026-09-05 | 2h 46m | 24h 27m |
+| 2026-09-06 | 3h 31m | 27h 58m |
+| 2026-09-07 | 0h 38m | **28h 36m** |
 
-**Running total: ~24h 27m** across 12 working days (2026-08-11 → 2026-09-05) — a floor, not a
+**Running total: ~28h 36m** across 14 working days (2026-08-11 → 2026-09-07) — a floor, not a
 ceiling, per the caveats above. Add a new dated entry per work session going forward; keep the
 newest at the top.
