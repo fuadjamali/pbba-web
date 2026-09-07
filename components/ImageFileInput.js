@@ -27,9 +27,14 @@ export default function ImageFileInput({
   previewClassName = "mt-2 h-24 w-24 rounded-lg border border-border object-cover",
   helpText,
   cropAspectRatio,
+  allowedRatioKeys,
 }) {
   const [error, setError] = useState("");
   const [previewUrl, setPreviewUrl] = useState("");
+  // Only populated (and only rendered as a hidden field) when the caller restricts the crop
+  // ratios via `allowedRatioKeys` — e.g. Gallery, which needs to know whether a photo was
+  // cropped portrait (5:7) or landscape (7:5) so the public pages can render a matching box.
+  const [chosenRatioKey, setChosenRatioKey] = useState(null);
   // The originally-picked file's object URL, kept separately from previewUrl (which may be a
   // *cropped* blob) so "Edit crop" always re-opens the modal against the untouched original,
   // not a crop of a crop.
@@ -77,13 +82,14 @@ export default function ImageFileInput({
     setCropping(true);
   }
 
-  function handleCropDone(blob) {
+  function handleCropDone(blob, ratioKey) {
     const croppedFile = new File([blob], rawFile.name.replace(/\.\w+$/, ".jpg"), {
       type: "image/jpeg",
     });
     setInputFile(croppedFile);
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setPreviewUrl(URL.createObjectURL(blob));
+    if (allowedRatioKeys) setChosenRatioKey(ratioKey);
     setCropping(false);
   }
 
@@ -141,6 +147,10 @@ export default function ImageFileInput({
         </p>
       )}
 
+      {allowedRatioKeys && chosenRatioKey && (
+        <input type="hidden" name={`${name}Ratio`} value={chosenRatioKey} />
+      )}
+
       {cropping && (
         <ImageCropModal
           imageSrc={rawSrc}
@@ -148,6 +158,7 @@ export default function ImageFileInput({
           onDone={handleCropDone}
           onUseOriginal={handleUseOriginal}
           initialRatioKey={cropAspectRatio}
+          allowedRatioKeys={allowedRatioKeys}
         />
       )}
     </div>

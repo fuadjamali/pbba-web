@@ -17,6 +17,7 @@ export async function createPhotoAction(formData) {
   const image = await uploadImage(formData.get("imageFile"), "gallery");
   if (!image) return;
   data.image = image;
+  data.aspectRatio = formData.get("imageFileRatio")?.toString() || "1:1";
 
   await createPhoto(data);
 
@@ -34,8 +35,10 @@ export async function updatePhotoAction(id, formData) {
   if (uploaded) {
     await deleteImage(existing?.image);
     data.image = uploaded;
+    data.aspectRatio = formData.get("imageFileRatio")?.toString() || "1:1";
   } else {
     data.image = existing?.image;
+    data.aspectRatio = existing?.aspect_ratio;
   }
   if (!data.image) return;
 

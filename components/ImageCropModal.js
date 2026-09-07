@@ -6,7 +6,7 @@ import { IconRotate, IconRotate2 } from "@tabler/icons-react";
 import { getCroppedImageBlob, minZoomForRotation } from "@/lib/cropImage";
 import { ASPECT_RATIOS } from "@/lib/photoAspectRatios";
 
-const RATIO_KEYS = Object.keys(ASPECT_RATIOS);
+const ALL_RATIO_KEYS = Object.keys(ASPECT_RATIOS);
 
 function normalizeRotation(deg) {
   return ((deg % 360) + 360) % 360;
@@ -26,7 +26,9 @@ export default function ImageCropModal({
   onUseOriginal,
   onSkip,
   initialRatioKey = "1:1",
+  allowedRatioKeys,
 }) {
+  const RATIO_KEYS = allowedRatioKeys || ALL_RATIO_KEYS;
   const [ratioKey, setRatioKey] = useState(initialRatioKey);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);

@@ -45,6 +45,7 @@ import { getRecentItems } from "@/lib/newsEvents";
 import { getStats } from "@/lib/stats";
 import { getSteps } from "@/lib/howItWorks";
 import { getRecentPhotos } from "@/lib/gallery";
+import { ASPECT_RATIOS } from "@/lib/photoAspectRatios";
 import { getPortfolioItems } from "@/lib/portfolio";
 import { getCertifications } from "@/lib/certifications";
 import { getModuleStates, isEnabled, isPublicPathEnabled } from "@/lib/plan";
@@ -714,13 +715,16 @@ export default async function Home({ searchParams }) {
           <h2 className="text-3xl font-bold">{gallery.heading}</h2>
           <p className="mt-2 text-muted">{gallery.subheading}</p>
 
-          <div className="mt-10 grid gap-6 sm:grid-cols-3">
+          <div className="mt-10 grid items-start gap-6 sm:grid-cols-3">
             {recentPhotos.map((photo) => (
               <figure
                 key={photo.id}
                 className="overflow-hidden rounded-xl glass-surface shine shadow-sm"
               >
-                <div className="relative aspect-square overflow-hidden bg-gray-100 dark:bg-gray-800">
+                <div
+                  className="relative overflow-hidden bg-gray-100 dark:bg-gray-800"
+                  style={{ aspectRatio: (ASPECT_RATIOS[photo.aspect_ratio] || ASPECT_RATIOS["1:1"]).cssRatio }}
+                >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={photo.image}

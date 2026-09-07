@@ -1,6 +1,7 @@
 import { getPhotos } from "@/lib/gallery";
 import { deletePhotoAction } from "./actions";
 import DeleteButton from "@/components/DeleteButton";
+import { ASPECT_RATIOS } from "@/lib/photoAspectRatios";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +41,8 @@ export default async function AdminGalleryPage() {
                   <img
                     src={photo.image}
                     alt=""
-                    className="h-14 w-20 rounded-md object-cover"
+                    className="w-14 rounded-md object-cover"
+                    style={{ aspectRatio: (ASPECT_RATIOS[photo.aspect_ratio] || ASPECT_RATIOS["1:1"]).cssRatio }}
                   />
                   <div>
                     <p className="font-semibold text-foreground">

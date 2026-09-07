@@ -11,7 +11,13 @@ export default function GalleryPhotoForm({ action, photo, submitLabel }) {
         label="Image"
         currentImage={photo?.image}
         required={!photo}
-        helpText={photo ? undefined : "Required."}
+        helpText={
+          photo
+            ? undefined
+            : "Required. Crop to portrait (5:7) or landscape (7:5) — the gallery displays each photo in that shape."
+        }
+        cropAspectRatio="5:7"
+        allowedRatioKeys={["5:7", "7:5"]}
       />
 
       <div>
