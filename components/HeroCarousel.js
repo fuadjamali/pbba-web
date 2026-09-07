@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
-import { TEXT_STYLE_CLASSES } from "@/lib/overlaySettings";
+import { TEXT_STYLE_CLASSES, OVERLAY_OPACITY_CLASSES } from "@/lib/overlaySettings";
 
 const AUTOPLAY_MS = 7000;
 
@@ -164,6 +164,15 @@ export default function HeroCarousel({ slides, sectionMaxW }) {
           }`}
         >
           <SlideMedia slide={s} active={i === index} reducedMotion={reducedMotion} />
+          {/* The theme-color scrim admins configure per-slide (Hero Slide form's "overlay
+              strength") — schema, CRUD, and the admin form have supported this since the hero
+              slides feature shipped, but this render was never actually applying it, leaving
+              text_style "auto" (the default) stamped directly on the raw photo with nothing
+              improving contrast. */}
+          <div
+            aria-hidden="true"
+            className={`absolute inset-0 ${OVERLAY_OPACITY_CLASSES[s.overlay_strength] || OVERLAY_OPACITY_CLASSES.medium}`}
+          />
         </div>
       ))}
 

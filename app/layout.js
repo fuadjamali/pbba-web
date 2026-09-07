@@ -1,4 +1,4 @@
-import { Manrope, Geist_Mono } from "next/font/google";
+import { Archivo, Public_Sans, IBM_Plex_Mono } from "next/font/google";
 import SessionProviderWrapper from "@/components/SessionProviderWrapper";
 import ThemeScript from "@/components/ThemeScript";
 import { CartProvider } from "@/components/CartContext";
@@ -9,14 +9,24 @@ import { getBranding } from "@/lib/branding";
 import { getRootAlert } from "@/lib/rootAlert";
 import "./globals.css";
 
-const manrope = Manrope({
-  variable: "--font-manrope",
+// Headline face — a crisp, high-clarity grotesk with no decorative curves, so headings read
+// instantly at any size. Public Sans (built for the US government's own web standards,
+// chosen specifically for legibility) carries body copy. IBM Plex Mono is reserved for
+// figures/labels — stat numbers, admin data — where a tabular, "data" feel is wanted.
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const publicSans = Public_Sans({
+  variable: "--font-public-sans",
   subsets: ["latin"],
+});
+
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
+  subsets: ["latin"],
+  weight: ["500"],
 });
 
 // Dynamic (not a static `metadata` export) so the browser tab title / SEO title / favicon
@@ -51,7 +61,7 @@ export default async function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${manrope.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${archivo.variable} ${publicSans.variable} ${plexMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

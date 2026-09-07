@@ -292,8 +292,9 @@
   --color-surface-alt: var(--surface-alt);
   --color-border: var(--border-color);
   --color-text-muted: var(--text-muted);
-  --font-sans: var(--font-manrope);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-public-sans);
+  --font-mono: var(--font-plex-mono);
+  --font-display: var(--font-archivo);
 }
 
 html {
@@ -309,10 +310,19 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  /* Was hardcoded to Arial/Helvetica, silently overriding the actual loaded font (Manrope,
-     via next/font/google in app/layout.js) with the browser default — every page rendered
-     in plain Arial despite the font being loaded. Fixed to actually use it. */
+  /* Was hardcoded to Arial/Helvetica, silently overriding the actual loaded font (originally
+     Manrope, via next/font/google in app/layout.js) with the browser default — every page
+     rendered in plain Arial despite the font being loaded. Fixed to actually use it. */
   font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+/* Headings get the display face (Archivo) site-wide — a crisp, high-clarity grotesk distinct
+   from the Public Sans body copy, so headings read with more authority without needing a
+   `font-display` class stamped on every <h1>-<h6> in every component. */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 /* Compensates for SiteHeader's sticky ~150px header (grew from ~69px once the SWAP wordmark
@@ -331,55 +341,45 @@ html {
 }
 
 /*
- * GLOSSY VISUAL TREATMENT
- * =======================
- * Shared utilities for the site's glass/gradient/shine look — built entirely from the
- * theme tokens above (var(--surface), var(--primary), var(--accent), ...), so they
- * automatically follow whichever of the 8 color themes and light/dark mode is active,
- * rather than being tied to one palette. Apply these classes; don't hardcode hex colors
- * or duplicate this CSS inline in a component.
+ * FLAT CORPORATE VISUAL TREATMENT
+ * ================================
+ * Shared utilities for the site's surface/button look — built entirely from the theme
+ * tokens above (var(--surface), var(--primary), var(--accent), ...), so they automatically
+ * follow whichever of the 8 color themes and light/dark mode is active, rather than being
+ * tied to one palette. Apply these classes; don't hardcode hex colors or duplicate this CSS
+ * inline in a component.
+ *
+ * Replaced the earlier frosted-glass/gradient/shine look (heavy blur, diagonal sheen,
+ * skeuomorphic button gradients) with flat fills, hairline borders, and a soft single-
+ * direction contact shadow instead — reads as considered software rather than a mobile-game
+ * "play" button. Class names kept as-is (~15 components reference them) so this is a
+ * central style change, not a per-component rewrite.
  */
 
 .glass-surface {
-  background: color-mix(in oklab, var(--surface) 70%, transparent);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border: 1px solid color-mix(in oklab, var(--surface) 40%, var(--border));
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow:
+    0 1px 2px color-mix(in oklab, var(--foreground) 5%, transparent),
+    0 10px 24px -12px color-mix(in oklab, var(--foreground) 18%, transparent);
 }
 
+/* Kept as a class (existing markup pairs it with glass-surface everywhere) but now inert —
+   the diagonal glossy sheen it used to draw is retired; the hover lift already present on
+   most of these cards carries the interactivity cue instead. */
 .shine {
   position: relative;
   overflow: hidden;
 }
-.shine::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(120deg, color-mix(in oklab, white 55%, transparent) 0%, transparent 35%);
-  pointer-events: none;
-}
-.dark .shine::after {
-  background: linear-gradient(120deg, color-mix(in oklab, white 15%, transparent) 0%, transparent 35%);
-}
 
 .btn-glossy {
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--primary) 78%, white) 0%,
-    var(--primary) 55%,
-    color-mix(in oklab, var(--primary) 82%, black) 100%
-  );
+  background: var(--primary);
   box-shadow:
-    0 10px 24px -8px color-mix(in oklab, var(--primary) 60%, transparent),
-    inset 0 1px 0 color-mix(in oklab, white 50%, transparent);
+    0 1px 2px color-mix(in oklab, var(--primary) 30%, transparent),
+    0 6px 16px -4px color-mix(in oklab, var(--primary) 45%, transparent);
 }
 .btn-glossy:hover {
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--primary-hover) 78%, white) 0%,
-    var(--primary-hover) 55%,
-    color-mix(in oklab, var(--primary-hover) 82%, black) 100%
-  );
+  background: var(--primary-hover);
 }
 
 .text-gradient-brand {

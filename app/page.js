@@ -435,16 +435,32 @@ export default async function Home({ searchParams }) {
 
       <div className={showAside ? "flex min-w-0 flex-col" : "contents"}>
 
-      {/* COMPONENT: stats (optional — live from Postgres, editable at /admin/stats) */}
+      {/* COMPONENT: stats (optional — live from Postgres, editable at /admin/stats) — a dark
+          "credentials" band rather than plain numbers on the page background, the standard
+          professional-services trope for exactly this content. Colors stay theme-derived
+          (color-mix off var(--primary)/var(--accent)) so it still follows whichever of the 8
+          color themes and light/dark mode is active. */}
       {statsEnabled && statItems.length > 0 && (
-        <section className="border-y border-border py-10" style={{ order: sectionOrder.stats }}>
-          <div className={`mx-auto grid ${sectionMaxW} grid-cols-2 gap-8 px-6 text-center sm:grid-cols-4`}>
-            {statItems.map((stat) => (
-              <div key={stat.id}>
-                <p className="text-gradient-brand text-3xl font-extrabold">{stat.value}</p>
-                <p className="mt-1 text-sm text-muted">{stat.label}</p>
-              </div>
-            ))}
+        <section className="py-14" style={{ order: sectionOrder.stats }}>
+          <div className={`mx-auto ${sectionMaxW} px-6`}>
+            <div
+              className="grid grid-cols-2 divide-white/15 overflow-hidden rounded-xl sm:grid-cols-4 sm:divide-x"
+              style={{
+                background: "color-mix(in oklab, var(--primary) 80%, black)",
+                borderTop: "3px solid var(--accent)",
+              }}
+            >
+              {statItems.map((stat) => (
+                <div key={stat.id} className="px-4 py-8 text-center">
+                  <p className="font-mono text-3xl font-medium text-white [font-variant-numeric:tabular-nums]">
+                    {stat.value}
+                  </p>
+                  <p className="mt-2 text-xs font-medium tracking-wide text-white/70 uppercase">
+                    {stat.label}
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
       )}
