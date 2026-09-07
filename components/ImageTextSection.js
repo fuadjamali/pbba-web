@@ -1,4 +1,19 @@
+import { IconTargetArrow, IconTelescope } from "@tabler/icons-react";
 import { OVERLAY_OPACITY_CLASSES, TEXT_STYLE_CLASSES } from "@/lib/overlaySettings";
+
+// vision-mission's body is free-form admin text, but by far the most common shape (including
+// this deployment's own seeded content) is "Our Mission\n\n<paragraph>\n\nOur Vision\n\n
+// <paragraph>". When it matches, render Mission/Vision as two distinct cards instead of one gray
+// wall of text — much livelier, and it's the one section shape common enough to be worth a
+// special case. Anything else (a single free-form paragraph, or a body that doesn't mention both)
+// falls through to the same plain-paragraph treatment every other ImageTextSection user gets.
+function splitMissionVision(body) {
+  const match = body.match(/^\s*our mission\s*([\s\S]*?)\s*our vision\s*([\s\S]*)$/i);
+  if (!match) return null;
+  const [, mission, vision] = match;
+  if (!mission.trim() || !vision.trim()) return null;
+  return { mission: mission.trim(), vision: vision.trim() };
+}
 
 // Shared home-page renderer for a singleton "image + heading + body" section — used by the
 // about, vision-mission, and history blocks in app/page.js, which render identically off their
@@ -56,6 +71,31 @@ export default function ImageTextSection({ id, data, sectionStyle, maxW = "max-w
           <div className={data.image_position === "right" ? "md:order-1" : ""}>
             <h2 className="text-3xl font-bold">{data.heading}</h2>
             <p className="mt-4 whitespace-pre-line text-muted">{data.body}</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const missionVision = splitMissionVision(data.body);
+  if (missionVision) {
+    return (
+      <section id={id} className="mx-auto max-w-5xl px-6 py-20 text-center" style={sectionStyle}>
+        <h2 className="text-3xl font-bold">{data.heading}</h2>
+        <div className="mt-10 grid gap-6 text-left sm:grid-cols-2">
+          <div className="glass-surface shine rounded-2xl p-8">
+            <span className="btn-glossy inline-flex h-12 w-12 items-center justify-center rounded-full text-primary-foreground">
+              <IconTargetArrow size={24} />
+            </span>
+            <h3 className="text-gradient-brand mt-5 text-xl font-bold">Our Mission</h3>
+            <p className="mt-3 whitespace-pre-line text-muted">{missionVision.mission}</p>
+          </div>
+          <div className="glass-surface shine rounded-2xl p-8">
+            <span className="btn-glossy inline-flex h-12 w-12 items-center justify-center rounded-full text-primary-foreground">
+              <IconTelescope size={24} />
+            </span>
+            <h3 className="text-gradient-brand mt-5 text-xl font-bold">Our Vision</h3>
+            <p className="mt-3 whitespace-pre-line text-muted">{missionVision.vision}</p>
           </div>
         </div>
       </section>
