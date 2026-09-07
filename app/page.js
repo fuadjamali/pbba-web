@@ -216,7 +216,7 @@ export default async function Home({ searchParams }) {
     isEnabled("newsEvents", moduleStates) ? getRecentItems(3) : Promise.resolve([]),
     statsEnabled ? getStats() : Promise.resolve([]),
     isEnabled("howItWorks", moduleStates) ? getSteps() : Promise.resolve([]),
-    isEnabled("gallery", moduleStates) ? getRecentPhotos(3) : Promise.resolve([]),
+    isEnabled("gallery", moduleStates) ? getRecentPhotos(6) : Promise.resolve([]),
     isEnabled("portfolio", moduleStates) ? getPortfolioItems() : Promise.resolve([]),
     isEnabled("certifications", moduleStates) ? getCertifications() : Promise.resolve([]),
   ]);
@@ -704,8 +704,9 @@ export default async function Home({ searchParams }) {
         </section>
       )}
 
-      {/* COMPONENT: gallery (optional — live from Postgres, editable at /admin/gallery; the 3
-          most recent photos show here, the full set lives at /gallery) */}
+      {/* COMPONENT: gallery (optional — live from Postgres, editable at /admin/gallery; the 6
+          most recent photos show here as an auto-sliding filmstrip, the full set lives at
+          /gallery as a masonry collage) */}
       {isEnabled("gallery", moduleStates) && recentPhotos.length > 0 && (
         <section
           id="gallery"
@@ -715,11 +716,7 @@ export default async function Home({ searchParams }) {
           <h2 className="text-3xl font-bold">{gallery.heading}</h2>
           <p className="mt-2 text-muted">{gallery.subheading}</p>
 
-          <GalleryGrid
-            photos={recentPhotos}
-            layout="grid"
-            gridClassName="mt-10 grid items-start gap-6 sm:grid-cols-3"
-          />
+          <GalleryGrid photos={recentPhotos} layout="slider" />
 
           <div className="mt-10 text-center">
             <a

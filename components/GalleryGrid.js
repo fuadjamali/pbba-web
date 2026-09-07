@@ -11,17 +11,46 @@ function distance(touches) {
   return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
 }
 
-// Public /gallery grid — and the home page's "3 most recent photos" preview — with a
-// click-to-zoom lightbox (scroll/pinch to zoom, drag to pan). Same interaction model as
-// components/ProductGallery.js, but browsing the whole `photos` array with prev/next arrows
-// instead of a fixed thumbnail strip under one product.
+// One photo's clickable card — shared by every layout mode below (masonry/grid render it at its
+// own aspect ratio; the slider renders it at a fixed height with auto width) so the hover-zoom
+// cue and lightbox trigger only exist in one place.
+function PhotoCard({ photo, onClick, style, className }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      style={style}
+      className={`group relative block overflow-hidden bg-gray-100 dark:bg-gray-800 ${className}`}
+    >
+      {/* Admin-editable image source — plain <img>, same reasoning as products/blog. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={photo.image}
+        alt={photo.caption || ""}
+        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+      />
+      <span className="absolute bottom-3 right-3 flex items-center gap-1 rounded-full bg-black/60 px-3 py-1.5 text-xs font-medium text-white opacity-0 transition group-hover:opacity-100">
+        <IconZoomIn size={14} /> Zoom
+      </span>
+    </button>
+  );
+}
+
+const SLIDE_SECONDS_PER_PHOTO = 4.5;
+
+// Public /gallery grid — and the home page's gallery preview — with a click-to-zoom lightbox
+// (scroll/pinch to zoom, drag to pan). Same interaction model as components/ProductGallery.js,
+// but browsing the whole `photos` array with prev/next arrows instead of a fixed thumbnail strip
+// under one product.
 //
 // `layout="masonry"` (default, used by /gallery) renders a Pinterest-style collage via CSS
 // multi-column flow: portrait and landscape photos each keep their own real aspect ratio and
 // pack tightly one after another down each column, rather than being forced into equal-height
 // grid rows (where a landscape photo next to a portrait one leaves a gap under it). `layout=
-// "grid"` (used by the home page's fixed 3-up preview) keeps the plain equal-column grid, with
-// `gridClassName` letting that caller pick its own column count.
+// "grid"` keeps a plain equal-column grid, with `gridClassName` letting that caller pick its own
+// column count. `layout="slider"` (used by the home page preview) renders an auto-scrolling
+// filmstrip instead — each photo at a fixed height with width following its own aspect ratio, so
+// portrait and landscape photos sit naturally side by side without a section that grows tall.
 export default function GalleryGrid({
   photos,
   layout = "masonry",
@@ -29,12 +58,21 @@ export default function GalleryGrid({
 }) {
   const [index, setIndex] = useState(null);
   const [zoom, setZoom] = useState({ scale: 1, x: 0, y: 0 });
+  const [reducedMotion, setReducedMotion] = useState(false);
   const dragState = useRef(null);
   const pinchState = useRef(null);
   const overlayRef = useRef(null);
 
   const lightboxOpen = index !== null;
   const current = lightboxOpen ? photos[index] : null;
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(mq.matches);
+    const onChange = () => setReducedMotion(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   // Focus the overlay once when it opens so Escape/Arrow keys work immediately without the
   // visitor needing to click into it first.
@@ -135,6 +173,7 @@ export default function GalleryGrid({
   }
 
   const isMasonry = layout === "masonry";
+  const isSlider = layout === "slider";
   const containerClassName = isMasonry
     ? "mt-10 columns-1 gap-6 sm:columns-2 lg:columns-3"
     : gridClassName;
@@ -142,34 +181,57 @@ export default function GalleryGrid({
     ? "mb-6 block w-full break-inside-avoid overflow-hidden rounded-xl glass-surface shine shadow-sm"
     : "overflow-hidden rounded-xl glass-surface shine shadow-sm";
 
+  // The filmstrip animates a track holding the photo list twice back-to-back, sliding exactly
+  // half its width (one full copy) — since both halves are identical, the loop point is
+  // invisible. Sliding is skipped (a static, horizontally-scrollable row instead) for a single
+  // photo or when the visitor's OS asks for reduced motion.
+  const canAutoSlide = isSlider && photos.length > 1 && !reducedMotion;
+  const slideSeconds = (photos.length * SLIDE_SECONDS_PER_PHOTO).toFixed(1);
+
   return (
     <>
-      <div className={containerClassName}>
-        {photos.map((photo, i) => (
-          <figure key={photo.id} className={figureClassName}>
-            <button
-              type="button"
-              onClick={() => openLightbox(i)}
-              style={{ aspectRatio: (ASPECT_RATIOS[photo.aspect_ratio] || ASPECT_RATIOS["1:1"]).cssRatio }}
-              className="group relative block w-full overflow-hidden bg-gray-100 dark:bg-gray-800"
-            >
-              {/* Admin-editable image source — plain <img>, same reasoning as products/blog. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={photo.image}
-                alt={photo.caption || ""}
-                className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+      {isSlider ? (
+        <div className="mt-10 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {canAutoSlide && (
+            <style>{`
+              @keyframes gallery-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+              .gallery-marquee-track { animation: gallery-marquee ${slideSeconds}s linear infinite; }
+              .gallery-marquee-track:hover { animation-play-state: paused; }
+            `}</style>
+          )}
+          <div className={`flex w-max gap-6 ${canAutoSlide ? "gallery-marquee-track" : ""}`}>
+            {(canAutoSlide ? [...photos, ...photos] : photos).map((photo, i) => (
+              <PhotoCard
+                key={`${photo.id}-${i}`}
+                photo={photo}
+                onClick={() => openLightbox(i % photos.length)}
+                style={{
+                  aspectRatio: (ASPECT_RATIOS[photo.aspect_ratio] || ASPECT_RATIOS["1:1"]).cssRatio,
+                }}
+                className="h-64 w-auto shrink-0 rounded-xl shadow-sm sm:h-72"
               />
-              <span className="absolute bottom-3 right-3 flex items-center gap-1 rounded-full bg-black/60 px-3 py-1.5 text-xs font-medium text-white opacity-0 transition group-hover:opacity-100">
-                <IconZoomIn size={14} /> Zoom
-              </span>
-            </button>
-            {photo.caption && (
-              <figcaption className="p-3 text-sm text-muted">{photo.caption}</figcaption>
-            )}
-          </figure>
-        ))}
-      </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className={containerClassName}>
+          {photos.map((photo, i) => (
+            <figure key={photo.id} className={figureClassName}>
+              <PhotoCard
+                photo={photo}
+                onClick={() => openLightbox(i)}
+                style={{
+                  aspectRatio: (ASPECT_RATIOS[photo.aspect_ratio] || ASPECT_RATIOS["1:1"]).cssRatio,
+                }}
+                className="w-full"
+              />
+              {photo.caption && (
+                <figcaption className="p-3 text-sm text-muted">{photo.caption}</figcaption>
+              )}
+            </figure>
+          ))}
+        </div>
+      )}
 
       {lightboxOpen && (
         <div

@@ -15,8 +15,8 @@ export default async function AdminGalleryPage() {
           <div>
             <h1 className="text-xl font-bold text-foreground">Gallery</h1>
             <p className="mt-1 text-sm text-muted">
-              The 3 most recent photos show on the home page; the full set is at /gallery.
-              Changes appear on the live site immediately.
+              The 6 most recent photos show on the home page as a sliding filmstrip; the full
+              set is at /gallery. Changes appear on the live site immediately.
             </p>
           </div>
           <a
