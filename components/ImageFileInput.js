@@ -33,7 +33,7 @@ export default function ImageFileInput({
   const [previewUrl, setPreviewUrl] = useState("");
   // Only populated (and only rendered as a hidden field) when the caller restricts the crop
   // ratios via `allowedRatioKeys` — e.g. Gallery, which needs to know whether a photo was
-  // cropped portrait (5:7) or landscape (7:5) so the public pages can render a matching box.
+  // cropped portrait (9:16) or landscape (16:9) so the public pages can render a matching box.
   const [chosenRatioKey, setChosenRatioKey] = useState(null);
   // The originally-picked file's object URL, kept separately from previewUrl (which may be a
   // *cropped* blob) so "Edit crop" always re-opens the modal against the untouched original,
