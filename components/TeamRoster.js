@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { IconUsers, IconHistory, IconMenu2, IconX } from "@tabler/icons-react";
+import { IconUsers, IconHistory, IconMenu2, IconX, IconChevronDown, IconChevronRight } from "@tabler/icons-react";
 
 // One member card — identical markup for current and former views, so switching views never
 // looks like a different feature, just a different roster.
@@ -52,21 +52,43 @@ function RosterGroup({ group }) {
 export default function TeamRoster({ currentTeams, formerTeams }) {
   // null = viewing "Current Team"; otherwise the id of the former team group being viewed.
   const [selectedFormerId, setSelectedFormerId] = useState(null);
+  // null = show every current team stacked; otherwise just that one team's id — lets someone
+  // jump straight to e.g. "Executive Committee" instead of scrolling past every other current
+  // team first.
+  const [selectedCurrentId, setSelectedCurrentId] = useState(null);
+  const [currentTreeOpen, setCurrentTreeOpen] = useState(true);
   const [navOpen, setNavOpen] = useState(false);
 
   const selectedFormerGroup = formerTeams.find((g) => g.id === selectedFormerId) || null;
   const viewingCurrent = selectedFormerGroup === null;
+  const visibleCurrentTeams =
+    selectedCurrentId === null ? currentTeams : currentTeams.filter((t) => t.id === selectedCurrentId);
+  const selectedCurrentTeam = currentTeams.find((t) => t.id === selectedCurrentId) || null;
 
-  function select(formerId) {
+  function selectFormer(formerId) {
     setSelectedFormerId(formerId);
     setNavOpen(false);
   }
 
+  function selectCurrent(currentId) {
+    setSelectedFormerId(null);
+    setSelectedCurrentId(currentId);
+    setNavOpen(false);
+  }
+
   const hasFormerTeams = formerTeams.length > 0;
+  const showCurrentSubList = currentTeams.length > 1;
+  const showNav = hasFormerTeams || showCurrentSubList;
+
+  const mobileLabel = viewingCurrent
+    ? selectedCurrentTeam
+      ? selectedCurrentTeam.name
+      : "Current Team"
+    : `Former ${selectedFormerGroup.name}`;
 
   return (
-    <div className={hasFormerTeams ? "mt-10 sm:grid sm:grid-cols-[220px_1fr] sm:gap-10" : "mt-10"}>
-      {hasFormerTeams && (
+    <div className={showNav ? "mt-10 sm:grid sm:grid-cols-[220px_1fr] sm:gap-10" : "mt-10"}>
+      {showNav && (
         <>
           {/* Mobile: collapsible toggle above the roster instead of a permanent sidebar. */}
           <button
@@ -76,30 +98,62 @@ export default function TeamRoster({ currentTeams, formerTeams }) {
           >
             <span className="flex items-center gap-2">
               {viewingCurrent ? <IconUsers size={16} /> : <IconHistory size={16} />}
-              {viewingCurrent ? "Current Team" : `Former ${selectedFormerGroup.name}`}
+              {mobileLabel}
             </span>
             {navOpen ? <IconX size={16} /> : <IconMenu2 size={16} />}
           </button>
 
           <nav className={`${navOpen ? "block" : "hidden"} mb-8 sm:mb-0 sm:block`}>
             <div className="space-y-1 sm:sticky sm:top-24">
-              <button
-                type="button"
-                onClick={() => select(null)}
-                className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition ${
-                  viewingCurrent
+              <div
+                className={`flex w-full items-center rounded-lg text-sm font-medium transition ${
+                  viewingCurrent && !selectedCurrentTeam
                     ? "btn-glossy text-primary-foreground"
                     : "text-foreground hover:bg-surface-alt"
                 }`}
               >
-                <IconUsers size={16} className="shrink-0" />
-                Current Team
-              </button>
+                <button
+                  type="button"
+                  onClick={() => selectCurrent(null)}
+                  className="flex flex-1 items-center gap-2 px-3 py-2 text-left"
+                >
+                  <IconUsers size={16} className="shrink-0" />
+                  Current Team
+                </button>
+                {showCurrentSubList && (
+                  <button
+                    type="button"
+                    onClick={() => setCurrentTreeOpen((open) => !open)}
+                    aria-label={currentTreeOpen ? "Collapse current teams" : "Expand current teams"}
+                    className="px-2 py-2"
+                  >
+                    {currentTreeOpen ? <IconChevronDown size={14} /> : <IconChevronRight size={14} />}
+                  </button>
+                )}
+              </div>
+              {showCurrentSubList && currentTreeOpen && (
+                <div className="ml-3 space-y-1 border-l border-border pl-3">
+                  {currentTeams.map((team) => (
+                    <button
+                      key={team.id}
+                      type="button"
+                      onClick={() => selectCurrent(team.id)}
+                      className={`block w-full rounded-lg px-3 py-1.5 text-left text-sm transition ${
+                        viewingCurrent && selectedCurrentId === team.id
+                          ? "font-semibold text-primary"
+                          : "text-muted hover:text-foreground"
+                      }`}
+                    >
+                      {team.name}
+                    </button>
+                  ))}
+                </div>
+              )}
               {formerTeams.map((group) => (
                 <button
                   key={group.id}
                   type="button"
-                  onClick={() => select(group.id)}
+                  onClick={() => selectFormer(group.id)}
                   className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition ${
                     selectedFormerId === group.id
                       ? "btn-glossy text-primary-foreground"
@@ -117,10 +171,10 @@ export default function TeamRoster({ currentTeams, formerTeams }) {
 
       <div className="space-y-12">
         {viewingCurrent ? (
-          currentTeams.length === 0 ? (
+          visibleCurrentTeams.length === 0 ? (
             <p className="text-center text-muted">No current team members yet.</p>
           ) : (
-            currentTeams.map((group) => <RosterGroup key={group.id} group={group} />)
+            visibleCurrentTeams.map((group) => <RosterGroup key={group.id} group={group} />)
           )
         ) : (
           <RosterGroup group={selectedFormerGroup} />
