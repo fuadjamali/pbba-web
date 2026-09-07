@@ -1002,8 +1002,8 @@ export default async function Home({ searchParams }) {
             <div className="mt-10 space-y-12">
               {teamGroups.map((group) => (
                 <div key={group.id}>
-                  <h3 className="flex items-center justify-center gap-2 text-lg font-bold text-foreground sm:justify-start">
-                    <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                  <h3 className="flex items-center justify-center gap-2.5 text-xl font-bold text-foreground sm:text-2xl">
+                    <span className="h-2 w-2 rounded-full bg-accent" />
                     {group.name}
                   </h3>
                   <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

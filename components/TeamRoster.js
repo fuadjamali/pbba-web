@@ -32,8 +32,8 @@ function MemberCard({ member }) {
 function RosterGroup({ group }) {
   return (
     <div>
-      <h2 className="flex items-center justify-center gap-2 text-lg font-bold text-foreground">
-        <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+      <h2 className="flex items-center justify-center gap-2.5 text-xl font-bold text-foreground sm:text-2xl">
+        <span className="h-2 w-2 rounded-full bg-accent" />
         {group.name}
       </h2>
       <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
