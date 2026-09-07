@@ -296,6 +296,16 @@
   --font-mono: var(--font-geist-mono);
 }
 
+html {
+  /* Safety net against any one element (a fixed-position banner sized without a right-edge
+     constraint, a wide flex track meant to scroll only within its own container, ...)
+     accidentally making the whole page horizontally scrollable on a narrow viewport — which
+     reads as "the page is broken" (content shifted/cut off sideways) rather than as an
+     obviously-oversized element. Elements that are SUPPOSED to scroll horizontally (the gallery
+     filmstrip's own `overflow-x-auto` track) still do — this only clips at the document level. */
+  overflow-x: hidden;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
