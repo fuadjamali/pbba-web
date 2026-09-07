@@ -14,6 +14,7 @@ function readForm(formData) {
     active: formData.get("active") === "on",
     showOnHome: formData.get("showOnHome") === "on",
     isFormer: formData.get("isFormer") === "on",
+    displayOrder: parseInt(formData.get("displayOrder"), 10) || 0,
   };
 }
 

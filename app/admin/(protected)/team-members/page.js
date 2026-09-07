@@ -67,7 +67,8 @@ export default async function AdminTeamMembersPage() {
                     )}
                   </p>
                   <p className="text-sm text-muted">
-                    {member.title || "—"} · {member.team_name || "No team"}
+                    {member.title || "—"} · {member.team_name || "No team"} · order{" "}
+                    {member.display_order}
                     {member.id_no ? ` · ${member.id_no}` : ""}
                   </p>
                   </div>

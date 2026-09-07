@@ -54,15 +54,27 @@ export default function TeamMemberForm({ action, member, teams, people, submitLa
         </select>
       </div>
 
-      <div>
-        <label className="block text-sm font-medium text-foreground">Title / role</label>
-        <input
-          type="text"
-          name="title"
-          defaultValue={member?.title}
-          placeholder="Job title for this team"
-          className={fieldClass}
-        />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label className="block text-sm font-medium text-foreground">Title / role</label>
+          <input
+            type="text"
+            name="title"
+            defaultValue={member?.title}
+            placeholder="Job title for this team"
+            className={fieldClass}
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-foreground">Display order</label>
+          <input
+            type="number"
+            name="displayOrder"
+            defaultValue={member?.display_order ?? 0}
+            className={fieldClass}
+          />
+          <p className="mt-1 text-xs text-muted">Lower numbers show first within this team.</p>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
