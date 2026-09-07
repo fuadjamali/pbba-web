@@ -453,27 +453,34 @@ export default async function Home({ searchParams }) {
       {partnersEnabled && partnerItems.length > 0 && (
         <section
           id="partners"
-          className="border-b border-border bg-surface-alt py-12"
+          className="border-b border-border bg-surface-alt py-16"
           style={{ order: sectionOrder.trustedBy }}
         >
           <div className={`mx-auto ${sectionMaxW} px-6 text-center`}>
-            <p className="text-sm font-medium text-muted">{partners.heading}</p>
-            <div className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3">
+            <p className="text-gradient-brand text-lg font-bold sm:text-xl">{partners.heading}</p>
+            <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3">
               {partnerItems.map((partner) => (
-                <div key={partner.id} className="flex flex-col items-center">
+                <div
+                  key={partner.id}
+                  className="glass-surface shine flex flex-col items-center rounded-2xl p-6 transition-transform duration-300 hover:-translate-y-1"
+                >
                   {partner.logo ? (
-                    // Admin-editable image source — plain <img>, same reasoning as
-                    // products/blog/reviews.
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={partner.logo}
-                      alt={partner.name}
-                      className="h-10 w-24 object-contain opacity-90"
-                    />
+                    <div className="flex h-16 w-full items-center justify-center rounded-xl bg-white p-2">
+                      {/* Admin-editable image source — plain <img>, same reasoning as
+                          products/blog/reviews. */}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={partner.logo}
+                        alt={partner.name}
+                        className="h-full max-h-12 w-auto object-contain"
+                      />
+                    </div>
                   ) : (
-                    <div className="h-10 w-24 rounded bg-gray-200 dark:bg-gray-700 opacity-90" />
+                    <div className="btn-glossy flex h-16 w-16 items-center justify-center rounded-full text-xl font-bold text-primary-foreground">
+                      {partner.name.charAt(0)}
+                    </div>
                   )}
-                  <p className="mt-3 font-semibold text-foreground">{partner.name}</p>
+                  <p className="mt-4 font-semibold text-foreground">{partner.name}</p>
                   {partner.description && (
                     <p className="mt-1 text-sm text-muted">{partner.description}</p>
                   )}
