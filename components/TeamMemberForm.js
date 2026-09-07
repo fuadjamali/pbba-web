@@ -1,3 +1,5 @@
+import PersonSelect from "@/components/PersonSelect";
+
 const fieldClass =
   "mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder-muted focus:border-accent focus:outline-none";
 
@@ -16,21 +18,9 @@ export default function TeamMemberForm({ action, member, teams, people, submitLa
     <form action={action} className="mt-6 space-y-4">
       <div>
         <label className="block text-sm font-medium text-foreground">Person</label>
-        <select
-          name="personId"
-          required
-          defaultValue={member?.person_id ?? ""}
-          className={fieldClass}
-        >
-          <option value="" disabled>
-            Select a person
-          </option>
-          {people.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
+        <div className="mt-1">
+          <PersonSelect people={people} defaultValue={member?.person_id} required />
+        </div>
         <p className="mt-1 text-xs text-muted">
           Not listed yet?{" "}
           <a href="/admin/people/new" className="underline">
