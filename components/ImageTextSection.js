@@ -1,4 +1,13 @@
-import { IconTargetArrow, IconTelescope } from "@tabler/icons-react";
+import {
+  IconTargetArrow,
+  IconTelescope,
+  IconBriefcase,
+  IconHome2,
+  IconUsersGroup,
+  IconTrophy,
+  IconHeartHandshake,
+  IconSparkles,
+} from "@tabler/icons-react";
 import { OVERLAY_OPACITY_CLASSES, TEXT_STYLE_CLASSES } from "@/lib/overlaySettings";
 
 // vision-mission's body is free-form admin text, but by far the most common shape (including
@@ -48,6 +57,36 @@ function parseTimeline(body) {
   const outro = blocks.slice(i1 + 1).join("\n\n") || null;
 
   return { label, intro, events, outro };
+}
+
+// about's body is likewise free-form, but a common shape for it (including this deployment's
+// own content) is intro paragraph(s), then a run of "<Short Label>: <what it means>" paragraphs
+// — a de facto bullet list of what the org actually does, e.g. "Career Guidance & Mentoring:
+// ...". Rendered as plain text those labels just blur into the paragraph; render them as a
+// labeled icon list instead. Requires at least 3 matching paragraphs (2 is Mission/Vision's own
+// job, handled above) so a body with one incidental "Note: ..." aside doesn't trip this.
+function parseFeatureList(body) {
+  const blocks = body
+    .split(/(?:\r?\n\s*){2,}/)
+    .map((b) => b.trim())
+    .filter(Boolean);
+  const labelLineRe = /^([A-Z][A-Za-z0-9&',.\-\s]{1,45}):\s*([\s\S]+)$/;
+
+  const i0 = blocks.findIndex((b) => labelLineRe.test(b));
+  if (i0 === -1) return null;
+  let i1 = i0;
+  while (i1 + 1 < blocks.length && labelLineRe.test(blocks[i1 + 1])) i1++;
+
+  const items = blocks.slice(i0, i1 + 1).map((b) => {
+    const m = b.match(labelLineRe);
+    return { label: m[1].trim(), text: m[2].trim() };
+  });
+  if (items.length < 3) return null;
+
+  const intro = blocks.slice(0, i0).join("\n\n") || null;
+  const outro = blocks.slice(i1 + 1).join("\n\n") || null;
+
+  return { intro, items, outro };
 }
 
 // The two Mission/Vision cards, shared by all three layouts below (text-only, image left/right,
@@ -116,6 +155,42 @@ function Timeline({ timeline, onImage }) {
   );
 }
 
+// about's labeled bullet list, shared across all three layouts the same way MissionVisionCards
+// and Timeline are. Icons are index-based (a small rotation), not tied to label text, since the
+// labels are free-form admin content — same reasoning as How It Works' step icons.
+const FEATURE_ICONS = [IconBriefcase, IconHome2, IconUsersGroup, IconTrophy, IconHeartHandshake, IconSparkles];
+
+function FeatureList({ features, onImage }) {
+  const proseClass = onImage ? "text-white/90" : "text-muted";
+  const cardClass = onImage
+    ? "rounded-xl border border-white/30 bg-white/10 p-4 backdrop-blur-sm"
+    : "glass-surface rounded-xl p-4";
+  const labelClass = onImage ? "text-white" : "text-foreground";
+  const itemTextClass = onImage ? "text-white/80" : "text-muted";
+  return (
+    <div>
+      {features.intro && <p className={`whitespace-pre-line ${proseClass}`}>{features.intro}</p>}
+      <div className="mt-6 space-y-4">
+        {features.items.map((item, i) => {
+          const Icon = FEATURE_ICONS[i % FEATURE_ICONS.length];
+          return (
+            <div key={i} className={`flex items-start gap-4 text-left ${cardClass}`}>
+              <span className="btn-glossy flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-primary-foreground">
+                <Icon size={18} />
+              </span>
+              <div>
+                <p className={`font-semibold ${labelClass}`}>{item.label}</p>
+                <p className={`mt-1 text-sm ${itemTextClass}`}>{item.text}</p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      {features.outro && <p className={`mt-6 whitespace-pre-line ${proseClass}`}>{features.outro}</p>}
+    </div>
+  );
+}
+
 // Shared home-page renderer for a singleton "image + heading + body" section — used by the
 // about, vision-mission, and history blocks in app/page.js, which render identically off their
 // own Postgres row (lib/aboutInfo.js, lib/visionMissionInfo.js, lib/historyInfo.js). Three real
@@ -144,7 +219,8 @@ function Timeline({ timeline, onImage }) {
 export default function ImageTextSection({ id, data, sectionStyle, maxW = "max-w-6xl" }) {
   const missionVision = splitMissionVision(data.body);
   const timeline = missionVision ? null : parseTimeline(data.body);
-  const wide = missionVision || timeline;
+  const featureList = missionVision || timeline ? null : parseFeatureList(data.body);
+  const wide = missionVision || timeline || featureList;
 
   if (data.image && data.image_position === "behind") {
     const overlayClass = OVERLAY_OPACITY_CLASSES[data.overlay_strength] || OVERLAY_OPACITY_CLASSES.medium;
@@ -169,6 +245,10 @@ export default function ImageTextSection({ id, data, sectionStyle, maxW = "max-w
           ) : timeline ? (
             <div className="mt-10">
               <Timeline timeline={timeline} onImage />
+            </div>
+          ) : featureList ? (
+            <div className="mx-auto mt-10 max-w-2xl">
+              <FeatureList features={featureList} onImage />
             </div>
           ) : (
             <p className={`mt-4 whitespace-pre-line ${textStyle.subheading}`}>{data.body}</p>
@@ -199,6 +279,10 @@ export default function ImageTextSection({ id, data, sectionStyle, maxW = "max-w
               <div className="mt-6">
                 <Timeline timeline={timeline} />
               </div>
+            ) : featureList ? (
+              <div className="mt-6">
+                <FeatureList features={featureList} />
+              </div>
             ) : (
               <p className="mt-4 whitespace-pre-line text-muted">{data.body}</p>
             )}
@@ -225,6 +309,17 @@ export default function ImageTextSection({ id, data, sectionStyle, maxW = "max-w
         <h2 className="text-3xl font-bold">{data.heading}</h2>
         <div className="mt-10">
           <Timeline timeline={timeline} />
+        </div>
+      </section>
+    );
+  }
+
+  if (featureList) {
+    return (
+      <section id={id} className="mx-auto max-w-3xl px-6 py-20 text-center" style={sectionStyle}>
+        <h2 className="text-3xl font-bold">{data.heading}</h2>
+        <div className="mt-10">
+          <FeatureList features={featureList} />
         </div>
       </section>
     );
