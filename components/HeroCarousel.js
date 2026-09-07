@@ -127,7 +127,12 @@ export default function HeroCarousel({ slides, sectionMaxW }) {
   }
 
   const slide = slides[index];
-  const heroStyle = TEXT_STYLE_CLASSES[slide.text_style] || TEXT_STYLE_CLASSES.auto;
+  // "auto" (the default, and the only option most admins ever pick) now renders like "light" —
+  // white text — since the scrim below guarantees enough contrast for it on any photo. Left as
+  // its own TEXT_STYLES entry so an admin can still explicitly force "dark" for a deliberately
+  // light/pastel photo where white text would wash out.
+  const heroStyle =
+    slide.text_style === "dark" ? TEXT_STYLE_CLASSES.dark : TEXT_STYLE_CLASSES.light;
   const textAnimClass = reducedMotion ? "" : "hero-slide-text-enter";
 
   return (
@@ -164,11 +169,17 @@ export default function HeroCarousel({ slides, sectionMaxW }) {
           }`}
         >
           <SlideMedia slide={s} active={i === index} reducedMotion={reducedMotion} />
-          {/* The theme-color scrim admins configure per-slide (Hero Slide form's "overlay
-              strength") — schema, CRUD, and the admin form have supported this since the hero
-              slides feature shipped, but this render was never actually applying it, leaving
-              text_style "auto" (the default) stamped directly on the raw photo with nothing
-              improving contrast. */}
+          {/* A fixed dark scrim guarantees enough contrast for the white heading text (below)
+              on ANY photo, bright/busy ones included — text was previously stamped directly on
+              the raw image with nothing darkening it, a real legibility bug on high-contrast
+              photos. Black rather than a theme token deliberately: this is a photographic
+              darkening treatment, not a themed UI surface, so it stays correct across all 8
+              color themes and both light/dark mode instead of following them. */}
+          <div aria-hidden="true" className="absolute inset-0 bg-black/40" />
+          {/* On top of that, the theme-color wash admins configure per-slide (Hero Slide form's
+              "overlay strength") — schema, CRUD, and the admin form have supported this since
+              hero slides shipped, but this render never actually applied it. Now a secondary,
+              subtle brand-color tint rather than the sole contrast mechanism. */}
           <div
             aria-hidden="true"
             className={`absolute inset-0 ${OVERLAY_OPACITY_CLASSES[s.overlay_strength] || OVERLAY_OPACITY_CLASSES.medium}`}
