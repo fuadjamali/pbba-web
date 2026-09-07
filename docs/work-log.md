@@ -13,7 +13,7 @@ that almost certainly represents more real work than its cluster's estimate show
 number here as a floor, not a precise record — useful for a rough sense of where the time went,
 not for billing to the hour.
 
-## 2026-09-07 (~38m)
+## 2026-09-07 (~10h 22m, likely more) ⚠️
 
 - **00:46 – 01:24** — Removed the hero carousel's dimming scrim (`bg-background/N` over every
   slide's image/video), which had been washing photos out with a light-blue haze in the default
@@ -26,6 +26,51 @@ not for billing to the hour.
   a "user gesture" and time to buffer, masking the actual autoplay-path bug; had to correlate the
   active slide index against the rendered heading and a batched click+screenshot to catch the
   real failure mode before finding the `preload` root cause.
+
+- **12:03 – 14:05** (~2h 02m) — Replaced several plain-text home page sections with styled
+  treatments: Vision & Mission split into two glossy cards; History's dated milestones rendered
+  as a timeline (needed two follow-up fixes — the parser split on LF but the admin textarea
+  actually saves paragraph breaks as CRLF, and its date-prefix regex was too strict for real
+  content like "End of Feb-2026") with the background image faded so it stops fighting a longer
+  block of text; How It Works given icon badges instead of plain numbers; Partners and About's
+  offerings list restyled from bare text/grid into icon cards; Meet Our Team cards given avatar
+  fallbacks and role badges. Closed with a bug-fix pass: Section Text edits weren't invalidating
+  the cache on Blog/Gallery/News & Events/Team (only home was revalidated), the footer WhatsApp
+  button linked to a dead `wa.me/null` when no number was configured, and the Contact/Enquiry
+  sections got a visual polish pass.
+
+- **16:29 – 23:11** (~7h 12m) — The day's largest block, three arcs back to back:
+  - *People/Team model*: split "team members" into a `people` table (a person) plus membership
+    rows (one stint on one team), so the same person can belong to multiple teams without a
+    duplicate record; added Former Team/Member flags and a `/team` side nav to browse past
+    rosters by team; fixed a real 401 on the new `/admin/people` routes (missed from `proxy.js`/
+    `lib/plan.js`'s route allowlists — the exact gotcha this project's own docs warn about) and
+    backfilled the "People Directory" admin nav entry into an already-seeded production table;
+    added display order, name search, a team-name filter (persisted through create/edit/delete),
+    a type-to-search person combobox, and a duplicate-active-membership guard, the last after a
+    real "Unexpected error" bug traced to a legacy `NOT NULL` column the new insert no longer
+    wrote to.
+  - *Gallery overhaul*: crop ratios (settled on 9:16/16:9 after a false start at 5:7/7:5), a
+    full-size zoom lightbox brought to both `/gallery` and the home page preview, an
+    admin-editable photo date driving latest-first sorting, automatic client-side compression for
+    oversized uploads instead of rejecting them outright, the home preview turned into an
+    auto-sliding filmstrip (3 → 6 → 10 photos), `/gallery` itself rebuilt as a Pinterest-style
+    masonry collage with infinite-scroll pagination, tag filtering, a Year/Month timeline filter,
+    and a debounced caption/tag search box — plus a real bug caught mid-build where the
+    pagination fetch's "skip the first run" ref guard broke under React Strict Mode's dev-only
+    double-invoke, occasionally letting a stale response race ahead of a real filter change.
+  - *Mobile fix + visual redesign*: found and fixed the actual cause of a reported "gallery slide
+    broke the page on mobile" bug — the cookie-consent banner's `left-6` position with no
+    right-edge constraint, not the gallery at all — and added a global `overflow-x: hidden`
+    safety net against the same class of bug recurring; then, asked for a more "corporate class"
+    look, drafted and iterated a visual-direction mockup (published as an Artifact, revised twice
+    on feedback — first to keep the exact logo colors rather than muting them, then to swap in
+    clearer fonts) before implementing it site-wide: Archivo/Public Sans/IBM Plex Mono replacing
+    Manrope, flat buttons/cards replacing the glossy gradient treatment (centralized in
+    `globals.css`, so roughly 15 components picked it up with no per-file edits), a dark
+    "credentials" stats band, and — found while implementing the hero fix — a real bug where the
+    hero carousel's per-slide contrast overlay had full database/admin support but was never
+    actually rendered, leaving every heading sitting unreadable directly on the raw photo.
 
 ## 2026-09-06 (~3h 31m, likely more) ⚠️
 
@@ -205,8 +250,8 @@ not for billing to the hour.
 | 2026-09-04 | 2h 48m | 21h 41m |
 | 2026-09-05 | 2h 46m | 24h 27m |
 | 2026-09-06 | 3h 31m | 27h 58m |
-| 2026-09-07 | 0h 38m | **28h 36m** |
+| 2026-09-07 | 10h 22m | **38h 20m** |
 
-**Running total: ~28h 36m** across 14 working days (2026-08-11 → 2026-09-07) — a floor, not a
+**Running total: ~38h 20m** across 14 working days (2026-08-11 → 2026-09-07) — a floor, not a
 ceiling, per the caveats above. Add a new dated entry per work session going forward; keep the
 newest at the top.
