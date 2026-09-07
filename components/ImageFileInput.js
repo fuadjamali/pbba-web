@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import ImageCropModal from "@/components/ImageCropModal";
+import { compressImageFile } from "@/lib/compressImage";
 
 const fieldClass =
   "mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder-muted focus:border-accent focus:outline-none file:mr-3 file:rounded-md file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-primary-foreground";
@@ -16,9 +17,11 @@ function formatMB(bytes) {
 // (components/ImageCropModal.js) before it's attached to this input — "Use this crop" or "Use
 // original, uncropped" both end with a File placed into the real <input> via DataTransfer, so
 // the surrounding form's existing Server Action submission is completely unchanged; only what
-// ends up in the file list differs. Vercel caps a server action's request body at 4.5MB, so an
-// oversized file always fails on the server — this catches it client-side first with a clear
-// message instead of letting the upload crash to the generic error boundary.
+// ends up in the file list differs. Vercel caps a server action's request body at 4.5MB — an
+// oversized file is auto-compressed (lib/compressImage.js) rather than rejected, since asking a
+// normal user to go compress a phone photo themselves before re-uploading is real friction; the
+// error banner below is now only for the rare file that still can't fit after best-effort
+// compression.
 export default function ImageFileInput({
   name,
   label,
@@ -30,6 +33,7 @@ export default function ImageFileInput({
   allowedRatioKeys,
 }) {
   const [error, setError] = useState("");
+  const [compressing, setCompressing] = useState(false);
   const [previewUrl, setPreviewUrl] = useState("");
   // Only populated (and only rendered as a hidden field) when the caller restricts the crop
   // ratios via `allowedRatioKeys` — e.g. Gallery, which needs to know whether a photo was
@@ -56,7 +60,7 @@ export default function ImageFileInput({
     inputRef.current.files = dt.files;
   }
 
-  function handleChange(e) {
+  async function handleChange(e) {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -65,20 +69,31 @@ export default function ImageFileInput({
       e.target.value = "";
       return;
     }
+
+    let workingFile = file;
     if (file.size > MAX_BYTES) {
-      setError(
-        `"${file.name}" is ${formatMB(file.size)}MB — the limit is 4.5MB. Choose a smaller file or compress it first.`
-      );
-      e.target.value = "";
-      return;
+      setError("");
+      setCompressing(true);
+      try {
+        workingFile = await compressImageFile(file, MAX_BYTES);
+      } finally {
+        setCompressing(false);
+      }
+      if (workingFile.size > MAX_BYTES) {
+        setError(
+          `"${file.name}" is ${formatMB(file.size)}MB and couldn't be reduced enough automatically — try a smaller photo.`
+        );
+        e.target.value = "";
+        return;
+      }
     }
 
     setError("");
     if (rawSrc) URL.revokeObjectURL(rawSrc);
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setPreviewUrl("");
-    setRawFile(file);
-    setRawSrc(URL.createObjectURL(file));
+    setRawFile(workingFile);
+    setRawSrc(URL.createObjectURL(workingFile));
     setCropping(true);
   }
 
@@ -130,13 +145,20 @@ export default function ImageFileInput({
         name={name}
         accept="image/*"
         required={required}
+        disabled={compressing}
         onChange={handleChange}
         className={fieldClass}
       />
+      {compressing && (
+        <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-accent">
+          <span className="h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent" />
+          Compressing photo to fit the upload limit…
+        </p>
+      )}
       <p className="mt-1 text-xs text-muted">
         {helpText || (currentImage ? "Choose a file to replace it, or leave blank to keep it." : "Optional.")}{" "}
-        Any image format (JPG, PNG, WebP, GIF, SVG) — max 4.5MB per file. No fixed pixel size or
-        aspect ratio required.
+        Any image format (JPG, PNG, WebP, GIF, SVG) — large photos are automatically resized to
+        fit. No fixed pixel size or aspect ratio required.
       </p>
       {error && (
         <p
