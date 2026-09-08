@@ -413,15 +413,19 @@ export default async function Home({ searchParams }) {
           of <main>'s own flex column, identical to Default/Custom. Only when the aside actually
           renders does this become a real 2-column grid; grid column order follows JSX order
           (aside first for "left", main first for "right"), so no extra CSS ordering is needed
-          beyond picking which side matches the grid-template-columns below. Fill (isFillWidth)
-          only affects this outer wrapper's own width/padding — individual sections inside the
-          main column keep their own max-w-6xl centering regardless, so body text never actually
-          runs edge-to-edge even when the sidebar area itself does. */}
+          beyond picking which side matches the grid-template-columns below. `grid-cols-1` is the
+          explicit mobile-first base — below `lg:` this is a single stacked column (aside above
+          or below main content, in JSX order) regardless of either child's own content width;
+          leaving it unset once let a wide descendant (the gallery filmstrip) push this whole
+          wrapper wider than the viewport on phones instead of stacking. Fill (isFillWidth) only
+          affects this outer wrapper's own width/padding — individual sections inside the main
+          column keep their own max-w-6xl centering regardless, so body text never actually runs
+          edge-to-edge even when the sidebar area itself does. */}
       <div
         style={{ order: 0 }}
         className={
           showAside
-            ? `grid w-full gap-x-10 ${
+            ? `grid w-full grid-cols-1 gap-x-10 ${
                 isFillWidth ? "" : "mx-auto max-w-[1980px] px-6"
               } ${
                 homeLayout.asidePosition === "left"
