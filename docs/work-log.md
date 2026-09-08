@@ -13,6 +13,27 @@ that almost certainly represents more real work than its cluster's estimate show
 number here as a floor, not a precise record — useful for a rough sense of where the time went,
 not for billing to the hour.
 
+## 2026-09-08 (~1h 44m)
+
+- **21:44 – 22:16** (~32m) — Chased a "gallery slider breaks the page on mobile" report through
+  three distinct real bugs before landing on the actual cause. First fix: the slider's photo
+  cards were a fixed height from the smallest breakpoint up, so a landscape (16:9) card rendered
+  wider than most phone screens — scaled the height down for mobile. Reported still broken;
+  second fix: the Sidebar Layout preset's grid wrapper only set `grid-template-columns` at the
+  `lg:` breakpoint, relying on implicit auto-placement to stack below that — added an explicit
+  `grid-cols-1` mobile-first base, standard practice this codebase already uses everywhere else.
+  Still reported broken, and a fresh screenshot (via curl, sidestepping this session's own
+  unreliable mobile-viewport emulation) showed the fix didn't even apply — this production site
+  isn't using Sidebar Layout at all, so that fix was inert. The real cause, confirmed against a
+  real iPhone screenshot: iOS WebKit (Safari, and every other iOS browser, which must use WebKit)
+  doesn't reliably honor `overflow-x: hidden` set only on `<html>` — the page could still be
+  scrolled/rubber-banded sideways. Fixed by setting it again on `<body>` too (the documented fix
+  for this exact WebKit quirk), confirmed by the user on their own iPhone afterward.
+- **23:21 – 23:33** (~12m) — Set an explicit desktop minimum height on the hero carousel (was
+  purely content-driven via padding, ~410px for typical slide copy), with flex centering so
+  shorter slide text doesn't sit pinned to the top of the taller box. Iterated the exact value
+  three times on request (620px → 720px → 700px).
+
 ## 2026-09-07 (~10h 22m, likely more) ⚠️
 
 - **00:46 – 01:24** — Removed the hero carousel's dimming scrim (`bg-background/N` over every
@@ -250,8 +271,9 @@ not for billing to the hour.
 | 2026-09-04 | 2h 48m | 21h 41m |
 | 2026-09-05 | 2h 46m | 24h 27m |
 | 2026-09-06 | 3h 31m | 27h 58m |
-| 2026-09-07 | 10h 22m | **38h 20m** |
+| 2026-09-07 | 10h 22m | 38h 20m |
+| 2026-09-08 | 1h 44m | **40h 04m** |
 
-**Running total: ~38h 20m** across 14 working days (2026-08-11 → 2026-09-07) — a floor, not a
+**Running total: ~40h 04m** across 15 working days (2026-08-11 → 2026-09-08) — a floor, not a
 ceiling, per the caveats above. Add a new dated entry per work session going forward; keep the
 newest at the top.
