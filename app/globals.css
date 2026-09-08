@@ -314,6 +314,14 @@ body {
      Manrope, via next/font/google in app/layout.js) with the browser default — every page
      rendered in plain Arial despite the font being loaded. Fixed to actually use it. */
   font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  /* iOS WebKit (Safari, and every other iOS browser — Apple requires them all to use WebKit)
+     doesn't reliably honor `overflow-x: hidden` set only on <html> — confirmed live on an
+     iPhone: the page could still be scrolled/rubber-banded sideways, cutting off the left edge
+     of the header and every section's text. Setting it again here, on <body>, is the documented
+     fix for this exact WebKit quirk; max-width guards against the same elastic overscroll
+     revealing extra width to the right. */
+  overflow-x: hidden;
+  max-width: 100vw;
 }
 
 /* Headings get the display face (Archivo) site-wide — a crisp, high-clarity grotesk distinct
