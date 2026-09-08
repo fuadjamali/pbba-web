@@ -137,7 +137,7 @@ export default function HeroCarousel({ slides, sectionMaxW }) {
 
   return (
     <section
-      className="relative isolate overflow-hidden"
+      className="relative isolate flex items-center justify-center overflow-hidden sm:min-h-[620px]"
       style={{ order: -1 }}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
