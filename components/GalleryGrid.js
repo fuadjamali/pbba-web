@@ -208,7 +208,7 @@ export default function GalleryGrid({
                 style={{
                   aspectRatio: (ASPECT_RATIOS[photo.aspect_ratio] || ASPECT_RATIOS["1:1"]).cssRatio,
                 }}
-                className="h-64 w-auto shrink-0 rounded-xl shadow-sm sm:h-72"
+                className="h-40 w-auto shrink-0 rounded-xl shadow-sm sm:h-64 lg:h-72"
               />
             ))}
           </div>
