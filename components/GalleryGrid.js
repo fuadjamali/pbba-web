@@ -191,7 +191,7 @@ export default function GalleryGrid({
   return (
     <>
       {isSlider ? (
-        <div className="mt-10 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="mt-10 w-full min-w-0 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {canAutoSlide && (
             <style>{`
               @keyframes gallery-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }

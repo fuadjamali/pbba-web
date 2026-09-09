@@ -735,14 +735,18 @@ export default async function Home({ searchParams }) {
       {isEnabled("gallery", moduleStates) && recentPhotos.length > 0 && (
         <section
           id="gallery"
-          // overflow-x-hidden here is a second, section-level guard on top of the global
-          // html/body one (see globals.css) — the auto-sliding filmstrip's marquee track is
-          // several thousand px wide and CSS-animated (transform: translateX), which is exactly
-          // the kind of element that has triggered WebKit-specific horizontal-overflow bugs on
-          // this site before (the iOS Safari/Chrome fix in globals.css). Without this, the
-          // subheading text and "View full gallery" link could get pushed/clipped off the right
-          // edge on a real phone even though nothing here is visually supposed to scroll.
-          className={`mx-auto ${sectionMaxW} overflow-x-hidden px-6 py-20`}
+          // w-full + min-w-0 + overflow-x-hidden here, all explicit, work around a known Safari/
+          // WebKit bug (confirmed live — the section-only overflow-x-hidden fix alone did NOT
+          // work on a real iPhone in Safari or Chrome-iOS, both WebKit): a block left to its
+          // default `width: auto` — even one that's already 100% in every normal browser — can
+          // have WebKit compute that "auto" from an `overflow: auto` descendant's oversized
+          // CONTENT (the auto-sliding filmstrip's marquee track, several thousand px wide and
+          // CSS-animated) instead of properly containing it, so the section itself ends up wider
+          // than the viewport — silently pushing the subheading text and "View full gallery"
+          // link off-screen to the right, since overflow-x-hidden alone only clips content
+          // *within* an already-correctly-sized box, not a box that's wrong-sized to begin with.
+          // An explicit width forces WebKit off that broken auto-sizing path.
+          className={`mx-auto ${sectionMaxW} w-full min-w-0 overflow-x-hidden px-6 py-20`}
           style={{ order: sectionOrder.gallery }}
         >
           <h2 className="text-3xl font-bold break-words">{gallery.heading}</h2>
