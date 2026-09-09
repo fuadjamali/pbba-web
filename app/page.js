@@ -735,11 +735,18 @@ export default async function Home({ searchParams }) {
       {isEnabled("gallery", moduleStates) && recentPhotos.length > 0 && (
         <section
           id="gallery"
-          className={`mx-auto ${sectionMaxW} px-6 py-20`}
+          // overflow-x-hidden here is a second, section-level guard on top of the global
+          // html/body one (see globals.css) — the auto-sliding filmstrip's marquee track is
+          // several thousand px wide and CSS-animated (transform: translateX), which is exactly
+          // the kind of element that has triggered WebKit-specific horizontal-overflow bugs on
+          // this site before (the iOS Safari/Chrome fix in globals.css). Without this, the
+          // subheading text and "View full gallery" link could get pushed/clipped off the right
+          // edge on a real phone even though nothing here is visually supposed to scroll.
+          className={`mx-auto ${sectionMaxW} overflow-x-hidden px-6 py-20`}
           style={{ order: sectionOrder.gallery }}
         >
-          <h2 className="text-3xl font-bold">{gallery.heading}</h2>
-          <p className="mt-2 text-muted">{gallery.subheading}</p>
+          <h2 className="text-3xl font-bold break-words">{gallery.heading}</h2>
+          <p className="mt-2 text-muted break-words">{gallery.subheading}</p>
 
           <GalleryGrid photos={recentPhotos} layout="slider" />
 
