@@ -13,6 +13,22 @@ that almost certainly represents more real work than its cluster's estimate show
 number here as a floor, not a precise record — useful for a rough sense of where the time went,
 not for billing to the hour.
 
+## 2026-09-09 (~1h 04m)
+
+- **19:59 – 20:33** — Added a `display_order` field to Partners (admin form + DB column,
+  following the same pattern already used for Team Members) and switched the home page's
+  "Trusted by" strip from a multi-column alphabetical grid to one partner per row, ordered by
+  that field instead of name. Then took a second run at the gallery-section mobile-clipping bug
+  reported the day before: the first fix (`overflow-x-hidden` on the section alone) had been
+  deployed but the user confirmed on a real iPhone, in both Safari and Chrome-iOS, that the
+  subheading was still cut off and the "View full gallery" link still invisible — proving
+  `overflow-x-hidden` alone wasn't enough, since it only clips content within an already
+  correctly-sized box. Root cause turned out to be a WebKit quirk where a block left at default
+  `width: auto` can have that width miscomputed from an `overflow: auto` descendant's oversized
+  intrinsic content — here, the gallery slider's `width: max-content` marquee track — instead of
+  properly containing it. Fixed by forcing an explicit `w-full min-w-0` on both the gallery
+  section and the marquee's own scroll wrapper, confirmed working by the user on their iPhone.
+
 ## 2026-09-08 (~1h 44m)
 
 - **21:44 – 22:16** (~32m) — Chased a "gallery slider breaks the page on mobile" report through
@@ -272,8 +288,9 @@ not for billing to the hour.
 | 2026-09-05 | 2h 46m | 24h 27m |
 | 2026-09-06 | 3h 31m | 27h 58m |
 | 2026-09-07 | 10h 22m | 38h 20m |
-| 2026-09-08 | 1h 44m | **40h 04m** |
+| 2026-09-08 | 1h 44m | 40h 04m |
+| 2026-09-09 | 1h 04m | **41h 08m** |
 
-**Running total: ~40h 04m** across 15 working days (2026-08-11 → 2026-09-08) — a floor, not a
+**Running total: ~41h 08m** across 16 working days (2026-08-11 → 2026-09-09) — a floor, not a
 ceiling, per the caveats above. Add a new dated entry per work session going forward; keep the
 newest at the top.
