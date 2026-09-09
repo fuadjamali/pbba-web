@@ -65,6 +65,8 @@ export default async function AdminPartnersPage() {
                       {partner.partnership_ended
                         ? ` – ${new Date(partner.partnership_ended).toLocaleDateString()}`
                         : ""}
+                      {" · Order "}
+                      {partner.display_order}
                     </p>
                   </div>
                 </div>

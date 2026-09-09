@@ -479,32 +479,37 @@ export default async function Home({ searchParams }) {
         >
           <div className={`mx-auto ${sectionMaxW} px-6 text-center`}>
             <p className="text-gradient-brand text-lg font-bold sm:text-xl">{partners.heading}</p>
-            <div className="mt-10 flex flex-wrap justify-center gap-6">
+            {/* One partner per row, full width — was a wrapped multi-column row (3 logos side
+                by side), which a `display_order` field now controls the order of instead of a
+                fixed alphabetical sort. */}
+            <div className="mt-10 flex flex-col gap-6">
               {partnerItems.map((partner) => (
                 <div
                   key={partner.id}
-                  className="glass-surface shine flex w-full max-w-xs flex-1 flex-col items-center rounded-2xl p-6 transition-transform duration-300 hover:-translate-y-1 sm:w-72 sm:flex-none"
+                  className="glass-surface shine flex w-full flex-col items-center gap-6 rounded-2xl p-6 text-center transition-transform duration-300 hover:-translate-y-1 sm:flex-row sm:text-left"
                 >
                   {partner.logo ? (
-                    <div className="flex h-16 w-full items-center justify-center rounded-xl bg-white p-2">
+                    <div className="flex h-20 w-32 shrink-0 items-center justify-center rounded-xl bg-white p-2">
                       {/* Admin-editable image source — plain <img>, same reasoning as
                           products/blog/reviews. */}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={partner.logo}
                         alt={partner.name}
-                        className="h-full max-h-12 w-auto object-contain"
+                        className="h-full max-h-16 w-auto object-contain"
                       />
                     </div>
                   ) : (
-                    <div className="btn-glossy flex h-16 w-16 items-center justify-center rounded-full text-xl font-bold text-primary-foreground">
+                    <div className="btn-glossy flex h-20 w-20 shrink-0 items-center justify-center rounded-full text-2xl font-bold text-primary-foreground">
                       {partner.name.charAt(0)}
                     </div>
                   )}
-                  <p className="mt-4 font-semibold text-foreground">{partner.name}</p>
-                  {partner.description && (
-                    <p className="mt-1 text-sm text-muted">{partner.description}</p>
-                  )}
+                  <div>
+                    <p className="text-lg font-semibold text-foreground">{partner.name}</p>
+                    {partner.description && (
+                      <p className="mt-1 text-sm text-muted">{partner.description}</p>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>

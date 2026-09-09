@@ -78,6 +78,19 @@ export default function PartnerForm({ action, partner, submitLabel }) {
         </div>
       </div>
 
+      <div>
+        <label className="block text-sm font-medium text-foreground">Display order</label>
+        <input
+          type="number"
+          name="displayOrder"
+          defaultValue={partner?.display_order ?? 0}
+          className={fieldClass}
+        />
+        <p className="mt-1 text-xs text-muted">
+          Lower numbers show first in the home page&apos;s &quot;Trusted by&quot; strip.
+        </p>
+      </div>
+
       <div className="flex gap-3">
         <button
           type="submit"
