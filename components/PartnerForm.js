@@ -1,4 +1,5 @@
 import ImageFileInput from "@/components/ImageFileInput";
+import NavDestinationField from "@/components/NavDestinationField";
 
 const fieldClass =
   "mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder-muted focus:border-accent focus:outline-none";
@@ -76,6 +77,20 @@ export default function PartnerForm({ action, partner, submitLabel }) {
             className={fieldClass}
           />
         </div>
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium text-foreground">Action link</label>
+        <NavDestinationField
+          name="linkUrl"
+          defaultValue={partner?.link_url || ""}
+          required={false}
+          noneLabel="— No link (card isn't clickable) —"
+        />
+        <p className="mt-1 text-xs text-muted">
+          Optional. Clicking this partner&apos;s card on the home page goes here — pick a page/
+          section, or choose &quot;Custom link…&quot; for any external URL.
+        </p>
       </div>
 
       <div>

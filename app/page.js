@@ -483,35 +483,50 @@ export default async function Home({ searchParams }) {
                 by side), which a `display_order` field now controls the order of instead of a
                 fixed alphabetical sort. */}
             <div className="mt-10 flex flex-col gap-6">
-              {partnerItems.map((partner) => (
-                <div
-                  key={partner.id}
-                  className="glass-surface shine flex w-full flex-col items-center gap-6 rounded-2xl p-6 text-center transition-transform duration-300 hover:-translate-y-1 sm:flex-row sm:text-left"
-                >
-                  {partner.logo ? (
-                    <div className="flex h-20 w-32 shrink-0 items-center justify-center rounded-xl bg-white p-2">
-                      {/* Admin-editable image source — plain <img>, same reasoning as
-                          products/blog/reviews. */}
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={partner.logo}
-                        alt={partner.name}
-                        className="h-full max-h-16 w-auto object-contain"
-                      />
-                    </div>
-                  ) : (
-                    <div className="btn-glossy flex h-20 w-20 shrink-0 items-center justify-center rounded-full text-2xl font-bold text-primary-foreground">
-                      {partner.name.charAt(0)}
-                    </div>
-                  )}
-                  <div>
-                    <p className="text-lg font-semibold text-foreground">{partner.name}</p>
-                    {partner.description && (
-                      <p className="mt-1 text-sm text-muted">{partner.description}</p>
+              {partnerItems.map((partner) => {
+                // Optional action link (admin-set, any internal path/anchor or external URL) —
+                // renders the whole card as an <a> instead of a <div> only when set, so a
+                // partner with no link stays a plain, non-interactive card.
+                const CardTag = partner.link_url ? "a" : "div";
+                const cardProps = partner.link_url
+                  ? {
+                      href: partner.link_url,
+                      ...(partner.link_url.startsWith("http")
+                        ? { target: "_blank", rel: "noopener noreferrer" }
+                        : {}),
+                    }
+                  : {};
+                return (
+                  <CardTag
+                    key={partner.id}
+                    {...cardProps}
+                    className="glass-surface shine flex w-full flex-col items-center gap-6 rounded-2xl p-6 text-center transition-transform duration-300 hover:-translate-y-1 sm:flex-row sm:text-left"
+                  >
+                    {partner.logo ? (
+                      <div className="flex h-20 w-32 shrink-0 items-center justify-center rounded-xl bg-white p-2">
+                        {/* Admin-editable image source — plain <img>, same reasoning as
+                            products/blog/reviews. */}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={partner.logo}
+                          alt={partner.name}
+                          className="h-full max-h-16 w-auto object-contain"
+                        />
+                      </div>
+                    ) : (
+                      <div className="btn-glossy flex h-20 w-20 shrink-0 items-center justify-center rounded-full text-2xl font-bold text-primary-foreground">
+                        {partner.name.charAt(0)}
+                      </div>
                     )}
-                  </div>
-                </div>
-              ))}
+                    <div>
+                      <p className="text-lg font-semibold text-foreground">{partner.name}</p>
+                      {partner.description && (
+                        <p className="mt-1 text-sm text-muted">{partner.description}</p>
+                      )}
+                    </div>
+                  </CardTag>
+                );
+              })}
             </div>
           </div>
         </section>

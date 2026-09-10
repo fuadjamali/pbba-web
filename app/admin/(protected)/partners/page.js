@@ -67,6 +67,7 @@ export default async function AdminPartnersPage() {
                         : ""}
                       {" · Order "}
                       {partner.display_order}
+                      {partner.link_url && " · Linked"}
                     </p>
                   </div>
                 </div>

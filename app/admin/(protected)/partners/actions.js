@@ -16,6 +16,7 @@ function readForm(formData) {
     partnershipFrom: formData.get("partnershipFrom")?.toString().trim() || "",
     partnershipEnded: formData.get("partnershipEnded")?.toString().trim() || "",
     displayOrder: parseInt(formData.get("displayOrder"), 10) || 0,
+    linkUrl: formData.get("linkUrl")?.toString().trim() || "",
   };
 }
 
