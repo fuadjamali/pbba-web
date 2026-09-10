@@ -479,10 +479,9 @@ export default async function Home({ searchParams }) {
         >
           <div className={`mx-auto ${sectionMaxW} px-6 text-center`}>
             <p className="text-gradient-brand text-lg font-bold sm:text-xl">{partners.heading}</p>
-            {/* One partner per row, full width — was a wrapped multi-column row (3 logos side
-                by side), which a `display_order` field now controls the order of instead of a
-                fixed alphabetical sort. */}
-            <div className="mt-10 flex flex-col gap-6">
+            {/* 3-column grid from `sm:` up (order controlled by `display_order`, admin-set);
+                one full-width card per row below that, on mobile. */}
+            <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-3">
               {partnerItems.map((partner) => {
                 // Optional action link (admin-set, any internal path/anchor or external URL) —
                 // renders the whole card as an <a> instead of a <div> only when set, so a
@@ -500,7 +499,7 @@ export default async function Home({ searchParams }) {
                   <CardTag
                     key={partner.id}
                     {...cardProps}
-                    className="glass-surface shine flex w-full flex-col items-center gap-6 rounded-2xl p-6 text-center transition-transform duration-300 hover:-translate-y-1 sm:flex-row sm:text-left"
+                    className="glass-surface shine flex w-full flex-col items-center gap-6 rounded-2xl p-6 text-center transition-transform duration-300 hover:-translate-y-1"
                   >
                     {partner.logo ? (
                       <div className="flex h-20 w-32 shrink-0 items-center justify-center rounded-xl bg-white p-2">
