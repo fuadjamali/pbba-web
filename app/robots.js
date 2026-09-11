@@ -1,5 +1,9 @@
-export default function robots() {
-  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
+import { getBusinessInfo } from "@/lib/businessInfo";
+import { getSiteUrl } from "@/lib/siteUrl";
+
+export default async function robots() {
+  const business = await getBusinessInfo();
+  const baseUrl = getSiteUrl(business);
 
   return {
     rules: [

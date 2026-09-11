@@ -1,11 +1,12 @@
 import { getPosts } from "@/lib/blog";
 import { getSectionHeadings } from "@/lib/sectionHeadings";
+import { buildListMetadata } from "@/lib/pageMetadata";
 
 export const revalidate = 3600;
 
 export async function generateMetadata() {
   const headings = await getSectionHeadings();
-  return { title: "Blog", description: headings.blog.subheading };
+  return buildListMetadata({ title: "Blog", description: headings.blog.subheading, path: "/blog" });
 }
 
 export default async function BlogIndexPage() {

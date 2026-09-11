@@ -1,5 +1,6 @@
 import { getPhotosPage, getTopTags, getPhotoTimeline } from "@/lib/gallery";
 import { getSectionHeadings } from "@/lib/sectionHeadings";
+import { buildListMetadata } from "@/lib/pageMetadata";
 import GalleryBrowser from "@/components/GalleryBrowser";
 
 export const revalidate = 3600;
@@ -8,7 +9,11 @@ const PAGE_SIZE = 24;
 
 export async function generateMetadata() {
   const headings = await getSectionHeadings();
-  return { title: "Gallery", description: headings.gallery.subheading };
+  return buildListMetadata({
+    title: "Gallery",
+    description: headings.gallery.subheading,
+    path: "/gallery",
+  });
 }
 
 export default async function GalleryPage() {

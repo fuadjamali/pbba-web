@@ -1,11 +1,16 @@
 import { getItems } from "@/lib/newsEvents";
 import { getSectionHeadings } from "@/lib/sectionHeadings";
+import { buildListMetadata } from "@/lib/pageMetadata";
 
 export const revalidate = 3600;
 
 export async function generateMetadata() {
   const headings = await getSectionHeadings();
-  return { title: "News & Events", description: headings.newsEvents.subheading };
+  return buildListMetadata({
+    title: "News & Events",
+    description: headings.newsEvents.subheading,
+    path: "/news-events",
+  });
 }
 
 const TYPE_BADGE = {

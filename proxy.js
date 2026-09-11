@@ -7,6 +7,8 @@ const PUBLIC_ROUTES = [
   "/admin/login",
   "/robots.txt",
   "/sitemap.xml",
+  "/opengraph-image",
+  "/twitter-image",
   "/membership",
   "/compare-plans",
   "/privacy-policy",

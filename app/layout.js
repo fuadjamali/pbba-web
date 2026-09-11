@@ -7,6 +7,7 @@ import { LogoProvider } from "@/components/LogoContext";
 import { getBusinessInfo } from "@/lib/businessInfo";
 import { getBranding } from "@/lib/branding";
 import { getRootAlert } from "@/lib/rootAlert";
+import { getSiteUrl } from "@/lib/siteUrl";
 import "./globals.css";
 
 // Headline face — a crisp, high-clarity grotesk with no decorative curves, so headings read
@@ -41,12 +42,17 @@ export async function generateMetadata() {
   if (branding.apple_icon_url) icons.apple = branding.apple_icon_url;
 
   return {
-    metadataBase: new URL(process.env.NEXTAUTH_URL || "http://localhost:3000"),
+    metadataBase: new URL(getSiteUrl(business)),
     title: {
       default: business.name,
       template: `%s — ${business.name}`,
     },
     description: business.description,
+    // TODO: this is still a trial/beta build (see the banner) running on a *.vercel.app address
+    // while the client's real domain already serves a different, live site — indexing it now
+    // would create duplicate-content conflicts with that site. Remove this once the client is
+    // ready to launch this build for real (i.e. once its domain actually points here).
+    robots: { index: false, follow: true },
     ...(Object.keys(icons).length > 0 && { icons }),
   };
 }

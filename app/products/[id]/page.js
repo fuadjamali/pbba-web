@@ -5,6 +5,7 @@ import AddToCartButton from "@/components/AddToCartButton";
 import ProductGallery from "@/components/ProductGallery";
 import { isModuleEnabled } from "@/lib/plan";
 import { getBusinessInfo } from "@/lib/businessInfo";
+import { buildListMetadata } from "@/lib/pageMetadata";
 
 export const revalidate = 3600;
 
@@ -12,7 +13,12 @@ export async function generateMetadata({ params }) {
   const { id } = await params;
   const product = await getProduct(id);
   if (!product) return {};
-  return { title: product.name, description: product.description };
+  const meta = await buildListMetadata({
+    title: product.name,
+    description: product.description,
+    path: `/products/${product.id}`,
+  });
+  return product.image ? { ...meta, openGraph: { ...meta.openGraph, images: [product.image] } } : meta;
 }
 
 export default async function ProductDetailPage({ params }) {

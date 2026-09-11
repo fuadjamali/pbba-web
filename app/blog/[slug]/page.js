@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getPostBySlug } from "@/lib/blog";
+import { buildArticleMetadata } from "@/lib/pageMetadata";
 
 export const revalidate = 3600;
 
@@ -7,7 +8,13 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const post = await getPostBySlug(slug);
   if (!post) return {};
-  return { title: post.title, description: post.excerpt };
+  return buildArticleMetadata({
+    title: post.title,
+    description: post.excerpt,
+    path: `/blog/${post.slug}`,
+    image: post.image,
+    publishedDate: post.published_date,
+  });
 }
 
 export default async function BlogPostPage({ params }) {

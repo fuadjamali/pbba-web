@@ -1,12 +1,13 @@
 import { getCurrentTeamsWithMembers, getFormerTeamsWithMembers } from "@/lib/teamMembers";
 import { getSectionHeadings } from "@/lib/sectionHeadings";
+import { buildListMetadata } from "@/lib/pageMetadata";
 import TeamRoster from "@/components/TeamRoster";
 
 export const revalidate = 3600;
 
 export async function generateMetadata() {
   const headings = await getSectionHeadings();
-  return { title: "Team", description: headings.team.subheading };
+  return buildListMetadata({ title: "Team", description: headings.team.subheading, path: "/team" });
 }
 
 export default async function TeamPage() {

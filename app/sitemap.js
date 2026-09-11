@@ -3,10 +3,12 @@ import { getProducts } from "@/lib/products";
 import { getItems } from "@/lib/newsEvents";
 import { getPhotos } from "@/lib/gallery";
 import { getModuleStates, isEnabled } from "@/lib/plan";
+import { getBusinessInfo } from "@/lib/businessInfo";
+import { getSiteUrl } from "@/lib/siteUrl";
 
 export default async function sitemap() {
-  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
-  const moduleStates = await getModuleStates();
+  const [business, moduleStates] = await Promise.all([getBusinessInfo(), getModuleStates()]);
+  const baseUrl = getSiteUrl(business);
 
   const entries = [
     {
@@ -17,21 +19,25 @@ export default async function sitemap() {
     },
   ];
 
-  entries.push({
-    url: `${baseUrl}/membership`,
-    lastModified: new Date(),
-    changeFrequency: "yearly",
-    priority: 0.4,
-  });
-
-  const products = await getProducts();
-  for (const product of products) {
+  if (isEnabled("membership", moduleStates)) {
     entries.push({
-      url: `${baseUrl}/products/${product.id}`,
-      lastModified: new Date(product.updated_at),
-      changeFrequency: "monthly",
-      priority: 0.6,
+      url: `${baseUrl}/membership`,
+      lastModified: new Date(),
+      changeFrequency: "yearly",
+      priority: 0.4,
     });
+  }
+
+  if (isEnabled("products", moduleStates)) {
+    const products = await getProducts();
+    for (const product of products) {
+      entries.push({
+        url: `${baseUrl}/products/${product.id}`,
+        lastModified: new Date(product.updated_at),
+        changeFrequency: "monthly",
+        priority: 0.6,
+      });
+    }
   }
 
   if (isEnabled("blog", moduleStates)) {
