@@ -23,7 +23,7 @@ import Logo from "@/components/Logo";
 import ImageTextSection from "@/components/ImageTextSection";
 import siteConfig from "@/config/site";
 import { buildLocalBusinessJsonLd } from "@/lib/structuredData";
-import { getSiteUrl } from "@/lib/siteUrl";
+import { getSiteUrl, getAssetBaseUrl } from "@/lib/siteUrl";
 import { getProducts, getProductCategories } from "@/lib/products";
 import { getContactInfo } from "@/lib/contactInfo";
 import { getSocialSettings } from "@/lib/socialSettings";
@@ -62,23 +62,26 @@ export async function generateMetadata() {
   const business = await getBusinessInfo();
   const title = `${business.name} — ${business.tagline}`;
   const url = getSiteUrl(business);
+  // Explicit, always-reachable image URL — see lib/siteUrl.js's getAssetBaseUrl comment for why
+  // this can't just be left to Next's automatic file-convention resolution once canonical/og:url
+  // point at a domain (the client's real eventual one) other than where this is actually live.
+  const images = [`${getAssetBaseUrl()}/opengraph-image`];
   return {
     title,
     description: business.description,
     alternates: { canonical: url },
-    // No `images` key on either block below — both fall back to the site-wide dynamic card
-    // (app/opengraph-image.js / app/twitter-image.js), which already renders this same
-    // title/description from real business data instead of a static placeholder image.
     openGraph: {
       type: "website",
       title,
       description: business.description,
       url,
+      images,
     },
     twitter: {
       card: "summary_large_image",
       title,
       description: business.description,
+      images,
     },
   };
 }
