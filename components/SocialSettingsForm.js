@@ -34,9 +34,25 @@ export default function SocialSettingsForm({ settings }) {
       <div>
         <h2 className="text-sm font-semibold text-foreground">WhatsApp</h2>
         <p className="mt-1 text-xs text-muted">
-          Leave the number blank to hide both WhatsApp buttons across the site.
+          Leave both the group link and the number blank to hide the WhatsApp buttons across the
+          site.
         </p>
         <div className="mt-3 space-y-3">
+          <div>
+            <label className={labelClass}>Group chat invite link (optional)</label>
+            <input
+              type="url"
+              name="whatsappGroupUrl"
+              defaultValue={settings.whatsapp_group_url || ""}
+              placeholder="https://chat.whatsapp.com/XXXXXXXXXXXXXXXXXXXXXX"
+              className={fieldClass}
+            />
+            <p className="mt-1 text-xs text-muted">
+              When set, every &quot;Chat on WhatsApp&quot; button opens this group instead of a
+              one-to-one chat — the number and messages below are ignored while this is filled
+              in. Get an invite link from WhatsApp: group info &rarr; Invite via link.
+            </p>
+          </div>
           <div>
             <label className={labelClass}>Number (with country code, no + or spaces)</label>
             <input
@@ -46,6 +62,10 @@ export default function SocialSettingsForm({ settings }) {
               placeholder="447488382205"
               className={fieldClass}
             />
+            <p className="mt-1 text-xs text-muted">
+              Used only when no group link is set above — opens a one-to-one chat with this
+              number instead.
+            </p>
           </div>
           <div>
             <label className={labelClass}>Floating button message</label>
