@@ -48,11 +48,6 @@ export async function generateMetadata() {
       template: `%s — ${business.name}`,
     },
     description: business.description,
-    // TODO: this is still a trial/beta build (see the banner) running on a *.vercel.app address
-    // while the client's real domain already serves a different, live site — indexing it now
-    // would create duplicate-content conflicts with that site. Remove this once the client is
-    // ready to launch this build for real (i.e. once its domain actually points here).
-    robots: { index: false, follow: true },
     ...(Object.keys(icons).length > 0 && { icons }),
   };
 }
