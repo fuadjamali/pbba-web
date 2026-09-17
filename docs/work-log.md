@@ -13,6 +13,59 @@ that almost certainly represents more real work than its cluster's estimate show
 number here as a floor, not a precise record — useful for a rough sense of where the time went,
 not for billing to the hour.
 
+## 2026-09-17 (~32m)
+
+- **07:26 – 07:58** — Extracted two more write-ups into the technical reference-doc series started
+  the session before: a dedicated, deeper doc for Team & People (the most relationally complex
+  admin section in the codebase — three tables, two independent "former" flags that combine with
+  OR, a hand-built type-to-search combobox with no dropdown library, a URL-persisted admin list
+  filter), plus a fourth doc covering the WhatsApp group-chat-link feature's shared-resolver
+  pattern. Also trimmed the earlier extended-sections doc's own Team write-up down to a pointer at
+  the new dedicated one, so the detailed content only lives in one place instead of two that could
+  drift out of sync.
+
+## 2026-09-15 (~1h 05m) ⚠️
+
+- **15:54 – 16:24** (~30m) — Confirmed the client's real domain (swaport.org.uk) now actually
+  serves this build rather than a separate, older site still running there, and removed the
+  `noindex` directive added the session before as a precaution against exactly that conflict —
+  search engines can index the site for real now. Updated the production `NEXTAUTH_URL` env var to
+  match the real domain.
+- **23:08 – 23:43** (~35m) ⚠️ — Added support for a WhatsApp group-chat invite link as an
+  alternative to the existing one-to-one number, behind one shared resolver function
+  (`getWhatsappHref()`) reused by all three "Chat on WhatsApp" buttons on the site so they can't
+  drift out of sync. Then wrote and published the first set of technical reference documents,
+  extracting the Hero/Partners/About/Gallery admin-panel-and-public-render internals (schema,
+  behavior, rendering logic, every library involved) into a form meant for porting to another
+  site. The reference-doc work represents substantially more research/writing time than this
+  cluster's two commits show — most of it happened as Artifact publishes, which leave no commit
+  trail until extracted into the repo, as they were here.
+
+## 2026-09-11 (~32m) ⚠️
+
+- **10:46 – 11:18** — A full SEO metadata overhaul: replaced a broken static placeholder
+  social-share image (still literally reading "YOUR_BUSINESS_NAME") with one dynamically rendered
+  from the real business name/tagline/logo via `next/og`, added OpenGraph/Twitter/canonical
+  metadata to every page that was missing it, and gated the sitemap by which modules are actually
+  enabled for this deployment. Along the way, found that production's `NEXTAUTH_URL` pointed at a
+  login-gated internal domain instead of the real public one — silently breaking both the
+  social-share image and NextAuth's own callback URLs. Fixed by splitting "canonical identity"
+  (the client's real eventual domain) from "where this build is actually reachable right now" into
+  two separate helpers, since the two weren't the same address yet. ⚠️ involved real investigation
+  time (comparing production log output, testing through Vercel's deployment-protection bypass on
+  preview deploys) a two-commit day understates.
+
+## 2026-09-10 (~1h 00m)
+
+- **19:05 – 19:35** — Increased the hero section's mobile-only minimum height by ~10% (measured
+  the actual rendered height, then set an explicit floor via a mobile-scoped Tailwind class
+  alongside the existing desktop one). Added an optional, admin-orderable "Action link" field to
+  Partners — reused the same internal/external destination picker Hero's CTA buttons already use,
+  and made each partner card's element type itself switch between `<a>` and `<div>` depending on
+  whether a link is set, rather than always rendering a link and disabling it. Reverted the
+  desktop partners layout back to a 3-column grid on a same-session follow-up request, while
+  keeping the newly-added mobile 1-column layout unchanged.
+
 ## 2026-09-09 (~1h 04m)
 
 - **19:59 – 20:33** — Added a `display_order` field to Partners (admin form + DB column,
@@ -289,8 +342,12 @@ not for billing to the hour.
 | 2026-09-06 | 3h 31m | 27h 58m |
 | 2026-09-07 | 10h 22m | 38h 20m |
 | 2026-09-08 | 1h 44m | 40h 04m |
-| 2026-09-09 | 1h 04m | **41h 08m** |
+| 2026-09-09 | 1h 04m | 41h 08m |
+| 2026-09-10 | 1h 00m | 42h 08m |
+| 2026-09-11 | 0h 32m | 42h 40m |
+| 2026-09-15 | 1h 05m | 43h 45m |
+| 2026-09-17 | 0h 32m | **44h 17m** |
 
-**Running total: ~41h 08m** across 16 working days (2026-08-11 → 2026-09-09) — a floor, not a
+**Running total: ~44h 17m** across 20 working days (2026-08-11 → 2026-09-17) — a floor, not a
 ceiling, per the caveats above. Add a new dated entry per work session going forward; keep the
 newest at the top.
