@@ -133,103 +133,14 @@ event-date and location fields based on the `type` radio, client-side.
 
 ## 3 · Team — People, Teams, and Team Members
 
-The most relationally complex of these sections — worth documenting on its own rather than folding
-into the plain-list pattern below. Three tables, not one: a person is entered once
-(`people`, already fully covered in Part 1 as an aside — same `ImageFileInput` pipeline as
-everywhere else), a **team** is a named group with its own order and current/former status, and a
-**team_members** row is *one person's membership on one team* — a many-to-many join with its own
-fields (title, join/end dates, active flag), not a duplicate copy of the person.
-
-### Schema
-
-```sql
--- lib/teams.js
-CREATE TABLE teams (
-  id SERIAL PRIMARY KEY,
-  name VARCHAR(255) NOT NULL,
-  description TEXT,
-  display_order INT NOT NULL DEFAULT 0,
-  show_on_home BOOLEAN NOT NULL DEFAULT true,
-  is_former BOOLEAN NOT NULL DEFAULT false,  -- whole committee's term ended
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
--- lib/teamMembers.js — the join table
-CREATE TABLE team_members (
-  id SERIAL PRIMARY KEY,
-  person_id INT REFERENCES people(id) ON DELETE CASCADE,
-  team_id INT REFERENCES teams(id) ON DELETE CASCADE,
-  title VARCHAR(255),                 -- this person's role on THIS team
-  service_join_date DATE,
-  service_end_date DATE,
-  active BOOLEAN NOT NULL DEFAULT true,
-  show_on_home BOOLEAN NOT NULL DEFAULT true,
-  is_former BOOLEAN NOT NULL DEFAULT false,  -- individual left early, independent of the team flag
-  display_order INT NOT NULL DEFAULT 0,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-```
-
-`team_members` was originally *the* person record (name/contact/photo lived directly on it); a
-later migration split people out into their own table so the same person could belong to several
-teams without re-entering their name and photo each time, or updating it in five places when it
-changes. The old columns (`id_no`, `name`, `contact_no`, `email`, `photo`) are still on the table
-(never dropped — additive-only schema, [Part 1](./hero-partners-about-gallery-internals.md)'s
-first shared convention) but no longer written to; a one-time, advisory-lock-guarded backfill
-(`migrateLegacyMembersToPeople`) turns every pre-migration row into its own `people` row the first
-time the table is touched post-migration. **Skip this migration entirely on a fresh port** — only
-relevant if you're inheriting an existing `team_members` table that predates the People split;
-build straight on the two-table `person_id`/`team_id` shape above otherwise.
-
-### Two independent "former" flags, deliberately
-
-A member can be former because their *team's* term ended (`teams.is_former`) or because *they*
-personally left early while their team is still current (`team_members.is_former`) — most of the
-time only the team flag is ever touched (flip it once, the whole roster follows), the member flag
-exists for the exception. Every query below combines them with OR:
-
-```sql
--- "current" (full /team page's default view)
-... WHERE t.is_former = false AND tm.is_former = false ...
-
--- "former" (the /team page's former-teams side nav)
-... WHERE (t.is_former = true OR tm.is_former = true) ...
-
--- home page "Meet our team" — current AND opted into show_on_home, both levels
-... WHERE tm.show_on_home = true AND tm.is_former = false
-      AND t.show_on_home = true AND t.is_former = false ...
-```
-
-### Admin
-
-Split across three routes rather than one: `/admin/people` (the person directory — name, photo,
-contact — reused across any number of teams), `/admin/team` (teams themselves — name, description,
-order, show-on-home, former), `/admin/team-members` (the join — pick an existing person, pick a
-team, set their title/dates/order for that specific membership). Creating a membership refuses a
-second *active* membership for the same person on the same team
-(`hasActiveDuplicateMembership`) — an application-level check, not a DB constraint, specifically so
-it can't take the whole table down if production already has an unverifiable duplicate sitting in
-it (see the code comment in `lib/teamMembers.js` for the full reasoning).
-
-### Public — `/team` page + home page preview
-
-`/team` shows every current team with its active, non-former members (regardless of
-`show_on_home`), plus a former-teams section pulling in anyone either flag marks former. The home
-page's "Meet our team" block is the strictest of the three queries — current, active, *and*
-opted into `show_on_home` at both the team and member level.
-
-### File manifest
-
-| File | Role |
-|---|---|
-| `lib/people.js` | The person directory — name, photo, contact (documented in Part 1 alongside the shared image pipeline) |
-| `lib/teams.js` | Team schema + CRUD |
-| `lib/teamMembers.js` | The join table — CRUD, duplicate-membership guard, the three grouped queries above, legacy backfill |
-| `app/admin/(protected)/people/*`, `.../team/*`, `.../team-members/*` | Three separate admin CRUD routes |
-| `app/team/page.js` | Public roster — current + former |
-| `app/page.js` | "Meet our team" home page preview |
+The most relationally complex of these sections — complex enough to have outgrown this doc into
+its own dedicated write-up. See
+**[`team-people-internals.md`](./team-people-internals.md) (Part 3)** for the full treatment: the
+three-table schema (`people` / `teams` / `team_members`) with an ER diagram, the two independent
+"former" flags and the exact SQL each query combines them with, the legacy single-table migration
+(flagged as skippable on a fresh port), and — the two genuinely reusable pieces — the
+`PersonSelect` type-to-search combobox (no dropdown library) and the URL-persisted team filter
+that survives the admin's create/edit/delete redirect round trip.
 
 ---
 
@@ -331,6 +242,8 @@ CREATE TABLE testimonials (
 
 ---
 
-*Site content sections — extended reference, Part 2. See
-[`hero-partners-about-gallery-internals.md`](./hero-partners-about-gallery-internals.md) for Hero,
-Partners, About, and Gallery.*
+*Site content sections — extended reference, Part 2 of 3. See
+[`hero-partners-about-gallery-internals.md`](./hero-partners-about-gallery-internals.md) (Part 1)
+for Hero, Partners, About, and Gallery, and
+[`team-people-internals.md`](./team-people-internals.md) (Part 3) for the full Team & People
+write-up.*
