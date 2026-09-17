@@ -10,11 +10,13 @@ project root.
 **Source stack:** Next.js 16 (App Router) · React 19 · Postgres (`pg`) · Vercel Blob ·
 `react-easy-crop` · Tailwind CSS v4
 
-**Part 1 of 3.** Every other admin-editable home page section (Vision & Mission, History, Blog,
+**Part 1 of 4.** Every other admin-editable home page section (Vision & Mission, History, Blog,
 News & Events, Reviews, Testimonials, How It Works, Stats, Certifications, Portfolio) is covered
 in Part 2: [`site-content-sections-extended.md`](./site-content-sections-extended.md). Team &
 People has its own dedicated, deeper write-up — Part 3:
-[`team-people-internals.md`](./team-people-internals.md).
+[`team-people-internals.md`](./team-people-internals.md). The WhatsApp CTA (floating button +
+sidebar/footer links, with an optional group-chat override) is Part 4:
+[`whatsapp-cta-internals.md`](./whatsapp-cta-internals.md).
 
 ## Contents
 
