@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-"Swap Web Suite" — a multi-tenant website template for small-business clients (products/portfolio,
+"pbba-web" — a multi-tenant website template for small-business clients (products/portfolio,
 booking, cart/checkout, membership, blog, etc.), tier-gated by a `PLAN` env var. Each client gets
 their own Vercel deployment of this same codebase; features are switched on/off per deployment via
 `PLAN` (basic/plus/premium) and, within that ceiling, per-module by the client's own admin panel.

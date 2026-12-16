@@ -1,7 +1,7 @@
 services:
   postgres:
     image: postgres:17-alpine
-    container_name: swap-web-db
+    container_name: pbba-web-db
     restart: unless-stopped
     environment:
       POSTGRES_USER: swap

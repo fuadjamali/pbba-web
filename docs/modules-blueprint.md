@@ -1,4 +1,4 @@
-# Swap Web — Modules & Features Blueprint
+# pbba-web — Modules & Features Blueprint
 
 Full inventory of every module built into this codebase, with sub-features and field-level
 detail. This is the "what exists and what it does" reference — for pricing/packaging see
