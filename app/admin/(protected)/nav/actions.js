@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/requireAdmin";
 import { revalidatePath } from "next/cache";
 import { createNavItem, updateNavItem, deleteNavItem, setNavItemOrder } from "@/lib/navItems";
 
@@ -11,6 +12,7 @@ function refresh() {
 // kind: "group" (top-level, no href) | "link" (top-level, has href, cta/highlight allowed) |
 // "child" (inside a group — needs parentId, no cta/highlight).
 export async function createNavItemAction(prevState, formData) {
+  await requireAdmin();
   const kind = formData.get("kind")?.toString();
   const label = formData.get("label")?.toString().trim();
   if (!label) return { error: "Label can't be empty." };
@@ -32,6 +34,7 @@ export async function createNavItemAction(prevState, formData) {
 }
 
 export async function updateNavItemAction(prevState, formData) {
+  await requireAdmin();
   const id = Number(formData.get("id"));
   const isGroup = formData.get("isGroup") === "on";
   const isChild = formData.get("isChild") === "on";
@@ -53,6 +56,7 @@ export async function updateNavItemAction(prevState, formData) {
 }
 
 export async function deleteNavItemAction(formData) {
+  await requireAdmin();
   const id = Number(formData.get("id"));
   await deleteNavItem(id);
   refresh();
@@ -62,6 +66,7 @@ export async function deleteNavItemAction(formData) {
 // isn't bound by useActionState's (prevState, formData) shape — a drag-and-drop reorder isn't a
 // form submission, it's an immediate save the moment a row is dropped, same as a kanban board.
 export async function reorderNavItemsAction(parentId, orderedIds) {
+  await requireAdmin();
   await setNavItemOrder(parentId, orderedIds);
   refresh();
 }

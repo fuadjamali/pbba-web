@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/requireAdmin";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createReview, updateReview, deleteReview, getReview } from "@/lib/reviews";
@@ -16,6 +17,7 @@ function readForm(formData) {
 }
 
 export async function createReviewAction(formData) {
+  await requireAdmin();
   const data = readForm(formData);
   if (!data.platformName) return;
 
@@ -29,6 +31,7 @@ export async function createReviewAction(formData) {
 }
 
 export async function updateReviewAction(id, formData) {
+  await requireAdmin();
   const data = readForm(formData);
   if (!data.platformName) return;
 
@@ -49,6 +52,7 @@ export async function updateReviewAction(id, formData) {
 }
 
 export async function deleteReviewAction(formData) {
+  await requireAdmin();
   const id = formData.get("id");
   if (!id) return;
 

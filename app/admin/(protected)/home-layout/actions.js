@@ -1,9 +1,11 @@
 "use server";
 
+import { requireAdmin } from "@/lib/requireAdmin";
 import { revalidatePath } from "next/cache";
 import { setHomeLayout, DEFAULT_SECTION_ORDER, LAYOUT_NAMES } from "@/lib/homeLayout";
 
 export async function updateHomeLayoutAction(prevState, formData) {
+  await requireAdmin();
   const requested = formData.get("layoutName")?.toString();
   const layoutName = LAYOUT_NAMES.includes(requested) ? requested : "default";
 

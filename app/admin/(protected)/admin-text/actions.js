@@ -1,9 +1,11 @@
 "use server";
 
+import { requireAdmin } from "@/lib/requireAdmin";
 import { revalidatePath } from "next/cache";
 import { updateAdminText } from "@/lib/adminText";
 
 export async function updateAdminTextAction(prevState, formData) {
+  await requireAdmin();
   const loginHeading = formData.get("loginHeading")?.toString().trim();
   const loginSubheading = formData.get("loginSubheading")?.toString().trim();
   const dashboardHeading = formData.get("dashboardHeading")?.toString().trim();

@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/requireAdmin";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
@@ -22,6 +23,7 @@ function readForm(formData) {
 }
 
 export async function createBookingServiceAction(formData) {
+  await requireAdmin();
   const data = readForm(formData);
   if (!data.name) return;
 
@@ -35,6 +37,7 @@ export async function createBookingServiceAction(formData) {
 }
 
 export async function updateBookingServiceAction(id, formData) {
+  await requireAdmin();
   const data = readForm(formData);
   if (!data.name) return;
 
@@ -55,6 +58,7 @@ export async function updateBookingServiceAction(id, formData) {
 }
 
 export async function deleteBookingServiceAction(formData) {
+  await requireAdmin();
   const id = formData.get("id");
   if (!id) return;
 

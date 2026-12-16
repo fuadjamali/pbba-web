@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/requireAdmin";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createProduct, updateProduct, deleteProduct, getProduct } from "@/lib/products";
@@ -25,6 +26,7 @@ function readForm(formData) {
 }
 
 export async function createProductAction(formData) {
+  await requireAdmin();
   const data = readForm(formData);
   if (!data.name) return;
 
@@ -38,6 +40,7 @@ export async function createProductAction(formData) {
 }
 
 export async function updateProductAction(id, formData) {
+  await requireAdmin();
   const data = readForm(formData);
   if (!data.name) return;
 
@@ -49,6 +52,7 @@ export async function updateProductAction(id, formData) {
 }
 
 export async function deleteProductAction(formData) {
+  await requireAdmin();
   const id = formData.get("id");
   if (!id) return;
 
@@ -70,6 +74,7 @@ export async function deleteProductAction(formData) {
 // just persists the resulting URL. Returns the new photo row so the client can add it to its
 // local state without a full page reload.
 export async function addProductPhotoAction(productId, imageUrl, aspectRatio) {
+  await requireAdmin();
   const photo = await addProductPhoto(productId, imageUrl, aspectRatio);
   revalidatePath("/");
   revalidatePath(`/products/${productId}`);
@@ -78,6 +83,7 @@ export async function addProductPhotoAction(productId, imageUrl, aspectRatio) {
 }
 
 export async function setCoverPhotoAction(formData) {
+  await requireAdmin();
   const productId = formData.get("productId")?.toString();
   const photoId = formData.get("photoId")?.toString();
   if (!productId || !photoId) return;
@@ -89,6 +95,7 @@ export async function setCoverPhotoAction(formData) {
 }
 
 export async function updatePhotoOrderAction(formData) {
+  await requireAdmin();
   const productId = formData.get("productId")?.toString();
   const photoId = formData.get("photoId")?.toString();
   const displayOrder = parseInt(formData.get("displayOrder"), 10) || 0;
@@ -100,6 +107,7 @@ export async function updatePhotoOrderAction(formData) {
 }
 
 export async function deleteProductPhotoAction(formData) {
+  await requireAdmin();
   const productId = formData.get("productId")?.toString();
   const photoId = formData.get("photoId")?.toString();
   const imageUrl = formData.get("imageUrl")?.toString();

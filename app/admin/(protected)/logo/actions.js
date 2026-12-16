@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/requireAdmin";
 import { revalidatePath } from "next/cache";
 import { getBranding, updateBranding } from "@/lib/branding";
 import { uploadImage, deleteImage } from "@/lib/blob";
@@ -22,6 +23,7 @@ async function resolveImage(formData, fileField, removeField, existingUrl) {
 }
 
 export async function updateBrandingAction(prevState, formData) {
+  await requireAdmin();
   const existing = await getBranding();
 
   const [logoUrl, faviconUrl, appleIconUrl] = await Promise.all([

@@ -1,10 +1,12 @@
 "use server";
 
+import { requireAdmin } from "@/lib/requireAdmin";
 import { revalidatePath } from "next/cache";
 import { getVisionMissionInfo, updateVisionMissionInfo } from "@/lib/visionMissionInfo";
 import { uploadImage, deleteImage } from "@/lib/blob";
 
 export async function updateVisionMissionInfoAction(prevState, formData) {
+  await requireAdmin();
   const heading = formData.get("heading")?.toString().trim();
   if (!heading) {
     return { error: "Heading can't be empty." };

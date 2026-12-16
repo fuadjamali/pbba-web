@@ -138,5 +138,8 @@ export async function proxy(request) {
 export const config = {
   matcher: [
     "/((?!_next/static|_next/image|favicon.ico|site-unavailable|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    // Admin addresses are always checked, whatever they end in. Without this, the static-file
+    // exclusion above also skipped dynamic admin pages such as /admin/products/x.png.
+    "/admin/:path*",
   ],
 };

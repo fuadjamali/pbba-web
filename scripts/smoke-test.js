@@ -9,7 +9,12 @@
 //   default premium). Must match that server's own PLAN env var, or the gated-route checks
 //   below will fail for the wrong reason (testing expectations, not the server, being wrong).
 
-const BASE_URL = process.env.BASE_URL || "http://localhost:3000";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const BASE_URL = process.env.BASE_URL || "http://localhost:3210";
 const TEST_PLAN = (process.env.TEST_PLAN || "premium").toLowerCase();
 
 // Mirrors lib/plan.js's tier structure — kept as a small, deliberately duplicated copy rather
@@ -122,6 +127,73 @@ async function statusOf(path, { redirect = "manual" } = {}) {
   return res.status;
 }
 
+function filesNamed(dir, name) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) return filesNamed(full, name);
+    return entry.name === name ? [full] : [];
+  });
+}
+
+// Every signed-in-only admin page found in the source, with a sample value for [id] segments,
+// plus image-like versions of the addresses that end in one. Those once skipped proxy.js.
+function protectedAdminPaths() {
+  const base = path.join(ROOT, "app", "admin", "(protected)");
+  const paths = [];
+  for (const file of filesNamed(base, "page.js")) {
+    const segments = path.relative(base, path.dirname(file)).split(path.sep).filter(Boolean);
+    const url = ["/admin", ...segments.map((s) => (s.startsWith("[") ? "1" : s))].join("/");
+    paths.push(url);
+    if (segments.at(-1)?.startsWith("[")) {
+      const parent = url.slice(0, url.lastIndexOf("/"));
+      paths.push(`${parent}/x.png`, `${parent}/1.svg`, `${parent}/x.pdf`);
+    }
+  }
+  return [...new Set([...paths, "/admin/x.png", "/admin/not-a-page.jpg"])].sort();
+}
+
+// Signed out, an admin address must send the visitor to sign in, or refuse with 401.
+async function checkBlockedWhenSignedOut(url) {
+  const res = await fetch(`${BASE_URL}${url}`, { redirect: "manual" });
+  const location = res.headers.get("location") || "";
+  if ([301, 302, 303, 307, 308].includes(res.status) && location.includes("/admin/login")) return;
+  if (res.status === 401) return;
+  throw new Error(`got ${res.status}${location ? ` -> ${location}` : ""}`);
+}
+
+// A Server Action can be requested directly, whatever page it belongs to, so each one must check
+// the sign-in itself before doing anything else. These two do so with their own message.
+const ACTIONS_WITH_OWN_CHECK = ["changePasswordAction", "updateMobileAction"];
+
+function checkAdminActionsRequireLogin() {
+  const files = filesNamed(path.join(ROOT, "app", "admin"), "actions.js");
+  const problems = [];
+  let count = 0;
+  for (const file of files) {
+    const source = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+    const name = path.relative(ROOT, file);
+    const functions = [...source.matchAll(/^export async function (\w+)/gm)];
+    if (!source.startsWith('"use server";')) problems.push(`${name}: no "use server" first line`);
+    if ((source.match(/^export /gm) || []).length !== functions.length) {
+      problems.push(`${name}: has an export this check can't verify`);
+    }
+    for (const [i, match] of functions.entries()) {
+      count += 1;
+      const code = source.slice(match.index, functions[i + 1]?.index);
+      // The body starts after the first ") {" that ends a line.
+      const opening = code.match(/\)[ \t]*\{[ \t]*\n/);
+      const body = opening ? code.slice(opening.index + opening[0].length) : "";
+      const guarded = ACTIONS_WITH_OWN_CHECK.includes(match[1])
+        ? /^\s*const session = await getServerSession\(authOptions\);\n\s*if \(!session[^\n]*\{\n\s*return /.test(body)
+        : /^\s*await requireAdmin\(\);\n/.test(body) && source.includes('from "@/lib/requireAdmin"');
+      if (!guarded) problems.push(`${name}: ${match[1]} does not check the sign-in first`);
+    }
+  }
+  if (count === 0) problems.push("no admin actions found");
+  if (problems.length) throw new Error(problems.join("; "));
+  return count;
+}
+
 async function main() {
   console.log(`Smoke testing ${BASE_URL} (expecting plan: ${TEST_PLAN})\n`);
 
@@ -168,6 +240,16 @@ async function main() {
       if (status !== 401) throw new Error(`got ${status}`);
     });
   }
+
+  console.log("\nEvery admin address with no session, including image-like ones:");
+  for (const url of protectedAdminPaths()) {
+    await check(url, () => checkBlockedWhenSignedOut(url));
+  }
+
+  console.log("\nAdmin Server Actions (source files):");
+  await check("every admin Server Action checks the sign-in first", async () => {
+    console.log(`       ${checkAdminActionsRequireLogin()} actions checked`);
+  });
 
   console.log(`\n${pass} passed, ${fail} failed`);
   if (fail > 0) process.exit(1);

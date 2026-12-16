@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/requireAdmin";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createAvailabilityWindow, updateAvailabilityWindow, deleteAvailabilityWindow } from "@/lib/availability";
@@ -13,6 +14,7 @@ function readForm(formData) {
 }
 
 export async function createAvailabilityWindowAction(formData) {
+  await requireAdmin();
   const data = readForm(formData);
   if (Number.isNaN(data.dayOfWeek) || !data.startTime || !data.endTime) return;
   if (data.startTime >= data.endTime) return;
@@ -25,6 +27,7 @@ export async function createAvailabilityWindowAction(formData) {
 }
 
 export async function updateAvailabilityWindowAction(id, formData) {
+  await requireAdmin();
   const data = readForm(formData);
   if (Number.isNaN(data.dayOfWeek) || !data.startTime || !data.endTime) return;
   if (data.startTime >= data.endTime) return;
@@ -37,6 +40,7 @@ export async function updateAvailabilityWindowAction(id, formData) {
 }
 
 export async function deleteAvailabilityWindowAction(formData) {
+  await requireAdmin();
   const id = formData.get("id");
   if (!id) return;
 

@@ -44,6 +44,11 @@ exists for it. Adding a new admin route requires adding it here, separately from
 plan system below; both are easy to forget and each fails differently (missing from `proxy.js` →
 401 regardless of module state; missing from `lib/plan.js` → reachable regardless of tier).
 
+**Every admin Server Action must call `await requireAdmin()` (`lib/requireAdmin.js`) before anything
+else.** A Server Action can be requested directly, so `proxy.js` guarding the page address is not
+enough. The `"/admin/:path*"` matcher entry in `proxy.js` is also required: without it, addresses
+ending like image files (`/admin/products/x.png`) skip the proxy. `npm run smoke-test` checks both.
+
 **Two independent gates stack on every request**: `proxy.js`'s allowlist (route exists at all /
 requires admin auth) and `lib/plan.js`'s module system (route belongs to a module this deployment's
 tier — and the client's own Feature Config — actually includes). A module outside the plan 401s

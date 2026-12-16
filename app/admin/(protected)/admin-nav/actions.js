@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/requireAdmin";
 import { revalidatePath } from "next/cache";
 import {
   createAdminNavItem,
@@ -15,6 +16,7 @@ function refresh() {
 // kind: "group" (top-level, no href) | "link" (top-level, has href) | "child" (inside a group —
 // needs parentId).
 export async function createAdminNavItemAction(prevState, formData) {
+  await requireAdmin();
   const kind = formData.get("kind")?.toString();
   const label = formData.get("label")?.toString().trim();
   if (!label) return { error: "Label can't be empty." };
@@ -34,6 +36,7 @@ export async function createAdminNavItemAction(prevState, formData) {
 }
 
 export async function updateAdminNavItemAction(prevState, formData) {
+  await requireAdmin();
   const id = Number(formData.get("id"));
   const isGroup = formData.get("isGroup") === "on";
   const label = formData.get("label")?.toString().trim();
@@ -53,6 +56,7 @@ export async function updateAdminNavItemAction(prevState, formData) {
 }
 
 export async function deleteAdminNavItemAction(formData) {
+  await requireAdmin();
   const id = Number(formData.get("id"));
   await deleteAdminNavItem(id);
   refresh();

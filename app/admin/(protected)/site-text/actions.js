@@ -1,9 +1,11 @@
 "use server";
 
+import { requireAdmin } from "@/lib/requireAdmin";
 import { revalidatePath } from "next/cache";
 import { updateCookieConsentText, updateSiteUnavailableText } from "@/lib/siteText";
 
 export async function updateCookieConsentAction(prevState, formData) {
+  await requireAdmin();
   const message = formData.get("message")?.toString().trim();
   const acceptLabel = formData.get("acceptLabel")?.toString().trim();
   const declineLabel = formData.get("declineLabel")?.toString().trim();
@@ -18,6 +20,7 @@ export async function updateCookieConsentAction(prevState, formData) {
 }
 
 export async function updateSiteUnavailableAction(prevState, formData) {
+  await requireAdmin();
   const errorCodeLabel = formData.get("errorCodeLabel")?.toString().trim();
   const heading = formData.get("heading")?.toString().trim();
   const message = formData.get("message")?.toString().trim();

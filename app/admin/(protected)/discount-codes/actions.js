@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/requireAdmin";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
@@ -22,6 +23,7 @@ function readForm(formData) {
 }
 
 export async function createDiscountCodeAction(formData) {
+  await requireAdmin();
   const data = readForm(formData);
   if (!data.code || data.value <= 0) return;
 
@@ -32,6 +34,7 @@ export async function createDiscountCodeAction(formData) {
 }
 
 export async function updateDiscountCodeAction(id, formData) {
+  await requireAdmin();
   const data = readForm(formData);
   if (!data.code || data.value <= 0) return;
 
@@ -42,6 +45,7 @@ export async function updateDiscountCodeAction(id, formData) {
 }
 
 export async function deleteDiscountCodeAction(formData) {
+  await requireAdmin();
   const id = formData.get("id");
   if (!id) return;
 

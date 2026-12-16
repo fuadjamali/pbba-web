@@ -1,9 +1,11 @@
 "use server";
 
+import { requireAdmin } from "@/lib/requireAdmin";
 import { revalidatePath } from "next/cache";
 import { updateLegalPage, LEGAL_PAGE_SLUGS } from "@/lib/legalPages";
 
 export async function updateLegalPageAction(prevState, formData) {
+  await requireAdmin();
   const slug = formData.get("slug")?.toString();
   if (!LEGAL_PAGE_SLUGS.includes(slug)) {
     return { error: "Unknown legal page." };

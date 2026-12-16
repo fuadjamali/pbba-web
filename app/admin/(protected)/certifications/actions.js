@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/requireAdmin";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
@@ -18,6 +19,7 @@ function readForm(formData) {
 }
 
 export async function createCertificationAction(formData) {
+  await requireAdmin();
   const data = readForm(formData);
   if (!data.name) return;
 
@@ -31,6 +33,7 @@ export async function createCertificationAction(formData) {
 }
 
 export async function updateCertificationAction(id, formData) {
+  await requireAdmin();
   const data = readForm(formData);
   if (!data.name) return;
 
@@ -51,6 +54,7 @@ export async function updateCertificationAction(id, formData) {
 }
 
 export async function deleteCertificationAction(formData) {
+  await requireAdmin();
   const id = formData.get("id");
   if (!id) return;
 

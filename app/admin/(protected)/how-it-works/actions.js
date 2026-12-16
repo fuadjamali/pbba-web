@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/requireAdmin";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createStep, updateStep, deleteStep } from "@/lib/howItWorks";
@@ -13,6 +14,7 @@ function readForm(formData) {
 }
 
 export async function createStepAction(formData) {
+  await requireAdmin();
   const data = readForm(formData);
   if (!data.title) return;
 
@@ -24,6 +26,7 @@ export async function createStepAction(formData) {
 }
 
 export async function updateStepAction(id, formData) {
+  await requireAdmin();
   const data = readForm(formData);
   if (!data.title) return;
 
@@ -35,6 +38,7 @@ export async function updateStepAction(id, formData) {
 }
 
 export async function deleteStepAction(formData) {
+  await requireAdmin();
   const id = formData.get("id");
   if (!id) return;
 

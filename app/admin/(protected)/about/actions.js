@@ -1,10 +1,12 @@
 "use server";
 
+import { requireAdmin } from "@/lib/requireAdmin";
 import { revalidatePath } from "next/cache";
 import { getAboutInfo, updateAboutInfo } from "@/lib/aboutInfo";
 import { uploadImage, deleteImage } from "@/lib/blob";
 
 export async function updateAboutInfoAction(prevState, formData) {
+  await requireAdmin();
   const heading = formData.get("heading")?.toString().trim();
   if (!heading) {
     return { error: "Heading can't be empty." };

@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/requireAdmin";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createTeam, updateTeam, deleteTeam } from "@/lib/teams";
@@ -15,6 +16,7 @@ function readForm(formData) {
 }
 
 export async function createTeamAction(formData) {
+  await requireAdmin();
   const data = readForm(formData);
   if (!data.name) return;
 
@@ -27,6 +29,7 @@ export async function createTeamAction(formData) {
 }
 
 export async function updateTeamAction(id, formData) {
+  await requireAdmin();
   const data = readForm(formData);
   if (!data.name) return;
 
@@ -39,6 +42,7 @@ export async function updateTeamAction(id, formData) {
 }
 
 export async function deleteTeamAction(formData) {
+  await requireAdmin();
   const id = formData.get("id");
   if (!id) return;
 

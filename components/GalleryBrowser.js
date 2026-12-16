@@ -82,6 +82,12 @@ export default function GalleryBrowser({ initialPhotos, initialHasMore, tagCount
     return () => clearTimeout(id);
   }, [searchInput]);
 
+  const years = useMemo(() => [...new Set(timeline.map((t) => t.year))], [timeline]);
+  const monthsForActiveYear = useMemo(
+    () => (activeYear ? timeline.filter((t) => t.year === activeYear) : []),
+    [timeline, activeYear]
+  );
+
   useEffect(() => {
     if (unfiltered) return;
     const requestId = ++requestIdRef.current;

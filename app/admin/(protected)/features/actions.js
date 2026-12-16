@@ -1,11 +1,13 @@
 "use server";
 
+import { requireAdmin } from "@/lib/requireAdmin";
 import { revalidatePath } from "next/cache";
 import { setModuleEnabled } from "@/lib/moduleSettings";
 import { setContactInfoEnabled } from "@/lib/contactInfo";
 import { ALL_MODULES, isModuleInTier } from "@/lib/plan";
 
 export async function updateFeatureAction(prevState, formData) {
+  await requireAdmin();
   const moduleName = formData.get("module")?.toString();
   const enabled = formData.get("enabled") === "on";
 
@@ -33,6 +35,7 @@ export async function updateFeatureAction(prevState, formData) {
 // /admin/contact edits, not module_settings — kept as one source of truth so the two entry
 // points can never disagree with each other.
 export async function updateContactInfoFeatureAction(prevState, formData) {
+  await requireAdmin();
   const enabled = formData.get("enabled") === "on";
 
   await setContactInfoEnabled(enabled);
@@ -47,6 +50,7 @@ export async function updateContactInfoFeatureAction(prevState, formData) {
 // plan's tier — same "off-only, capped at plan" rule as the individual toggles — so this can
 // never unlock something the deployment isn't paying for.
 export async function setAllFeaturesAction(prevState, formData) {
+  await requireAdmin();
   const enabled = formData.get("enabled") === "on";
 
   await Promise.all([

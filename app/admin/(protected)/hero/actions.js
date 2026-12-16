@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/requireAdmin";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
@@ -97,6 +98,7 @@ function readCommon(formData) {
 }
 
 export async function createHeroSlideAction(formData) {
+  await requireAdmin();
   const heading = formData.get("heading")?.toString().trim();
   if (!heading) return;
 
@@ -108,6 +110,7 @@ export async function createHeroSlideAction(formData) {
 }
 
 export async function updateHeroSlideAction(id, formData) {
+  await requireAdmin();
   const heading = formData.get("heading")?.toString().trim();
   if (!heading) return;
 
@@ -120,6 +123,7 @@ export async function updateHeroSlideAction(id, formData) {
 }
 
 export async function deleteHeroSlideAction(formData) {
+  await requireAdmin();
   const id = Number(formData.get("id"));
   const slide = await getHeroSlide(id);
   if (slide) {
@@ -135,11 +139,13 @@ export async function deleteHeroSlideAction(formData) {
 // reorder action. That component's signature is (parentId, orderedIds); hero slides have no
 // nesting, so parentId is always ignored here.
 export async function reorderHeroSlidesAction(_parentId, orderedIds) {
+  await requireAdmin();
   await setHeroSlideOrder(orderedIds);
   refresh();
 }
 
 export async function toggleHeroSlideActiveAction(formData) {
+  await requireAdmin();
   const id = Number(formData.get("id"));
   const active = formData.get("active") === "true";
   await toggleHeroSlideActive(id, active);

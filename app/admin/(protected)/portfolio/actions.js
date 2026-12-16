@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/requireAdmin";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
@@ -19,6 +20,7 @@ function readForm(formData) {
 }
 
 export async function createPortfolioItemAction(formData) {
+  await requireAdmin();
   const data = readForm(formData);
 
   const image = await uploadImage(formData.get("imageFile"), "portfolio");
@@ -33,6 +35,7 @@ export async function createPortfolioItemAction(formData) {
 }
 
 export async function updatePortfolioItemAction(id, formData) {
+  await requireAdmin();
   const data = readForm(formData);
 
   const existing = await getPortfolioItem(id);
@@ -53,6 +56,7 @@ export async function updatePortfolioItemAction(id, formData) {
 }
 
 export async function deletePortfolioItemAction(formData) {
+  await requireAdmin();
   const id = formData.get("id");
   if (!id) return;
 

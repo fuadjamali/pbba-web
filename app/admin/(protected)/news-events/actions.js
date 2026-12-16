@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/requireAdmin";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createItem, updateItem, deleteItem, getItemById } from "@/lib/newsEvents";
@@ -21,6 +22,7 @@ function readForm(formData) {
 }
 
 export async function createItemAction(formData) {
+  await requireAdmin();
   const data = readForm(formData);
   if (!data.title) return;
 
@@ -36,6 +38,7 @@ export async function createItemAction(formData) {
 }
 
 export async function updateItemAction(id, formData) {
+  await requireAdmin();
   const data = readForm(formData);
   if (!data.title) return;
 
@@ -61,6 +64,7 @@ export async function updateItemAction(id, formData) {
 }
 
 export async function deleteItemAction(formData) {
+  await requireAdmin();
   const id = formData.get("id");
   if (!id) return;
 

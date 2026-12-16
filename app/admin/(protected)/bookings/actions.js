@@ -1,10 +1,12 @@
 "use server";
 
+import { requireAdmin } from "@/lib/requireAdmin";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { updateBookingStatus, deleteBooking } from "@/lib/bookings";
 
 export async function updateBookingStatusAction(id, formData) {
+  await requireAdmin();
   const status = formData.get("status")?.toString() || "";
   await updateBookingStatus(id, status);
 
@@ -13,6 +15,7 @@ export async function updateBookingStatusAction(id, formData) {
 }
 
 export async function deleteBookingAction(formData) {
+  await requireAdmin();
   const id = formData.get("id");
   if (!id) return;
 
