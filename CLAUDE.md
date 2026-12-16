@@ -17,11 +17,11 @@ add/remove/change a module.
 ## Commands
 
 ```bash
-docker-compose up -d          # local Postgres (port 5438 — see docker-compose.yml)
+docker-compose up -d          # local Postgres (port 5460 — see docker-compose.yml)
 npm install
 cp .env.local.example .env.local   # then fill in NEXTAUTH_SECRET etc.
 npm run seed                  # creates admins table + one bcrypt admin (admin@example.com / changeme123 by default)
-npm run dev                   # http://localhost:3000
+npm run dev                   # http://localhost:3210
 npm run build
 npm run start
 npm run lint                  # eslint (flat config, eslint-config-next/core-web-vitals)
