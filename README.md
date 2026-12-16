@@ -29,7 +29,7 @@ Access control is enforced centrally in `proxy.js`.
    docker-compose up -d
    ```
 
-   Runs Postgres on `localhost:5437` (not 5432 — see note below) with credentials matching
+   Runs Postgres on `localhost:5438` (not 5432 — see note below) with credentials matching
    `.env.local.example`.
 
 2. **Copy env files:**
@@ -72,12 +72,12 @@ Access control is enforced centrally in `proxy.js`.
    Visit [http://localhost:3000](http://localhost:3000). Sign in at `/admin/login` with the
    seeded credentials.
 
-### Why port 5437, not 5432?
+### Why port 5438, not 5432?
 
-`docker-compose.yml` maps Postgres to `5437` on the host — chosen to avoid clashing with a native
+`docker-compose.yml` maps Postgres to `5438` on the host — chosen to avoid clashing with a native
 Postgres install on the default `5432`, and with other local client-site projects on this machine
 that each run their own Dockerized Postgres on their own port. Change it to whatever's free on
-your machine (and update `DATABASE_URL` in your env files to match) if `5437` collides with
+your machine (and update `DATABASE_URL` in your env files to match) if `5438` collides with
 something else.
 
 ## Customizing the template for a real project
