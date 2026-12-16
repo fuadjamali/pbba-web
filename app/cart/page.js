@@ -1,28 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import Logo from "@/components/Logo";
 import { useCart } from "@/components/CartContext";
 import { formatCurrency } from "@/lib/currency";
-import { useBusinessName } from "@/components/BusinessNameContext";
 
 export default function CartPage() {
   const { items, hydrated, updateQuantity, removeItem, subtotal } = useCart();
-  const businessName = useBusinessName();
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-border">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
-          <Link href="/" className="flex items-center gap-2 whitespace-nowrap text-xl font-bold">
-            <Logo className="h-7 w-7" />
-            {businessName}
-          </Link>
-          <Link href="/" className="text-sm font-medium hover:text-muted">
-            &larr; Continue shopping
-          </Link>
-        </div>
-      </header>
+    <>
 
       <main className="mx-auto max-w-2xl px-6 py-16">
         <h1 className="text-3xl font-bold">Your cart</h1>
@@ -97,6 +83,6 @@ export default function CartPage() {
           </>
         )}
       </main>
-    </div>
+    </>
   );
 }

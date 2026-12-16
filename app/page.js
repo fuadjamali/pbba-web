@@ -18,9 +18,7 @@ import VisitTracker from "@/components/VisitTracker";
 import CookieConsent from "@/components/CookieConsent";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import BackToTopButton from "@/components/BackToTopButton";
-import SocialLinks from "@/components/SocialLinks";
 import CategoryFilter from "@/components/CategoryFilter";
-import Logo from "@/components/Logo";
 import ImageTextSection from "@/components/ImageTextSection";
 import siteConfig from "@/config/site";
 import { buildLocalBusinessJsonLd } from "@/lib/structuredData";
@@ -54,6 +52,10 @@ import { getModuleStates, isEnabled, isPublicPathEnabled } from "@/lib/plan";
 import { getHomeLayout } from "@/lib/homeLayout";
 import { TIERS } from "@/lib/planFeatures";
 import { HOW_IT_WORKS_ICONS } from "@/lib/howItWorksIcons";
+import TopBar from "@/components/TopBar";
+import SiteFooter from "@/components/SiteFooter";
+import ScrollToHash from "@/components/ScrollToHash";
+import { parseOffices } from "@/lib/offices";
 
 // ISR: cached for up to an hour, but /admin/products' Server Actions call revalidatePath("/")
 // on every create/update/delete, so admin edits actually show up immediately — this window is
@@ -132,7 +134,6 @@ export default async function Home({ searchParams }) {
     newsEvents,
     enquiryForm,
     map,
-    footer,
     products,
     partners,
   } = sectionHeadings;
@@ -396,6 +397,9 @@ export default async function Home({ searchParams }) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <VisitTracker />
+
+      <ScrollToHash />
+      <TopBar />
 
       {/* COMPONENT: header-nav (required) */}
       <SiteHeader
@@ -1162,7 +1166,19 @@ export default async function Home({ searchParams }) {
             )}
 
             <div className="mt-10 grid gap-4 sm:grid-cols-3">
-              {contactInfo.address && (
+              {parseOffices(contactInfo.offices).map((office) => (
+                <div
+                  key={office.name || office.address}
+                  className="glass-surface shine flex flex-col items-center gap-2 rounded-xl p-5 text-sm"
+                >
+                  <span className="btn-glossy flex h-10 w-10 items-center justify-center rounded-full text-primary-foreground">
+                    <IconMapPin size={18} />
+                  </span>
+                  {office.name && <span className="font-semibold text-foreground">{office.name}</span>}
+                  <span className="text-foreground">{office.address}</span>
+                </div>
+              ))}
+              {contactInfo.address && parseOffices(contactInfo.offices).length === 0 && (
                 <div className="glass-surface shine flex flex-col items-center gap-2 rounded-xl p-5 text-sm">
                   <span className="btn-glossy flex h-10 w-10 items-center justify-center rounded-full text-primary-foreground">
                     <IconMapPin size={18} />
@@ -1223,69 +1239,8 @@ export default async function Home({ searchParams }) {
       {homeLayout.asidePosition === "right" && asideNode}
       </div>
 
-      {/* COMPONENT: contact-footer (optional — toggled from Settings → Feature Config; carries
-          the closing WhatsApp CTA, social links, and copyright line, so switching it off removes
-          all three, not just this section's heading/subheading text). min-h + flex centering
-          ensures this last section has enough room below it to scroll fully under the sticky
-          header when jumped to via #contact — otherwise, being the final element on the page,
-          the browser can't scroll far enough and the Enquiry section above it stays in view. */}
-      {footerEnabled && (
-      <footer
-        id="contact"
-        className="relative flex min-h-[calc(100vh-88px)] flex-col items-center justify-center overflow-hidden bg-gray-900 dark:bg-black py-16 text-center text-white"
-        style={{ order: 999 }}
-      >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-20 -top-32 h-96 w-96 rounded-full bg-accent opacity-20 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-32 -left-16 h-80 w-80 rounded-full bg-primary opacity-25 blur-3xl"
-        />
-        <h2 className="relative text-2xl font-bold">{footer.heading}</h2>
-        <p className="relative mt-2 text-gray-300">{footer.subheading}</p>
-        {footerWhatsappHref && (
-          <a
-            href={footerWhatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="shine relative mt-6 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-gray-900 hover:bg-gray-200"
-          >
-            Chat on WhatsApp
-          </a>
-        )}
-
-        {/* COMPONENT: social-links (optional) */}
-        <SocialLinks />
-
-        <p className="mt-10 flex items-center justify-center gap-2 text-xs text-gray-400">
-          <Logo className="h-4 w-4" />© {new Date().getFullYear()} {business.name}. All rights reserved.
-        </p>
-        {/* COMPONENT: legal-page-links (optional — only pages an admin has actually published
-            at /admin/legal show up here; an un-filled-in page never gets linked). */}
-        {publishedLegalPages.length > 0 && (
-          <p className="mt-2 flex items-center justify-center gap-3 text-xs text-gray-400">
-            {publishedLegalPages.map((page) => (
-              <a key={page.slug} href={`/${page.slug}`} className="hover:text-white">
-                {page.title}
-              </a>
-            ))}
-          </p>
-        )}
-        <p className="mt-2 text-xs text-gray-400">
-          Designed and developed by{" "}
-          <a
-            href="https://www.linkedin.com/in/fuad-jamali-181b3694/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-white"
-          >
-            Fuad Jamali
-          </a>
-        </p>
-      </footer>
-      )}
+      {/* COMPONENT: contact-footer (optional — toggled from Settings → Feature Config). */}
+      {footerEnabled && <SiteFooter style={{ order: 999 }} />}
       </main>
 
       {/* COMPONENT: floating-whatsapp-button (optional — tied to the same "footer" toggle as

@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { Fragment } from "react";
-import Logo from "@/components/Logo";
 import { FEATURES, TIERS } from "@/lib/planFeatures";
-import { getBusinessInfo } from "@/lib/businessInfo";
+import SiteShell from "@/components/SiteShell";
 
 function Check({ included }) {
   return included ? (
@@ -36,21 +35,9 @@ function groupFeatures(features) {
 
 export default async function ComparePlansPage() {
   const groups = groupFeatures(FEATURES);
-  const business = await getBusinessInfo();
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-border">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <Link href="/" className="flex items-center gap-2 whitespace-nowrap text-xl font-bold">
-            <Logo className="h-7 w-7" />
-            {business.name}
-          </Link>
-          <Link href="/#plans" className="text-sm font-medium hover:text-muted">
-            &larr; Back to plans
-          </Link>
-        </div>
-      </header>
+    <SiteShell>
 
       {/* Hero */}
       <section className="relative overflow-hidden bg-gradient-to-br from-foreground to-primary text-primary-foreground">
@@ -219,6 +206,6 @@ export default async function ComparePlansPage() {
           </Link>
         </div>
       </main>
-    </div>
+    </SiteShell>
   );
 }

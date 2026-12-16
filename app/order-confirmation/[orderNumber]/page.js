@@ -1,33 +1,21 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Logo from "@/components/Logo";
 import { getOrderByNumber } from "@/lib/orders";
 import { formatCurrency } from "@/lib/currency";
-import { getBusinessInfo } from "@/lib/businessInfo";
+import SiteShell from "@/components/SiteShell";
 
 export const dynamic = "force-dynamic";
 
 export default async function OrderConfirmationPage({ params }) {
   const { orderNumber } = await params;
-  const [order, business] = await Promise.all([getOrderByNumber(orderNumber), getBusinessInfo()]);
+  const order = await getOrderByNumber(orderNumber);
 
   if (!order) {
     notFound();
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-border">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
-          <Link href="/" className="flex items-center gap-2 whitespace-nowrap text-xl font-bold">
-            <Logo className="h-7 w-7" />
-            {business.name}
-          </Link>
-          <Link href="/" className="text-sm font-medium hover:text-muted">
-            &larr; Back to home
-          </Link>
-        </div>
-      </header>
+    <SiteShell>
 
       <main className="mx-auto max-w-2xl px-6 py-16 text-center">
         <h1 className="text-3xl font-bold">Thanks, {order.customer_name.split(" ")[0]}!</h1>
@@ -74,6 +62,6 @@ export default async function OrderConfirmationPage({ params }) {
           Continue browsing
         </Link>
       </main>
-    </div>
+    </SiteShell>
   );
 }

@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { IconChevronDown, IconMenu2, IconUserCircle } from "@tabler/icons-react";
 import Logo from "@/components/Logo";
 import CartIcon from "@/components/CartIcon";
 import SiteNavDropdown from "@/components/SiteNavDropdown";
+import { isCurrentPage, resolveNavHref } from "@/lib/navLinks";
 
 export default function SiteHeader({
   nav,
@@ -15,7 +17,17 @@ export default function SiteHeader({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileGroupOpen, setMobileGroupOpen] = useState(null);
-  const navItems = nav || [];
+  const pathname = usePathname();
+  const router = useRouter();
+  // Section links are rewritten to work from the current page; `current` marks the page itself.
+  const link = (item) => ({
+    ...item,
+    href: resolveNavHref(item.href, pathname),
+    current: isCurrentPage(item.href, pathname),
+  });
+  const navItems = (nav || []).map((item) =>
+    item.children ? { ...item, children: item.children.map(link) } : link(item)
+  );
   // Derived, not hardcoded, so a business-name edit at /admin/business keeps this in sync —
   // e.g. "Student Welfare Association Portsmouth" -> "SWAP", alternating brand colors.
   const initials = (businessName || "")
@@ -26,10 +38,14 @@ export default function SiteHeader({
 
   return (
     <header className="glass-surface sticky top-0 z-10 border-b border-border">
-      <nav className="mx-auto flex max-w-6xl flex-nowrap items-center justify-between gap-y-2 px-0.5 py-3 sm:gap-x-6 sm:px-6 sm:py-4 lg:px-4">
+      <nav className="mx-auto flex max-w-7xl flex-nowrap items-center justify-between gap-y-2 px-0.5 py-3 sm:gap-x-6 sm:px-6 sm:py-4 lg:px-4">
         <button
           type="button"
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          onClick={() => {
+            if (pathname === "/") window.scrollTo({ top: 0, behavior: "smooth" });
+            else router.push("/");
+          }}
+          aria-label={`${businessName} home`}
           className="flex shrink-0 cursor-pointer items-center gap-0.5 text-left sm:gap-3 lg:gap-4"
         >
           <span className="flex h-[101px] w-[101px] shrink-0 items-center justify-center rounded-full bg-transparent lg:h-[133px] lg:w-[133px]">
@@ -49,7 +65,7 @@ export default function SiteHeader({
           </span>
         </button>
 
-        <div className="hidden items-center gap-3 text-base font-medium lg:flex">
+        <div className="hidden items-center gap-3 text-sm font-medium xl:flex">
           {navItems.map((item) =>
             item.children ? (
               <SiteNavDropdown key={item.label} label={item.label} items={item.children} />
@@ -70,7 +86,14 @@ export default function SiteHeader({
                 {item.label}
               </a>
             ) : (
-              <a key={item.href} href={item.href} className="whitespace-nowrap hover:text-accent">
+              <a
+                key={item.href}
+                href={item.href}
+                aria-current={item.current ? "page" : undefined}
+                className={`whitespace-nowrap hover:text-accent ${
+                  item.current ? "text-accent underline decoration-2 underline-offset-8" : ""
+                }`}
+              >
                 {item.label}
               </a>
             )
@@ -82,7 +105,7 @@ export default function SiteHeader({
           {membersEnabled && (
             <a
               href="/member/login"
-              className="hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-border px-5 py-2.5 text-sm font-medium text-foreground hover:bg-surface-alt lg:inline-flex"
+              className="hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-border px-5 py-2.5 text-sm font-medium text-foreground hover:bg-surface-alt xl:inline-flex"
             >
               <IconUserCircle size={16} />
               Member Login
@@ -91,7 +114,7 @@ export default function SiteHeader({
           {footerEnabled && (
             <a
               href="#contact"
-              className="btn-glossy shine hidden whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-medium text-primary-foreground lg:inline-block"
+              className="btn-glossy shine hidden whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-medium text-primary-foreground xl:inline-block"
             >
               Get in touch
             </a>
@@ -100,7 +123,7 @@ export default function SiteHeader({
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
             aria-label="Toggle menu"
-            className="rounded-lg border border-border p-2 lg:hidden"
+            className="rounded-lg border border-border p-2 xl:hidden"
           >
             <IconMenu2 size={18} />
           </button>
@@ -108,7 +131,7 @@ export default function SiteHeader({
       </nav>
 
       {menuOpen && (
-        <div className="border-t border-border lg:hidden">
+        <div className="border-t border-border xl:hidden">
           <div className="flex flex-col gap-1 px-6 py-4 text-sm font-medium">
             {navItems.map((item) =>
               item.children ? (

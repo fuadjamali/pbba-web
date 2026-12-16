@@ -13,7 +13,8 @@ export async function updateContactInfoAction(formData) {
   const email = formData.get("email")?.toString().trim() || "";
   const enabled = formData.get("enabled") === "on";
 
-  await updateContactInfo({ heading, subheading, address, phone, email, enabled });
+  const offices = formData.get("offices")?.toString().trim().slice(0, 3000);
+  await updateContactInfo({ heading, subheading, address, phone, email, enabled, offices });
 
   // Revalidate immediately rather than waiting for the home page's ISR window.
   revalidatePath("/", "layout");

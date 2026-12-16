@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getItemBySlug } from "@/lib/newsEvents";
 import { buildArticleMetadata } from "@/lib/pageMetadata";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 export const revalidate = 3600;
 
@@ -35,9 +35,9 @@ export default async function NewsEventDetailPage({ params }) {
 
   return (
     <article>
-      <Link href="/news-events" className="text-sm text-accent hover:underline">
-        &larr; Back to News &amp; Events
-      </Link>
+      <Breadcrumbs
+        items={[{ label: "Home", href: "/" }, { label: "News & Events", href: "/news-events" }, { label: item.title }]}
+      />
 
       <div className="mt-6 flex items-center gap-2 text-xs text-muted">
         <span className={`rounded-full px-2 py-0.5 font-medium ${TYPE_BADGE[item.type]}`}>

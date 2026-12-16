@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPostBySlug } from "@/lib/blog";
 import { buildArticleMetadata } from "@/lib/pageMetadata";
 import { isLegacyPlainTextBody, legacyPlainTextToHtml } from "@/lib/blogBodyFormat";
 import { sanitizeBlogBody } from "@/lib/sanitizeBlogBody";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 export const revalidate = 3600;
 
@@ -36,9 +36,9 @@ export default async function BlogPostPage({ params }) {
 
   return (
     <article>
-      <Link href="/blog" className="text-sm text-accent hover:underline">
-        &larr; Back to blog
-      </Link>
+      <Breadcrumbs
+        items={[{ label: "Home", href: "/" }, { label: "Blog", href: "/blog" }, { label: post.title }]}
+      />
 
       <p className="mt-6 text-xs text-muted">
         {new Date(post.published_date).toLocaleDateString(undefined, {
