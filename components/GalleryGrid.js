@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { IconX, IconZoomIn, IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { ASPECT_RATIOS } from "@/lib/photoAspectRatios";
 
@@ -58,21 +59,19 @@ export default function GalleryGrid({
 }) {
   const [index, setIndex] = useState(null);
   const [zoom, setZoom] = useState({ scale: 1, x: 0, y: 0 });
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const dragState = useRef(null);
   const pinchState = useRef(null);
+  // Whether a drag or pinch is in progress, for the transition below. Kept as state (the refs
+  // above are only read in event handlers) so the component re-renders when it changes.
+  const [interacting, setInteracting] = useState(false);
+  function syncInteracting() {
+    setInteracting(Boolean(dragState.current || pinchState.current));
+  }
   const overlayRef = useRef(null);
 
   const lightboxOpen = index !== null;
   const current = lightboxOpen ? photos[index] : null;
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(mq.matches);
-    const onChange = () => setReducedMotion(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
 
   // Focus the overlay once when it opens so Escape/Arrow keys work immediately without the
   // visitor needing to click into it first.
@@ -112,6 +111,7 @@ export default function GalleryGrid({
   function handleMouseDown(e) {
     if (zoom.scale === 1) return;
     dragState.current = { startX: e.clientX, startY: e.clientY, origin: zoom };
+    syncInteracting();
   }
 
   function handleMouseMove(e) {
@@ -128,6 +128,7 @@ export default function GalleryGrid({
 
   function handleMouseUp() {
     dragState.current = null;
+    syncInteracting();
   }
 
   function handleTouchStart(e) {
@@ -140,6 +141,7 @@ export default function GalleryGrid({
         origin: zoom,
       };
     }
+    syncInteracting();
   }
 
   function handleTouchMove(e) {
@@ -164,6 +166,7 @@ export default function GalleryGrid({
   function handleTouchEnd(e) {
     if (e.touches.length < 2) pinchState.current = null;
     if (e.touches.length < 1) dragState.current = null;
+    syncInteracting();
   }
 
   function handleKeyDown(e) {
@@ -297,7 +300,7 @@ export default function GalleryGrid({
               style={{
                 transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})`,
                 cursor: zoom.scale > 1 ? "grab" : "zoom-in",
-                transition: dragState.current || pinchState.current ? "none" : "transform 0.15s ease-out",
+                transition: interacting ? "none" : "transform 0.15s ease-out",
               }}
             />
           </div>

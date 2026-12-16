@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Fragment } from "react";
 import Logo from "@/components/Logo";
 import { FEATURES, TIERS } from "@/lib/planFeatures";
@@ -41,13 +42,13 @@ export default async function ComparePlansPage() {
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <a href="/" className="flex items-center gap-2 whitespace-nowrap text-xl font-bold">
+          <Link href="/" className="flex items-center gap-2 whitespace-nowrap text-xl font-bold">
             <Logo className="h-7 w-7" />
             {business.name}
-          </a>
-          <a href="/#plans" className="text-sm font-medium hover:text-muted">
+          </Link>
+          <Link href="/#plans" className="text-sm font-medium hover:text-muted">
             &larr; Back to plans
-          </a>
+          </Link>
         </div>
       </header>
 
@@ -93,7 +94,7 @@ export default async function ComparePlansPage() {
                 </span>
                 /mo
               </p>
-              <a
+              <Link
                 href="/#enquiry"
                 className={`mt-5 block rounded-full py-2.5 text-sm font-semibold ${
                   tier.popular
@@ -102,7 +103,7 @@ export default async function ComparePlansPage() {
                 }`}
               >
                 Get my free quote
-              </a>
+              </Link>
             </div>
           ))}
         </div>
@@ -204,18 +205,18 @@ export default async function ComparePlansPage() {
         </div>
 
         <div className="mt-10 flex flex-wrap justify-center gap-3">
-          <a
+          <Link
             href="/#enquiry"
             className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
           >
             Get my free quote
-          </a>
-          <a
+          </Link>
+          <Link
             href="/"
             className="rounded-full border border-border px-6 py-3 text-sm font-semibold text-foreground hover:bg-surface-alt"
           >
             Back to home
-          </a>
+          </Link>
         </div>
       </main>
     </div>

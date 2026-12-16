@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getBookingServices } from "@/lib/bookingServices";
 import { deleteBookingServiceAction } from "./actions";
 import DeleteButton from "@/components/DeleteButton";
@@ -21,12 +22,12 @@ export default async function AdminBookingServicesPage() {
               .
             </p>
           </div>
-          <a
+          <Link
             href="/admin/booking-services/new"
             className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
           >
             Add service
-          </a>
+          </Link>
         </div>
 
         {services.length === 0 ? (

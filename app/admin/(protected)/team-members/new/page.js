@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getTeams } from "@/lib/teams";
 import { getPeople } from "@/lib/people";
 import TeamMemberForm from "@/components/TeamMemberForm";
@@ -20,17 +21,17 @@ export default async function NewTeamMemberPage({ searchParams }) {
         {teams.length === 0 ? (
           <p className="mt-4 text-sm text-muted">
             Create a team first at{" "}
-            <a href="/admin/team/new" className="underline">
+            <Link href="/admin/team/new" className="underline">
               /admin/team/new
-            </a>
+            </Link>
             .
           </p>
         ) : people.length === 0 ? (
           <p className="mt-4 text-sm text-muted">
             Add a person first at{" "}
-            <a href="/admin/people/new" className="underline">
+            <Link href="/admin/people/new" className="underline">
               /admin/people/new
-            </a>
+            </Link>
             .
           </p>
         ) : (

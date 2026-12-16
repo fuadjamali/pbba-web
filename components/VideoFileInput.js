@@ -54,7 +54,6 @@ export default function VideoFileInput({
       <label className="block text-sm font-medium text-foreground">{label}</label>
       {displaySrc && (
         <>
-          {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
           <video src={displaySrc} className={previewClassName} muted loop autoPlay playsInline />
           {previewUrl && (
             <p className="mt-1 text-xs font-medium text-accent">New file — not saved yet</p>

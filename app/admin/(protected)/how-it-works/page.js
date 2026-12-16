@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getSteps } from "@/lib/howItWorks";
 import { deleteStepAction } from "./actions";
 import DeleteButton from "@/components/DeleteButton";
@@ -14,16 +15,16 @@ export default async function AdminHowItWorksPage() {
           <div>
             <h1 className="text-xl font-bold text-foreground">How It Works</h1>
             <p className="mt-1 text-sm text-muted">
-              Shown in the "How it works" section on the home page, numbered in this order.
+              Shown in the &quot;How it works&quot; section on the home page, numbered in this order.
               Changes appear on the live site immediately.
             </p>
           </div>
-          <a
+          <Link
             href="/admin/how-it-works/new"
             className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
           >
             Add step
-          </a>
+          </Link>
         </div>
 
         {steps.length === 0 ? (

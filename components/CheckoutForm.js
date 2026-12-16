@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/components/CartContext";
@@ -29,12 +30,12 @@ export default function CheckoutForm({ member }) {
     return (
       <div className="mt-10 text-center">
         <p className="text-muted">Your cart is empty.</p>
-        <a
+        <Link
           href="/#products"
           className="mt-4 inline-block rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
         >
           Browse products
-        </a>
+        </Link>
       </div>
     );
   }

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getPosts } from "@/lib/blog";
 import { deletePostAction } from "./actions";
 import DeleteButton from "@/components/DeleteButton";
@@ -17,12 +18,12 @@ export default async function AdminBlogPage() {
               Shown at /blog. Changes appear on the live site immediately.
             </p>
           </div>
-          <a
+          <Link
             href="/admin/blog/new"
             className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
           >
             Add post
-          </a>
+          </Link>
         </div>
 
         {posts.length === 0 ? (

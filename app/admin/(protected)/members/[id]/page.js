@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getMember } from "@/lib/members";
 import DetailField from "@/components/DetailField";
@@ -54,12 +55,12 @@ export default async function AdminMemberDetailPage({ params }) {
             >
               Edit
             </a>
-            <a
+            <Link
               href="/admin/members"
               className="self-center text-sm font-medium text-muted hover:underline"
             >
               &larr; Back to members
-            </a>
+            </Link>
           </div>
         </div>
 

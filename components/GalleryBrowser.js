@@ -52,13 +52,28 @@ export default function GalleryBrowser({ initialPhotos, initialHasMore, tagCount
   // fire a request per character.
   const [searchInput, setSearchInput] = useState("");
   const [activeSearch, setActiveSearch] = useState(null);
-  const [photos, setPhotos] = useState(initialPhotos);
-  const [hasMore, setHasMore] = useState(initialHasMore);
-  const [loading, setLoading] = useState(false);
+  // Results remember which filter they were fetched for. A slow response for a filter the
+  // visitor has already left is then never shown as the current one.
+  const filterKey = buildFilterQuery({ tag: activeTag, year: activeYear, month: activeMonth, search: activeSearch });
+  const unfiltered = filterKey === "";
+  const [results, setResults] = useState({ key: "", photos: initialPhotos, hasMore: initialHasMore });
+  // Filter key whose request most recently settled (success or failure), so "loading" can be
+  // derived instead of set synchronously inside the effect.
+  const [settledKey, setSettledKey] = useState("");
+  const [appending, setAppending] = useState(false);
   const sentinelRef = useRef(null);
   // Guards against an older, slower in-flight fetch (e.g. from a filter someone already changed
   // away from) overwriting the results of a newer one that resolved first.
   const requestIdRef = useRef(0);
+
+  // With no filter, the server-rendered page 1 (initialPhotos) is the answer, so it is shown
+  // directly rather than re-fetched. Returning to "no filter" after a filtered search lands
+  // back on that page 1 this way too.
+  const shown =
+    unfiltered && results.key !== "" ? { key: "", photos: initialPhotos, hasMore: initialHasMore } : results;
+  const photos = shown.photos;
+  const hasMore = shown.hasMore;
+  const loading = appending || (!unfiltered && settledKey !== filterKey);
 
   useEffect(() => {
     const id = setTimeout(() => {
@@ -67,55 +82,36 @@ export default function GalleryBrowser({ initialPhotos, initialHasMore, tagCount
     return () => clearTimeout(id);
   }, [searchInput]);
 
-  const years = useMemo(() => [...new Set(timeline.map((t) => t.year))], [timeline]);
-  const monthsForActiveYear = useMemo(
-    () => (activeYear ? timeline.filter((t) => t.year === activeYear) : []),
-    [timeline, activeYear]
-  );
-
   useEffect(() => {
-    // No filter active — this is either the initial mount or every filter just got cleared.
-    // Either way initialPhotos/initialHasMore (from the server) already has the right,
-    // unfiltered page 1, so restore that directly instead of re-fetching identical data. (A
-    // "skip only on mount" ref-based guard looks equivalent but isn't — it breaks under React's
-    // dev-only Strict Mode double-effect-invocation, which flips it before this effect's real
-    // first run and fires a spurious extra request.)
-    if (!activeTag && !activeYear && !activeMonth && !activeSearch) {
-      setPhotos(initialPhotos);
-      setHasMore(initialHasMore);
-      return;
-    }
+    if (unfiltered) return;
     const requestId = ++requestIdRef.current;
-    setLoading(true);
-    const query = buildFilterQuery({ tag: activeTag, year: activeYear, month: activeMonth, search: activeSearch });
-    fetch(`/api/gallery-photos?limit=${PAGE_SIZE}${query}`)
+    fetch(`/api/gallery-photos?limit=${PAGE_SIZE}${filterKey}`)
       .then((r) => r.json())
       .then((data) => {
         if (requestIdRef.current !== requestId) return;
-        setPhotos(data.photos);
-        setHasMore(data.hasMore);
+        setResults({ key: filterKey, photos: data.photos, hasMore: data.hasMore });
       })
       .finally(() => {
-        if (requestIdRef.current === requestId) setLoading(false);
+        if (requestIdRef.current !== requestId) return;
+        setSettledKey(filterKey);
+        setAppending(false);
       });
-  }, [activeTag, activeYear, activeMonth, activeSearch, initialPhotos, initialHasMore]);
+  }, [unfiltered, filterKey]);
 
   const loadMore = useCallback(() => {
     if (loading || !hasMore) return;
     const requestId = ++requestIdRef.current;
-    setLoading(true);
-    const query = buildFilterQuery({ tag: activeTag, year: activeYear, month: activeMonth, search: activeSearch });
-    fetch(`/api/gallery-photos?limit=${PAGE_SIZE}&offset=${photos.length}${query}`)
+    setAppending(true);
+    fetch(`/api/gallery-photos?limit=${PAGE_SIZE}&offset=${photos.length}${filterKey}`)
       .then((r) => r.json())
       .then((data) => {
         if (requestIdRef.current !== requestId) return;
-        setPhotos((prev) => [...prev, ...data.photos]);
-        setHasMore(data.hasMore);
+        setResults({ key: filterKey, photos: [...photos, ...data.photos], hasMore: data.hasMore });
       })
       .finally(() => {
-        if (requestIdRef.current === requestId) setLoading(false);
+        if (requestIdRef.current === requestId) setAppending(false);
       });
-  }, [loading, hasMore, activeTag, activeYear, activeMonth, activeSearch, photos.length]);
+  }, [loading, hasMore, filterKey, photos]);
 
   useEffect(() => {
     const el = sentinelRef.current;
@@ -135,7 +131,6 @@ export default function GalleryBrowser({ initialPhotos, initialHasMore, tagCount
     setActiveMonth(null);
   }
 
-  const filterKey = `${activeTag || ""}-${activeYear || ""}-${activeMonth || ""}-${activeSearch || ""}`;
   const hasActiveFilter = activeTag || activeYear || activeMonth || activeSearch;
 
   return (

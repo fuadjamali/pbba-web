@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPortfolioItem } from "@/lib/portfolio";
 import DetailField from "@/components/DetailField";
@@ -24,12 +25,12 @@ export default async function AdminPortfolioDetailPage({ params }) {
             >
               Edit
             </a>
-            <a
+            <Link
               href="/admin/portfolio"
               className="self-center text-sm font-medium text-muted hover:underline"
             >
               &larr; Back to portfolio
-            </a>
+            </Link>
           </div>
         </div>
 

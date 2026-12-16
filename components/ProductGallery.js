@@ -35,6 +35,12 @@ export default function ProductGallery({ photos, productName }) {
   const [zoom, setZoom] = useState({ scale: 1, x: 0, y: 0 });
   const dragState = useRef(null);
   const pinchState = useRef(null);
+  // Whether a drag or pinch is in progress, for the transition below. Kept as state (the refs
+  // above are only read in event handlers) so the component re-renders when it changes.
+  const [interacting, setInteracting] = useState(false);
+  function syncInteracting() {
+    setInteracting(Boolean(dragState.current || pinchState.current));
+  }
 
   if (photos.length === 0) {
     return (
@@ -72,6 +78,7 @@ export default function ProductGallery({ photos, productName }) {
   function handleMouseDown(e) {
     if (zoom.scale === 1) return;
     dragState.current = { startX: e.clientX, startY: e.clientY, origin: zoom };
+    syncInteracting();
   }
 
   function handleMouseMove(e) {
@@ -88,6 +95,7 @@ export default function ProductGallery({ photos, productName }) {
 
   function handleMouseUp() {
     dragState.current = null;
+    syncInteracting();
   }
 
   function handleTouchStart(e) {
@@ -100,6 +108,7 @@ export default function ProductGallery({ photos, productName }) {
         origin: zoom,
       };
     }
+    syncInteracting();
   }
 
   function handleTouchMove(e) {
@@ -124,6 +133,7 @@ export default function ProductGallery({ photos, productName }) {
   function handleTouchEnd(e) {
     if (e.touches.length < 2) pinchState.current = null;
     if (e.touches.length < 1) dragState.current = null;
+    syncInteracting();
   }
 
   return (
@@ -217,7 +227,7 @@ export default function ProductGallery({ photos, productName }) {
               style={{
                 transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})`,
                 cursor: zoom.scale > 1 ? "grab" : "zoom-in",
-                transition: dragState.current || pinchState.current ? "none" : "transform 0.15s ease-out",
+                transition: interacting ? "none" : "transform 0.15s ease-out",
               }}
             />
           </div>

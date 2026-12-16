@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { createNavItemAction } from "@/app/admin/(protected)/nav/actions";
 import NavDestinationField from "@/components/NavDestinationField";
 
@@ -11,22 +11,18 @@ const fieldClass =
 // "child" (new link inside an existing group — needs parentId).
 export default function NavAddForm({ kind, parentId, submitLabel }) {
   const [state, formAction, pending] = useActionState(createNavItemAction, {});
-  const formRef = useRef(null);
-  // Bumped on every successful add to force NavDestinationField to fully remount alongside the
-  // native form.reset() below — that field has its own internal "custom link vs. picker" state
-  // that a plain DOM reset doesn't touch, so without this a form used once for a custom link
-  // would stay stuck in custom-text mode for the next add too.
-  const [fieldGeneration, setFieldGeneration] = useState(0);
-
-  useEffect(() => {
-    if (state?.success) {
-      formRef.current?.reset();
-      setFieldGeneration((g) => g + 1);
-    }
-  }, [state]);
+  // Bumped on every successful add. Remounting the whole form clears its inputs and also resets
+  // NavDestinationField's internal "custom link vs. picker" state, which a plain DOM reset
+  // doesn't touch, so a form used once for a custom link wouldn't stay stuck in custom-text mode.
+  const [formGeneration, setFormGeneration] = useState(0);
+  const [lastState, setLastState] = useState(state);
+  if (state !== lastState) {
+    setLastState(state);
+    if (state?.success) setFormGeneration((g) => g + 1);
+  }
 
   return (
-    <form ref={formRef} action={formAction} className="flex flex-wrap items-start gap-2">
+    <form key={formGeneration} action={formAction} className="flex flex-wrap items-start gap-2">
       <input type="hidden" name="kind" value={kind} />
       {parentId && <input type="hidden" name="parentId" value={parentId} />}
 
@@ -34,7 +30,7 @@ export default function NavAddForm({ kind, parentId, submitLabel }) {
         <input type="text" name="label" required placeholder="Label" className={fieldClass} />
       </div>
 
-      {kind !== "group" && <NavDestinationField key={fieldGeneration} />}
+      {kind !== "group" && <NavDestinationField />}
 
       {kind === "link" && (
         <>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getPortfolioItems } from "@/lib/portfolio";
 import { deletePortfolioItemAction } from "./actions";
 import DeleteButton from "@/components/DeleteButton";
@@ -18,12 +19,12 @@ export default async function AdminPortfolioPage() {
               live site immediately.
             </p>
           </div>
-          <a
+          <Link
             href="/admin/portfolio/new"
             className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
           >
             Add project
-          </a>
+          </Link>
         </div>
 
         {items.length === 0 ? (

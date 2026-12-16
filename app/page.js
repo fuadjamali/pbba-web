@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   IconMapPin,
   IconPhone,
@@ -914,12 +915,12 @@ export default async function Home({ searchParams }) {
             </div>
 
             <div className="mt-10 text-center">
-              <a
+              <Link
                 href="/blog"
                 className="rounded-full border border-border px-6 py-3 text-sm font-semibold hover:bg-surface-alt"
               >
                 View all posts
-              </a>
+              </Link>
             </div>
           </div>
         </section>
@@ -980,12 +981,12 @@ export default async function Home({ searchParams }) {
             </div>
 
             <div className="mt-10 text-center">
-              <a
+              <Link
                 href="/news-events"
                 className="rounded-full border border-border px-6 py-3 text-sm font-semibold hover:bg-surface-alt"
               >
                 View all news &amp; events
-              </a>
+              </Link>
             </div>
           </div>
         </section>

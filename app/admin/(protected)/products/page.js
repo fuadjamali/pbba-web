@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getProducts } from "@/lib/products";
 import { deleteProductAction } from "./actions";
 import DeleteButton from "@/components/DeleteButton";
@@ -17,12 +18,12 @@ export default async function AdminProductsPage() {
               Shown on the home page, in this order. Changes appear on the live site immediately.
             </p>
           </div>
-          <a
+          <Link
             href="/admin/products/new"
             className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
           >
             Add product
-          </a>
+          </Link>
         </div>
 
         {products.length === 0 ? (

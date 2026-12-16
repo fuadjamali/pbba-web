@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getStats } from "@/lib/stats";
 import { deleteStatAction } from "./actions";
 import DeleteButton from "@/components/DeleteButton";
@@ -18,12 +19,12 @@ export default async function AdminStatsPage() {
               live site immediately.
             </p>
           </div>
-          <a
+          <Link
             href="/admin/stats/new"
             className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
           >
             Add stat
-          </a>
+          </Link>
         </div>
 
         {stats.length === 0 ? (

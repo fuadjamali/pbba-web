@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getReviews } from "@/lib/reviews";
 import { deleteReviewAction } from "./actions";
 import DeleteButton from "@/components/DeleteButton";
@@ -18,12 +19,12 @@ export default async function AdminReviewsPage() {
               site immediately.
             </p>
           </div>
-          <a
+          <Link
             href="/admin/reviews/new"
             className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
           >
             Add platform
-          </a>
+          </Link>
         </div>
 
         {reviews.length === 0 ? (

@@ -20,8 +20,8 @@ export default async function AdminAdminNavPage() {
         <p className="mt-1 text-sm text-muted">
           The sidebar menu on this admin panel itself — internal tooling, not shown to visitors
           of the public site. A group becomes a dropdown holding its own links; a plain item
-          links directly. Lower "order" numbers show first. The lowest-order top-level item is
-          underlined as the active/root item, so keep something like "Home" first.
+          links directly. Lower &quot;order&quot; numbers show first. The lowest-order top-level item is
+          underlined as the active/root item, so keep something like &quot;Home&quot; first.
         </p>
 
         <div className="mt-6 space-y-6 divide-y divide-border">

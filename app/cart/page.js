@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import Logo from "@/components/Logo";
 import { useCart } from "@/components/CartContext";
 import { formatCurrency } from "@/lib/currency";
@@ -13,13 +14,13 @@ export default function CartPage() {
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
-          <a href="/" className="flex items-center gap-2 whitespace-nowrap text-xl font-bold">
+          <Link href="/" className="flex items-center gap-2 whitespace-nowrap text-xl font-bold">
             <Logo className="h-7 w-7" />
             {businessName}
-          </a>
-          <a href="/" className="text-sm font-medium hover:text-muted">
+          </Link>
+          <Link href="/" className="text-sm font-medium hover:text-muted">
             &larr; Continue shopping
-          </a>
+          </Link>
         </div>
       </header>
 
@@ -29,12 +30,12 @@ export default function CartPage() {
         {!hydrated ? null : items.length === 0 ? (
           <div className="mt-10 text-center">
             <p className="text-muted">Your cart is empty.</p>
-            <a
+            <Link
               href="/#products"
               className="mt-4 inline-block rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
             >
               Browse products
-            </a>
+            </Link>
           </div>
         ) : (
           <>

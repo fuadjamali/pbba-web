@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getBooking } from "@/lib/bookings";
 import DetailField from "@/components/DetailField";
@@ -27,9 +28,9 @@ export default async function AdminBookingDetailPage({ params }) {
       <div className="rounded-xl border border-border bg-surface p-8 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-xl font-bold text-foreground">{booking.booking_number}</h1>
-          <a href="/admin/bookings" className="text-sm font-medium text-muted hover:underline">
+          <Link href="/admin/bookings" className="text-sm font-medium text-muted hover:underline">
             &larr; Back to bookings
-          </a>
+          </Link>
         </div>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2">

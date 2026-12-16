@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import Logo from "@/components/Logo";
 import { getBookingByNumber } from "@/lib/bookings";
@@ -24,13 +25,13 @@ export default async function BookingConfirmationPage({ params }) {
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
-          <a href="/" className="flex items-center gap-2 whitespace-nowrap text-xl font-bold">
+          <Link href="/" className="flex items-center gap-2 whitespace-nowrap text-xl font-bold">
             <Logo className="h-7 w-7" />
             {business.name}
-          </a>
-          <a href="/" className="text-sm font-medium hover:text-muted">
+          </Link>
+          <Link href="/" className="text-sm font-medium hover:text-muted">
             &larr; Back to home
-          </a>
+          </Link>
         </div>
       </header>
 
@@ -66,12 +67,12 @@ export default async function BookingConfirmationPage({ params }) {
           </div>
         </div>
 
-        <a
+        <Link
           href="/"
           className="mt-8 inline-block rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
         >
           Continue browsing
-        </a>
+        </Link>
       </main>
     </div>
   );

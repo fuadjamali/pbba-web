@@ -1,3 +1,4 @@
+import Link from "next/link";
 import ImageFileInput from "@/components/ImageFileInput";
 import AIAssistantButton from "@/components/AIAssistantButton";
 
@@ -96,7 +97,7 @@ export default function NewsEventForm({ action, item, submitLabel, aiEnabled = f
 
       <div className="rounded-lg border border-border p-4">
         <p className="text-xs font-medium uppercase tracking-wide text-muted">
-          Event details — only used when Type is "Event"
+          Event details — only used when Type is &quot;Event&quot;
         </p>
         <div className="mt-3 grid gap-4 sm:grid-cols-2">
           <div>
@@ -127,12 +128,12 @@ export default function NewsEventForm({ action, item, submitLabel, aiEnabled = f
         >
           {submitLabel}
         </button>
-        <a
+        <Link
           href="/admin/news-events"
           className="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-surface-alt"
         >
           Cancel
-        </a>
+        </Link>
       </div>
     </form>
   );

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getBookingService } from "@/lib/bookingServices";
 import DetailField from "@/components/DetailField";
@@ -31,12 +32,12 @@ export default async function AdminBookingServiceDetailPage({ params }) {
             >
               Edit
             </a>
-            <a
+            <Link
               href="/admin/booking-services"
               className="self-center text-sm font-medium text-muted hover:underline"
             >
               &larr; Back to services
-            </a>
+            </Link>
           </div>
         </div>
 

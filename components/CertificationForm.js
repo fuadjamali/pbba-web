@@ -1,3 +1,4 @@
+import Link from "next/link";
 import ImageFileInput from "@/components/ImageFileInput";
 
 const fieldClass =
@@ -42,12 +43,12 @@ export default function CertificationForm({ action, certification, submitLabel }
         >
           {submitLabel}
         </button>
-        <a
+        <Link
           href="/admin/certifications"
           className="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-surface-alt"
         >
           Cancel
-        </a>
+        </Link>
       </div>
     </form>
   );

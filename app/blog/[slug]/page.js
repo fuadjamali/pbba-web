@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPostBySlug } from "@/lib/blog";
 import { buildArticleMetadata } from "@/lib/pageMetadata";
@@ -29,9 +30,9 @@ export default async function BlogPostPage({ params }) {
 
   return (
     <article>
-      <a href="/blog" className="text-sm text-accent hover:underline">
+      <Link href="/blog" className="text-sm text-accent hover:underline">
         &larr; Back to blog
-      </a>
+      </Link>
 
       <p className="mt-6 text-xs text-muted">
         {new Date(post.published_date).toLocaleDateString(undefined, {

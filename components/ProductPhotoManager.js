@@ -185,7 +185,7 @@ export default function ProductPhotoManager({ productId, photos: initialPhotos }
       </div>
       <p className="mt-1 text-xs text-muted">
         The star marks the cover photo shown on the home page and product list. Up to {MAX_PHOTOS}{" "}
-        photos, 8MB each. Each photo is cropped before it's added.
+        photos, 8MB each. Each photo is cropped before it&apos;s added.
       </p>
 
       {photos.length > 0 && (

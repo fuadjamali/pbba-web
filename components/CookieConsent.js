@@ -1,18 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { CONSENT_EVENT, CONSENT_KEY, getConsent } from "@/lib/consent";
 
 export default function CookieConsent({ message, acceptLabel, declineLabel }) {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    setVisible(getConsent() === null);
-  }, []);
+  // Read straight from localStorage on the client; the server render shows nothing.
+  const needsConsent = useSyncExternalStore(
+    () => () => {},
+    () => getConsent() === null,
+    () => false
+  );
+  const [dismissed, setDismissed] = useState(false);
+  const visible = needsConsent && !dismissed;
 
   function respond(value) {
     window.localStorage.setItem(CONSENT_KEY, value);
-    setVisible(false);
+    setDismissed(true);
     if (value === "accepted") {
       window.dispatchEvent(new Event(CONSENT_EVENT));
     }

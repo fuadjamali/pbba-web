@@ -1,3 +1,4 @@
+import Link from "next/link";
 import PersonSelect from "@/components/PersonSelect";
 
 const fieldClass =
@@ -28,9 +29,9 @@ export default function TeamMemberForm({ action, member, teams, people, returnTe
         </div>
         <p className="mt-1 text-xs text-muted">
           Not listed yet?{" "}
-          <a href="/admin/people/new" className="underline">
+          <Link href="/admin/people/new" className="underline">
             Add a new person
-          </a>{" "}
+          </Link>{" "}
           first, then come back here.
         </p>
       </div>
@@ -134,9 +135,9 @@ export default function TeamMemberForm({ action, member, teams, people, returnTe
         Moves just this person to their team&apos;s &quot;Former&quot; section on /team, without
         affecting the rest of the team. For a whole committee stepping down together, use that
         team&apos;s own Former flag instead (in{" "}
-        <a href="/admin/team" className="underline">
+        <Link href="/admin/team" className="underline">
           Teams
-        </a>
+        </Link>
         ).
       </p>
 

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import Logo from "@/components/Logo";
 import { useBusinessName } from "@/components/BusinessNameContext";
@@ -53,13 +54,13 @@ export default function MembershipPage() {
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
-          <a href="/" className="flex items-center gap-2 whitespace-nowrap text-xl font-bold">
+          <Link href="/" className="flex items-center gap-2 whitespace-nowrap text-xl font-bold">
             <Logo className="h-7 w-7" />
             {businessName}
-          </a>
-          <a href="/" className="text-sm font-medium hover:text-muted">
+          </Link>
+          <Link href="/" className="text-sm font-medium hover:text-muted">
             &larr; Back to home
-          </a>
+          </Link>
         </div>
       </header>
 

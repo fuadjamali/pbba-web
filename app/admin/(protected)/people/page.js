@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getPeople } from "@/lib/people";
 import { getTeamMembers } from "@/lib/teamMembers";
 import { deletePersonAction } from "./actions";
@@ -29,18 +30,18 @@ export default async function AdminPeoplePage() {
             <p className="mt-1 text-sm text-muted">
               A person entered once here can be assigned to any number of teams — current and
               former — at{" "}
-              <a href="/admin/team-members" className="underline">
+              <Link href="/admin/team-members" className="underline">
                 Team Members
-              </a>
+              </Link>
               , without re-entering their name or photo each time.
             </p>
           </div>
-          <a
+          <Link
             href="/admin/people/new"
             className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
           >
             Add person
-          </a>
+          </Link>
         </div>
 
         <PeopleList people={peopleWithTeams} deleteAction={deletePersonAction} />

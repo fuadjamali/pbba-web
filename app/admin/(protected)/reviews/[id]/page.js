@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getReview } from "@/lib/reviews";
 import DetailField from "@/components/DetailField";
@@ -24,12 +25,12 @@ export default async function AdminReviewDetailPage({ params }) {
             >
               Edit
             </a>
-            <a
+            <Link
               href="/admin/reviews"
               className="self-center text-sm font-medium text-muted hover:underline"
             >
               &larr; Back to reviews
-            </a>
+            </Link>
           </div>
         </div>
 

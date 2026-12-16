@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPerson } from "@/lib/people";
 import { getTeamMembers } from "@/lib/teamMembers";
@@ -27,9 +28,9 @@ export default async function AdminPersonDetailPage({ params }) {
             >
               Edit
             </a>
-            <a href="/admin/people" className="self-center text-sm font-medium text-muted hover:underline">
+            <Link href="/admin/people" className="self-center text-sm font-medium text-muted hover:underline">
               &larr; Back to people
-            </a>
+            </Link>
           </div>
         </div>
 
@@ -53,9 +54,9 @@ export default async function AdminPersonDetailPage({ params }) {
           {teamMemberships.length === 0 ? (
             <p className="mt-2 text-sm text-muted">
               Not assigned to any team yet — add one at{" "}
-              <a href="/admin/team-members/new" className="underline">
+              <Link href="/admin/team-members/new" className="underline">
                 Team Members
-              </a>
+              </Link>
               .
             </p>
           ) : (

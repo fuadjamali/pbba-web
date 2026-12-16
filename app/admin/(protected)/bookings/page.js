@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getBookings } from "@/lib/bookings";
 
 export const dynamic = "force-dynamic";
@@ -26,9 +27,9 @@ export default async function AdminBookingsPage() {
         <h1 className="text-xl font-bold text-foreground">Bookings</h1>
         <p className="mt-1 text-sm text-muted">
           Placed via the site&apos;s /booking page. Manage services at{" "}
-          <a href="/admin/booking-services" className="text-accent hover:underline">
+          <Link href="/admin/booking-services" className="text-accent hover:underline">
             Booking services
-          </a>{" "}
+          </Link>{" "}
           and weekly hours at{" "}
           <a href="/admin/availability" className="text-accent hover:underline">
             Availability

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCertification } from "@/lib/certifications";
 import DetailField from "@/components/DetailField";
@@ -24,12 +25,12 @@ export default async function AdminCertificationDetailPage({ params }) {
             >
               Edit
             </a>
-            <a
+            <Link
               href="/admin/certifications"
               className="self-center text-sm font-medium text-muted hover:underline"
             >
               &larr; Back to certifications
-            </a>
+            </Link>
           </div>
         </div>
 

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Logo from "@/components/Logo";
 import ThemeToggle from "@/components/ThemeToggle";
 import ColorThemeSwitcher from "@/components/ColorThemeSwitcher";
@@ -28,12 +29,12 @@ export default async function SiteUnavailablePage() {
           <h1 className="mt-1 text-xl font-bold text-foreground">{heading}</h1>
           <p className="mt-2 text-sm text-muted">{message}</p>
 
-          <a
+          <Link
             href="/"
             className="mt-6 inline-block rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
           >
             Back to home
-          </a>
+          </Link>
         </div>
       </main>
     </div>

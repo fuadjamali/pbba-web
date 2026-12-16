@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Logo from "@/components/Logo";
 import { getBusinessInfo } from "@/lib/businessInfo";
 import { getHomeLayout } from "@/lib/homeLayout";
@@ -18,7 +19,7 @@ export default async function GalleryLayout({ children }) {
     <div className="min-h-screen bg-background text-foreground">
       <header className="glass-surface sticky top-0 z-10 border-b border-border">
         <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-0.5 gap-y-2 px-0.5 py-3 sm:gap-x-6 sm:px-6 sm:py-4 lg:flex-nowrap lg:px-4">
-          <a href="/" className="flex shrink-0 items-center gap-2 sm:gap-3 lg:gap-4">
+          <Link href="/" className="flex shrink-0 items-center gap-2 sm:gap-3 lg:gap-4">
             <span className="flex h-[101px] w-[101px] shrink-0 items-center justify-center rounded-full bg-transparent lg:h-[133px] lg:w-[133px]">
               <Logo className="h-[65px] w-[65px] text-primary lg:h-[96px] lg:w-[96px]" />
             </span>
@@ -34,11 +35,11 @@ export default async function GalleryLayout({ children }) {
                 {business.name}
               </span>
             </span>
-          </a>
+          </Link>
           <div className="flex flex-nowrap items-center gap-x-4 gap-y-2 text-sm font-medium">
-            <a href="/" className="hover:text-muted">
+            <Link href="/" className="hover:text-muted">
               Home
-            </a>
+            </Link>
             <a href="/gallery" className="hover:text-muted">
               Gallery
             </a>
@@ -49,9 +50,9 @@ export default async function GalleryLayout({ children }) {
       <main className={`mx-auto ${mainMaxW} px-6 py-16`}>{children}</main>
 
       <footer className="border-t border-border py-8 text-center text-sm text-muted">
-        <a href="/" className="hover:text-foreground">
+        <Link href="/" className="hover:text-foreground">
           &larr; Back to home
-        </a>
+        </Link>
         <p className="mt-4">
           © {new Date().getFullYear()} {business.name}. All rights reserved.
         </p>

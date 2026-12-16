@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTestimonial } from "@/lib/testimonials";
 import DetailField from "@/components/DetailField";
@@ -22,9 +23,9 @@ export default async function AdminTestimonialDetailPage({ params }) {
       <div className="rounded-xl border border-border bg-surface p-8 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-xl font-bold text-foreground">{testimonial.author_name}</h1>
-          <a href="/admin/testimonials" className="text-sm font-medium text-muted hover:underline">
+          <Link href="/admin/testimonials" className="text-sm font-medium text-muted hover:underline">
             &larr; Back to reviews
-          </a>
+          </Link>
         </div>
 
         <p className="mt-2 text-yellow-500">

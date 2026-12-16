@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPostById } from "@/lib/blog";
 import DetailField from "@/components/DetailField";
@@ -24,12 +25,12 @@ export default async function AdminBlogDetailPage({ params }) {
             >
               Edit
             </a>
-            <a
+            <Link
               href="/admin/blog"
               className="self-center text-sm font-medium text-muted hover:underline"
             >
               &larr; Back to blog posts
-            </a>
+            </Link>
           </div>
         </div>
 

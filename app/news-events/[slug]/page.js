@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getItemBySlug } from "@/lib/newsEvents";
 import { buildArticleMetadata } from "@/lib/pageMetadata";
@@ -34,9 +35,9 @@ export default async function NewsEventDetailPage({ params }) {
 
   return (
     <article>
-      <a href="/news-events" className="text-sm text-accent hover:underline">
+      <Link href="/news-events" className="text-sm text-accent hover:underline">
         &larr; Back to News &amp; Events
-      </a>
+      </Link>
 
       <div className="mt-6 flex items-center gap-2 text-xs text-muted">
         <span className={`rounded-full px-2 py-0.5 font-medium ${TYPE_BADGE[item.type]}`}>

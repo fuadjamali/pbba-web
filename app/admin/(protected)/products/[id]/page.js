@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProduct } from "@/lib/products";
 import { getProductPhotos } from "@/lib/productPhotos";
@@ -26,12 +27,12 @@ export default async function AdminProductDetailPage({ params }) {
             >
               Edit
             </a>
-            <a
+            <Link
               href="/admin/products"
               className="self-center text-sm font-medium text-muted hover:underline"
             >
               &larr; Back to products
-            </a>
+            </Link>
           </div>
         </div>
 

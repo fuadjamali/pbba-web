@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPartner } from "@/lib/partners";
 import DetailField from "@/components/DetailField";
@@ -40,12 +41,12 @@ export default async function AdminPartnerDetailPage({ params }) {
             >
               Edit
             </a>
-            <a
+            <Link
               href="/admin/partners"
               className="self-center text-sm font-medium text-muted hover:underline"
             >
               &larr; Back to partners
-            </a>
+            </Link>
           </div>
         </div>
 

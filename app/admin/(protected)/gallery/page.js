@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getPhotos } from "@/lib/gallery";
 import { deletePhotoAction } from "./actions";
 import DeleteButton from "@/components/DeleteButton";
@@ -19,12 +20,12 @@ export default async function AdminGalleryPage() {
               set is at /gallery. Changes appear on the live site immediately.
             </p>
           </div>
-          <a
+          <Link
             href="/admin/gallery/new"
             className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
           >
             Add photo
-          </a>
+          </Link>
         </div>
 
         {photos.length === 0 ? (

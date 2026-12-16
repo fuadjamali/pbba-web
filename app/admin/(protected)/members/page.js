@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getMembers } from "@/lib/members";
 import { deleteMemberAction } from "./actions";
 import DeleteButton from "@/components/DeleteButton";
@@ -32,12 +33,12 @@ export default async function AdminMembersPage() {
               once they&apos;ve set a password.
             </p>
           </div>
-          <a
+          <Link
             href="/admin/members/new"
             className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
           >
             Add member
-          </a>
+          </Link>
         </div>
 
         {members.length === 0 ? (

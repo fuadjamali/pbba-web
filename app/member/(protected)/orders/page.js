@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getMemberSession } from "@/lib/memberSession";
 import { getOrdersForMember } from "@/lib/orders";
 import { formatCurrency } from "@/lib/currency";
@@ -35,9 +36,9 @@ export default async function MemberOrdersPage() {
         {orders.length === 0 ? (
           <p className="mt-6 text-sm text-muted">
             No orders yet.{" "}
-            <a href="/#products" className="text-accent hover:underline">
+            <Link href="/#products" className="text-accent hover:underline">
               Browse products
-            </a>
+            </Link>
             .
           </p>
         ) : (

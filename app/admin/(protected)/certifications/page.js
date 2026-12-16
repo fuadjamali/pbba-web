@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getCertifications } from "@/lib/certifications";
 import { deleteCertificationAction } from "./actions";
 import DeleteButton from "@/components/DeleteButton";
@@ -18,12 +19,12 @@ export default async function AdminCertificationsPage() {
               immediately.
             </p>
           </div>
-          <a
+          <Link
             href="/admin/certifications/new"
             className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
           >
             Add certification
-          </a>
+          </Link>
         </div>
 
         {certifications.length === 0 ? (

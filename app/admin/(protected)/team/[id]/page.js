@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTeam } from "@/lib/teams";
 import { getTeamMembers } from "@/lib/teamMembers";
@@ -34,12 +35,12 @@ export default async function AdminTeamDetailPage({ params }) {
             >
               Edit
             </a>
-            <a
+            <Link
               href="/admin/team"
               className="self-center text-sm font-medium text-muted hover:underline"
             >
               &larr; Back to teams
-            </a>
+            </Link>
           </div>
         </div>
 

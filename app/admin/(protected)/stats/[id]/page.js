@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getStat } from "@/lib/stats";
 import DetailField from "@/components/DetailField";
@@ -26,12 +27,12 @@ export default async function AdminStatDetailPage({ params }) {
             >
               Edit
             </a>
-            <a
+            <Link
               href="/admin/stats"
               className="self-center text-sm font-medium text-muted hover:underline"
             >
               &larr; Back to stats
-            </a>
+            </Link>
           </div>
         </div>
 

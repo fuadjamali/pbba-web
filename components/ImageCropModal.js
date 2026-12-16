@@ -47,9 +47,11 @@ export default function ImageCropModal({
   // minimum. This is what guarantees full coverage at any angle, including the ±45° extreme,
   // rather than just clamping the slider's floor (which wouldn't fix a zoom chosen before the
   // rotation changed).
-  useEffect(() => {
+  const [prevMinZoom, setPrevMinZoom] = useState(minZoom);
+  if (minZoom !== prevMinZoom) {
+    setPrevMinZoom(minZoom);
     setZoom((prev) => Math.max(prev, minZoom));
-  }, [minZoom]);
+  }
 
   const handleCropComplete = useCallback((_area, pixels) => {
     setCroppedAreaPixels(pixels);

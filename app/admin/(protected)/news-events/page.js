@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getItems } from "@/lib/newsEvents";
 import { deleteItemAction } from "./actions";
 import DeleteButton from "@/components/DeleteButton";
@@ -23,12 +24,12 @@ export default async function AdminNewsEventsPage() {
               immediately.
             </p>
           </div>
-          <a
+          <Link
             href="/admin/news-events/new"
             className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
           >
             Add item
-          </a>
+          </Link>
         </div>
 
         {items.length === 0 ? (

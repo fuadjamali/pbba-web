@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProduct } from "@/lib/products";
 import { getProductPhotos } from "@/lib/productPhotos";
@@ -42,9 +43,9 @@ export default async function ProductDetailPage({ params }) {
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
-          <a href="/" className="text-sm font-medium hover:text-muted">
+          <Link href="/" className="text-sm font-medium hover:text-muted">
             &larr; Back to {business.name}
-          </a>
+          </Link>
           {product.category && (
             <span className="rounded-full border border-border px-3 py-1 text-xs font-medium text-muted">
               {product.category}
@@ -71,12 +72,12 @@ export default async function ProductDetailPage({ params }) {
             {product.price_amount != null && cartEnabled ? (
               <AddToCartButton product={product} />
             ) : (
-              <a
+              <Link
                 href="/#enquiry"
                 className="mt-8 inline-block rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
               >
                 Enquire about this
-              </a>
+              </Link>
             )}
           </div>
         </div>

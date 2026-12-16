@@ -15,7 +15,7 @@ export default async function AdminContactPage() {
         <h1 className="text-xl font-bold text-foreground">Contact Us section</h1>
         <p className="mt-1 text-sm text-muted">
           Address, phone, and email shown on the home page. Turn it off entirely without losing
-          what you've entered.
+          what you&apos;ve entered.
         </p>
 
         <form action={updateContactInfoAction} className="mt-6 space-y-4">

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getItemById } from "@/lib/newsEvents";
 import DetailField from "@/components/DetailField";
@@ -36,12 +37,12 @@ export default async function AdminNewsEventDetailPage({ params }) {
             >
               Edit
             </a>
-            <a
+            <Link
               href="/admin/news-events"
               className="self-center text-sm font-medium text-muted hover:underline"
             >
               &larr; Back to news &amp; events
-            </a>
+            </Link>
           </div>
         </div>
 

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getStep } from "@/lib/howItWorks";
 import DetailField from "@/components/DetailField";
@@ -24,12 +25,12 @@ export default async function AdminHowItWorksDetailPage({ params }) {
             >
               Edit
             </a>
-            <a
+            <Link
               href="/admin/how-it-works"
               className="self-center text-sm font-medium text-muted hover:underline"
             >
               &larr; Back to how it works
-            </a>
+            </Link>
           </div>
         </div>
 

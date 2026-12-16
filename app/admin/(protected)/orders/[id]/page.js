@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getOrder } from "@/lib/orders";
 import { formatCurrency } from "@/lib/currency";
@@ -23,9 +24,9 @@ export default async function AdminOrderDetailPage({ params }) {
       <div className="rounded-xl border border-border bg-surface p-8 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-xl font-bold text-foreground">{order.order_number}</h1>
-          <a href="/admin/orders" className="text-sm font-medium text-muted hover:underline">
+          <Link href="/admin/orders" className="text-sm font-medium text-muted hover:underline">
             &larr; Back to orders
-          </a>
+          </Link>
         </div>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2">

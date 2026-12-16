@@ -1,3 +1,4 @@
+import Link from "next/link";
 import ImageFileInput from "@/components/ImageFileInput";
 import AIAssistantButton from "@/components/AIAssistantButton";
 
@@ -58,12 +59,12 @@ export default function PortfolioItemForm({ action, item, submitLabel, aiEnabled
         >
           {submitLabel}
         </button>
-        <a
+        <Link
           href="/admin/portfolio"
           className="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-surface-alt"
         >
           Cancel
-        </a>
+        </Link>
       </div>
     </form>
   );

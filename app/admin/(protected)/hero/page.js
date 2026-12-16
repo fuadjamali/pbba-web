@@ -47,7 +47,6 @@ export default async function AdminHeroPage() {
                     <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded-md border border-border bg-surface-alt">
                       {slide.media_type === "video" ? (
                         slide.background_video ? (
-                          // eslint-disable-next-line jsx-a11y/media-has-caption
                           <video src={slide.background_video} className="h-full w-full object-cover" muted />
                         ) : (
                           <IconVideo className="absolute inset-0 m-auto text-muted" size={20} />

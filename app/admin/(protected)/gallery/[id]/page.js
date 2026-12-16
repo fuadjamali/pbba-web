@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPhoto } from "@/lib/gallery";
 import DetailField from "@/components/DetailField";
@@ -26,12 +27,12 @@ export default async function AdminGalleryDetailPage({ params }) {
             >
               Edit
             </a>
-            <a
+            <Link
               href="/admin/gallery"
               className="self-center text-sm font-medium text-muted hover:underline"
             >
               &larr; Back to gallery
-            </a>
+            </Link>
           </div>
         </div>
 

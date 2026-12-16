@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { TEXT_STYLE_CLASSES, OVERLAY_OPACITY_CLASSES } from "@/lib/overlaySettings";
 
@@ -28,7 +29,6 @@ function SlideMedia({ slide, active, reducedMotion }) {
 
   if (slide.media_type === "video" && slide.background_video) {
     return (
-      // eslint-disable-next-line jsx-a11y/media-has-caption
       <video
         ref={videoRef}
         src={slide.background_video}
@@ -79,24 +79,17 @@ function SlideMedia({ slide, active, reducedMotion }) {
 export default function HeroCarousel({ slides, sectionMaxW }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [hidden, setHidden] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const hidden = useSyncExternalStore(
+    (onChange) => {
+      document.addEventListener("visibilitychange", onChange);
+      return () => document.removeEventListener("visibilitychange", onChange);
+    },
+    () => document.hidden,
+    () => false
+  );
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const touchStartX = useRef(null);
   const multi = slides.length > 1;
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(mq.matches);
-    const onChange = () => setReducedMotion(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-
-  useEffect(() => {
-    const onVisibility = () => setHidden(document.hidden);
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => document.removeEventListener("visibilitychange", onVisibility);
-  }, []);
 
   useEffect(() => {
     if (!multi || paused || hidden || reducedMotion) return;

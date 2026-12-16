@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import ImageFileInput from "@/components/ImageFileInput";
 
 const fieldClass =
@@ -80,12 +81,12 @@ export default function PersonForm({ action, person, existingNames, submitLabel 
         >
           {submitLabel}
         </button>
-        <a
+        <Link
           href="/admin/people"
           className="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-surface-alt"
         >
           Cancel
-        </a>
+        </Link>
       </div>
     </form>
   );

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getTeams } from "@/lib/teams";
 import { getTeamMembers } from "@/lib/teamMembers";
 import { deleteTeamAction } from "./actions";
@@ -26,18 +27,18 @@ export default async function AdminTeamPage() {
                 /team
               </a>{" "}
               page. Manage members at{" "}
-              <a href="/admin/team-members" className="underline">
+              <Link href="/admin/team-members" className="underline">
                 Team Members
-              </a>
+              </Link>
               .
             </p>
           </div>
-          <a
+          <Link
             href="/admin/team/new"
             className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
           >
             Add team
-          </a>
+          </Link>
         </div>
 
         {teams.length === 0 ? (

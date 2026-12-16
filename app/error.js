@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import Logo from "@/components/Logo";
 import ThemeToggle from "@/components/ThemeToggle";
 import ColorThemeSwitcher from "@/components/ColorThemeSwitcher";
@@ -32,12 +33,12 @@ export default function GlobalError({ reset }) {
             >
               Try again
             </button>
-            <a
+            <Link
               href="/"
               className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
             >
               Back to home
-            </a>
+            </Link>
           </div>
         </div>
       </main>
