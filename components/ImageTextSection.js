@@ -9,6 +9,7 @@ import {
   IconSparkles,
 } from "@tabler/icons-react";
 import { OVERLAY_OPACITY_CLASSES, TEXT_STYLE_CLASSES } from "@/lib/overlaySettings";
+import WindingTimeline from "@/components/WindingTimeline";
 
 // vision-mission's body is free-form admin text, but by far the most common shape (including
 // this deployment's own seeded content) is "Our Mission\n\n<paragraph>\n\nOur Vision\n\n
@@ -123,7 +124,9 @@ function MissionVisionCards({ missionVision, stacked, onImage }) {
 // A vertical timeline for history's dated milestones, shared across all three layouts the same
 // way MissionVisionCards is. `onImage` follows the same translucent-white-on-photo treatment as
 // MissionVisionCards, for the same reason.
-function Timeline({ timeline, onImage }) {
+// `winding` draws the dates as a path across the full width; the narrower layouts and the photo
+// background keep the vertical list.
+function Timeline({ timeline, onImage, winding }) {
   const textClass = onImage ? "text-white/90" : "text-muted";
   const labelClass = onImage ? "text-white/70" : "text-muted";
   const dateClass = onImage ? "text-white" : "text-primary";
@@ -132,24 +135,32 @@ function Timeline({ timeline, onImage }) {
     : "glass-surface rounded-xl p-4";
   const eventTextClass = onImage ? "text-white/85" : "text-muted";
   return (
-    <div className="mx-auto max-w-2xl text-left">
+    <div className={`mx-auto text-left ${winding ? "" : "max-w-2xl"}`}>
       {timeline.intro && <p className={`whitespace-pre-line ${textClass}`}>{timeline.intro}</p>}
       {timeline.label && (
         <h3 className={`mt-10 text-center text-sm font-bold tracking-widest uppercase ${labelClass}`}>
           {timeline.label}
         </h3>
       )}
-      <ol className="relative mt-6 border-l-2 border-accent/60 pl-7">
-        {timeline.events.map((ev, i) => (
-          <li key={i} className={i === timeline.events.length - 1 ? "relative" : "relative pb-8"}>
-            <span className="btn-glossy absolute top-1 -left-[31px] h-4 w-4 rounded-full ring-4 ring-background/40" />
-            <p className={`text-sm font-bold ${dateClass}`}>{ev.date}</p>
-            <div className={`mt-1.5 ${cardClass}`}>
-              <p className={`text-sm ${eventTextClass}`}>{ev.text}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
+      {winding ? (
+        <div className="mt-6">
+          <WindingTimeline
+            milestones={timeline.events.map((ev) => ({ label: ev.date, text: ev.text }))}
+          />
+        </div>
+      ) : (
+        <ol className="relative mt-6 border-l-2 border-accent/60 pl-7">
+          {timeline.events.map((ev, i) => (
+            <li key={i} className={i === timeline.events.length - 1 ? "relative" : "relative pb-8"}>
+              <span className="btn-glossy absolute top-1 -left-[31px] h-4 w-4 rounded-full ring-4 ring-background/40" />
+              <p className={`text-sm font-bold ${dateClass}`}>{ev.date}</p>
+              <div className={`mt-1.5 ${cardClass}`}>
+                <p className={`text-sm ${eventTextClass}`}>{ev.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
       {timeline.outro && <p className={`mt-8 whitespace-pre-line ${textClass}`}>{timeline.outro}</p>}
     </div>
   );
@@ -294,7 +305,7 @@ export default function ImageTextSection({ id, data, sectionStyle, maxW = "max-w
 
   if (missionVision) {
     return (
-      <section id={id} className="mx-auto max-w-5xl px-6 py-20 text-center" style={sectionStyle}>
+      <section id={id} className="mx-auto w-full max-w-5xl px-6 py-20 text-center" style={sectionStyle}>
         <h2 className="text-3xl font-bold">{data.heading}</h2>
         <div className="mt-10">
           <MissionVisionCards missionVision={missionVision} />
@@ -305,10 +316,10 @@ export default function ImageTextSection({ id, data, sectionStyle, maxW = "max-w
 
   if (timeline) {
     return (
-      <section id={id} className="mx-auto max-w-5xl px-6 py-20 text-center" style={sectionStyle}>
+      <section id={id} className="mx-auto w-full max-w-5xl px-6 py-20 text-center" style={sectionStyle}>
         <h2 className="text-3xl font-bold">{data.heading}</h2>
         <div className="mt-10">
-          <Timeline timeline={timeline} />
+          <Timeline timeline={timeline} winding />
         </div>
       </section>
     );

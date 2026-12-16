@@ -437,3 +437,96 @@ html {
 .blog-rich-content em {
   font-style: italic;
 }
+
+/* Scroll reveal (components/RevealOnScroll.js). Only hidden once ThemeScript has added
+   "reveal-ready"; if the reveal script then never starts, everything is shown after a moment. */
+.reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease;
+  transition-delay: var(--reveal-delay, 0s);
+}
+.reveal-ready:not(.reveal-on) [data-reveal] {
+  animation: reveal-fallback 0s linear 3s forwards;
+}
+.reveal-ready [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+/* Once shown, hover movement isn't slowed or delayed by the reveal timing. */
+.reveal-ready [data-reveal].is-visible {
+  transition:
+    opacity 0.7s ease var(--reveal-delay, 0s),
+    transform 0.7s ease var(--reveal-delay, 0s),
+    translate 0.3s ease,
+    box-shadow 0.3s ease;
+}
+@keyframes reveal-fallback {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+[data-reveal] img {
+  transition: opacity 0.6s ease;
+}
+[data-reveal] img.img-fade {
+  opacity: 0;
+}
+@media print {
+  .reveal-ready [data-reveal],
+  [data-reveal] img.img-fade {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Cards lift, and their photos zoom slightly, under the pointer. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .glass-surface.shine[data-reveal]:hover {
+    translate: 0 -4px;
+    box-shadow: 0 16px 32px -16px rgb(0 0 0 / 0.3);
+  }
+  .glass-surface.shine[data-reveal] img {
+    transition:
+      opacity 0.6s ease,
+      scale 0.4s ease;
+  }
+  .glass-surface.shine[data-reveal]:hover img {
+    scale: 1.04;
+  }
+}
+
+/* Winding history timeline (components/WindingTimeline.js): each line fades in after the
+   one before it once the timeline scrolls into view. */
+.reveal-ready .winding-timeline svg path[style] {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  transition-delay: calc(0.3s + var(--i) * 0.15s);
+}
+.reveal-ready .winding-timeline.is-visible svg path[style] {
+  opacity: 1;
+}
+.reveal-ready:not(.reveal-on) .winding-timeline svg path[style] {
+  animation: reveal-fallback 0s linear 3s forwards;
+}
+
+/* The timeline's dashed path slowly flows towards "Today". */
+.timeline-flow {
+  animation: timeline-flow 1.4s linear infinite;
+}
+@keyframes timeline-flow {
+  to {
+    stroke-dashoffset: 14;
+  }
+}
+.timeline-flow-reverse {
+  animation-direction: reverse;
+}
+@media (prefers-reduced-motion: reduce) {
+  .timeline-flow {
+    animation: none;
+  }
+}

@@ -363,6 +363,15 @@ delete requests interleaved). If you touch this file, keep everything cover-rela
 transaction; don't split a "read current cover" step from the "write new cover" step across
 separate queries.
 
+## Banner controls and page effects
+
+- Banner height is one setting for the whole carousel (`hero_settings`, /admin/hero; blank = fit the
+  content, capped at 2000px). Each slide has a vertical picture focus (`focal_position`, 0–100).
+- `data-reveal` fades an element in on first scroll into view (`components/RevealOnScroll.js`). The
+  hiding CSS only applies under `html.reveal-ready`, which `ThemeScript` sets before paint on
+  non-admin pages when the visitor has not asked for reduced motion.
+- `components/CountUp.js` counts the stats figures up when they appear.
+
 ## Image + text home page sections (About, Vision & Mission, History)
 
 Three singleton sections — `lib/aboutInfo.js`, `lib/visionMissionInfo.js`, `lib/historyInfo.js`
@@ -371,6 +380,10 @@ Three singleton sections — `lib/aboutInfo.js`, `lib/visionMissionInfo.js`, `li
 `components/ImageTextSectionForm.js`; public rendering is one shared server component,
 `components/ImageTextSection.js`. Three real call sites in `app/page.js`, not a speculative
 abstraction — if a fourth section needs this exact shape, reuse both rather than forking.
+
+Dated paragraphs (`June 2021: First trade mission`) become a timeline. In the text-only layout it is
+drawn as a winding path (`components/WindingTimeline.js`, lines up to lg as a zig-zag); beside or
+over a picture it stays a vertical list.
 
 - **`left`/`right`** — a normal `md:grid-cols-2` grid, image always first/on top below `md:`.
   No collision risk to design around here regardless of body length, since it's plain in-flow

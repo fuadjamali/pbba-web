@@ -1,4 +1,5 @@
-import { getHeroSlides } from "@/lib/heroSlides";
+import { getHeroSlides, getHeroSettings } from "@/lib/heroSlides";
+import HeroHeightForm from "@/components/HeroHeightForm";
 import { deleteHeroSlideAction, reorderHeroSlidesAction, toggleHeroSlideActiveAction } from "./actions";
 import DeleteButton from "@/components/DeleteButton";
 import NavReorderableList from "@/components/NavReorderableList";
@@ -7,7 +8,7 @@ import { IconPhoto, IconVideo } from "@tabler/icons-react";
 export const dynamic = "force-dynamic";
 
 export default async function AdminHeroPage() {
-  const slides = await getHeroSlides();
+  const [slides, heroSettings] = await Promise.all([getHeroSlides(), getHeroSettings()]);
 
   return (
     <div className="w-full max-w-4xl px-6">
@@ -28,6 +29,13 @@ export default async function AdminHeroPage() {
             Add slide
           </a>
         </div>
+
+        <div className="mt-6">
+
+          <HeroHeightForm settings={heroSettings} />
+
+        </div>
+
 
         {slides.length === 0 ? (
           <p className="mt-6 text-sm text-muted">No slides yet — add one to show the hero banner.</p>

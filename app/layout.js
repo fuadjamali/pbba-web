@@ -1,6 +1,7 @@
 import { Archivo, Public_Sans, IBM_Plex_Mono } from "next/font/google";
 import SessionProviderWrapper from "@/components/SessionProviderWrapper";
 import ThemeScript from "@/components/ThemeScript";
+import RevealOnScroll from "@/components/RevealOnScroll";
 import { CartProvider } from "@/components/CartContext";
 import { BusinessNameProvider } from "@/components/BusinessNameContext";
 import { LogoProvider } from "@/components/LogoContext";
@@ -78,6 +79,7 @@ export default async function RootLayout({ children }) {
           <LogoProvider logoUrl={branding.logo_url}>
             <SessionProviderWrapper>
               <CartProvider>{children}</CartProvider>
+              <RevealOnScroll />
             </SessionProviderWrapper>
           </LogoProvider>
         </BusinessNameProvider>

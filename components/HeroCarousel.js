@@ -26,6 +26,7 @@ function SlideMedia({ slide, active, reducedMotion }) {
   }, [active]);
 
   const kenBurnsClass = active && !reducedMotion ? "hero-slide-kenburns" : "";
+  const focalStyle = { objectPosition: `center ${slide.focal_position ?? 50}%` };
 
   if (slide.media_type === "video" && slide.background_video) {
     return (
@@ -36,7 +37,8 @@ function SlideMedia({ slide, active, reducedMotion }) {
         loop
         playsInline
         preload="auto"
-        className={`h-full w-full object-cover object-center ${kenBurnsClass}`}
+        style={focalStyle}
+        className={`h-full w-full object-cover ${kenBurnsClass}`}
       />
     );
   }
@@ -50,13 +52,15 @@ function SlideMedia({ slide, active, reducedMotion }) {
         <img
           src={slide.background_image_mobile}
           alt=""
-          className={`h-full w-full object-cover object-center sm:hidden ${kenBurnsClass}`}
+          style={focalStyle}
+          className={`h-full w-full object-cover sm:hidden ${kenBurnsClass}`}
         />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={slide.background_image}
           alt=""
-          className={`hidden h-full w-full object-cover object-center sm:block ${kenBurnsClass}`}
+          style={focalStyle}
+          className={`hidden h-full w-full object-cover sm:block ${kenBurnsClass}`}
         />
       </>
     );
@@ -67,7 +71,9 @@ function SlideMedia({ slide, active, reducedMotion }) {
     <img
       src={slide.background_image}
       alt=""
-      className={`h-full w-full object-contain object-bottom sm:object-cover sm:object-center ${kenBurnsClass}`}
+      // Below `sm:` the picture stays anchored to the bottom; the focus applies from `sm:` up.
+      style={{ "--hero-focal": `center ${slide.focal_position ?? 50}%` }}
+      className={`h-full w-full object-contain object-bottom sm:object-cover sm:[object-position:var(--hero-focal)] ${kenBurnsClass}`}
     />
   );
 }
@@ -76,7 +82,7 @@ function SlideMedia({ slide, active, reducedMotion }) {
 // all, zero visual change); two or more play as an autoplaying carousel. `slides` is already
 // filtered to active-only, in display order (lib/heroSlides.getActiveHeroSlides). `sectionMaxW`
 // is the Home Page Layout Fill-width class, same as every other section on the page.
-export default function HeroCarousel({ slides, sectionMaxW }) {
+export default function HeroCarousel({ slides, sectionMaxW, heightPx }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const hidden = useSyncExternalStore(
@@ -131,7 +137,7 @@ export default function HeroCarousel({ slides, sectionMaxW }) {
   return (
     <section
       className="relative isolate flex items-center justify-center overflow-hidden min-h-[497px] sm:min-h-[700px]"
-      style={{ order: -1 }}
+      style={{ order: -1, ...(heightPx ? { height: heightPx, minHeight: heightPx } : {}) }}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onTouchStart={handleTouchStart}

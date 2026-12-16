@@ -7,7 +7,7 @@ import { IconUsers, IconHistory, IconMenu2, IconX, IconChevronDown, IconChevronR
 // looks like a different feature, just a different roster.
 function MemberCard({ member }) {
   return (
-    <div className="glass-surface shine rounded-2xl p-6 text-center transition-transform duration-300 hover:-translate-y-1">
+    <div data-reveal="" className="glass-surface shine rounded-2xl p-6 text-center transition-transform duration-300 hover:-translate-y-1">
       {member.photo ? (
         <img
           src={member.photo}

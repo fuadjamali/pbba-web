@@ -19,7 +19,7 @@ renders behind a `{section && ...}` check driven by `config/site.js` — set a k
 remove it from the page entirely (and, combined with the plan system, that removal can be
 enforced automatically per pricing tier).
 
-- Hero: heading, subheading, primary/secondary CTA buttons (configurable label + link)
+- Hero: heading, subheading, primary/secondary CTA buttons (configurable label + link), admin-set banner height and per-slide picture focus
 - Stats strip: up to N value/label pairs, admin-managed, display-ordered
 - "How it works": numbered step list, title + description, display-ordered
 - Trusted-by / Partners strip: active partners' logos

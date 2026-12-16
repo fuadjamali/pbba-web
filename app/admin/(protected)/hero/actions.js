@@ -10,6 +10,7 @@ import {
   deleteHeroSlide,
   setHeroSlideOrder,
   toggleHeroSlideActive,
+  updateHeroSettings,
 } from "@/lib/heroSlides";
 import { uploadImage, uploadVideo, deleteImage } from "@/lib/blob";
 
@@ -93,6 +94,7 @@ function readCommon(formData) {
     secondaryCtaHref: formData.get("secondaryCtaHref")?.toString().trim(),
     overlayStrength: formData.get("overlayStrength")?.toString(),
     textStyle: formData.get("textStyle")?.toString(),
+    focalPosition: formData.get("focalPosition"),
     active: formData.get("active") === "on",
   };
 }
@@ -150,4 +152,12 @@ export async function toggleHeroSlideActiveAction(formData) {
   const active = formData.get("active") === "true";
   await toggleHeroSlideActive(id, active);
   refresh();
+}
+
+export async function updateHeroSettingsAction(prevState, formData) {
+  await requireAdmin();
+  await updateHeroSettings({ heightPx: formData.get("heightPx")?.toString().trim() });
+  revalidatePath("/");
+  revalidatePath("/admin/hero");
+  return { success: "Hero height saved." };
 }

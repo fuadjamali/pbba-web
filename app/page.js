@@ -27,7 +27,7 @@ import { getProducts, getProductCategories } from "@/lib/products";
 import { getContactInfo } from "@/lib/contactInfo";
 import { getSocialSettings, getWhatsappHref } from "@/lib/socialSettings";
 import { getBusinessInfo } from "@/lib/businessInfo";
-import { getActiveHeroSlides } from "@/lib/heroSlides";
+import { getActiveHeroSlides, getHeroSettings } from "@/lib/heroSlides";
 import HeroCarousel from "@/components/HeroCarousel";
 import { getAllLegalPages } from "@/lib/legalPages";
 import { getSectionHeadings } from "@/lib/sectionHeadings";
@@ -53,6 +53,7 @@ import { getHomeLayout } from "@/lib/homeLayout";
 import { TIERS } from "@/lib/planFeatures";
 import { HOW_IT_WORKS_ICONS } from "@/lib/howItWorksIcons";
 import TopBar from "@/components/TopBar";
+import CountUp from "@/components/CountUp";
 import SiteFooter from "@/components/SiteFooter";
 import ScrollToHash from "@/components/ScrollToHash";
 import { parseOffices } from "@/lib/offices";
@@ -109,6 +110,7 @@ export default async function Home({ searchParams }) {
     navTree,
     siteText,
     homeLayout,
+    heroSettings,
   ] = await Promise.all([
     getModuleStates(),
     getContactInfo(),
@@ -120,6 +122,7 @@ export default async function Home({ searchParams }) {
     getNavTree(),
     getSiteText(),
     getHomeLayout(),
+    getHeroSettings(),
   ]);
   const publishedLegalPages = legalPages.filter((p) => p.enabled);
   const { plans } = siteConfig;
@@ -307,7 +310,7 @@ export default async function Home({ searchParams }) {
         {activeAsideList.map((source) => (
           <div
             key={source.key}
-            className="overflow-hidden rounded-xl glass-surface shine bg-surface shadow-sm"
+            data-reveal="" className="overflow-hidden rounded-xl glass-surface shine bg-surface shadow-sm"
           >
             <div className="border-b border-border bg-surface-alt px-5 py-4">
               <h2 className="text-lg font-bold text-foreground">{source.heading}</h2>
@@ -417,7 +420,7 @@ export default async function Home({ searchParams }) {
           exactly like the original single hero; two or more play as a sliding carousel — see
           components/HeroCarousel.js. */}
       {isEnabled("hero", moduleStates) && heroSlides.length > 0 && (
-        <HeroCarousel slides={heroSlides} sectionMaxW={sectionMaxW} />
+        <HeroCarousel slides={heroSlides} sectionMaxW={sectionMaxW} heightPx={heroSettings.height_px} />
       )}
 
       {/* Sidebar Layout's grid wrapper — everything from Stats through Send an Enquiry lives
@@ -471,7 +474,7 @@ export default async function Home({ searchParams }) {
               {statItems.map((stat) => (
                 <div key={stat.id} className="px-4 py-8 text-center">
                   <p className="font-mono text-3xl font-medium text-white [font-variant-numeric:tabular-nums]">
-                    {stat.value}
+                    <CountUp value={stat.value} />
                   </p>
                   <p className="mt-2 text-xs font-medium tracking-wide text-white/70 uppercase">
                     {stat.label}
@@ -513,7 +516,7 @@ export default async function Home({ searchParams }) {
                   <CardTag
                     key={partner.id}
                     {...cardProps}
-                    className="glass-surface shine flex w-full flex-col items-center gap-6 rounded-2xl p-6 text-center transition-transform duration-300 hover:-translate-y-1"
+                    data-reveal="" className="glass-surface shine flex w-full flex-col items-center gap-6 rounded-2xl p-6 text-center transition-transform duration-300 hover:-translate-y-1"
                   >
                     {partner.logo ? (
                       <div className="flex h-20 w-32 shrink-0 items-center justify-center rounded-xl bg-white p-2">
@@ -552,7 +555,7 @@ export default async function Home({ searchParams }) {
           className={`mx-auto ${sectionMaxW} px-6 py-20`}
           style={{ order: sectionOrder.howItWorks }}
         >
-          <h2 className="text-center text-3xl font-bold">{howItWorks.heading}</h2>
+          <h2 data-reveal="" className="text-center text-3xl font-bold">{howItWorks.heading}</h2>
           <p className="mt-2 text-center text-muted">{howItWorks.subheading}</p>
 
           <div className="relative mt-10 grid gap-8 sm:grid-cols-3">
@@ -563,7 +566,7 @@ export default async function Home({ searchParams }) {
               const StepIcon =
                 HOW_IT_WORKS_ICONS[step.icon]?.Icon || [IconUserPlus, IconUsers, IconSparkles][index % 3];
               return (
-                <div key={step.id} className="glass-surface shine relative rounded-2xl p-6 text-center">
+                <div key={step.id} data-reveal="" className="glass-surface shine relative rounded-2xl p-6 text-center">
                   <span className="btn-glossy mx-auto flex h-14 w-14 items-center justify-center rounded-full text-primary-foreground">
                     <StepIcon size={26} />
                   </span>
@@ -603,7 +606,7 @@ export default async function Home({ searchParams }) {
                 href={`/products/${product.id}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="overflow-hidden rounded-xl glass-surface shine shadow-sm transition hover:shadow-md"
+                data-reveal="" className="overflow-hidden rounded-xl glass-surface shine shadow-sm transition hover:shadow-md"
               >
                 <div className="relative aspect-video overflow-hidden bg-gray-100 dark:bg-gray-800">
                   {product.image && (
@@ -641,7 +644,7 @@ export default async function Home({ searchParams }) {
           style={{ order: sectionOrder.plans }}
         >
           <div className={`mx-auto ${sectionMaxW} px-6`}>
-            <h2 className="text-center text-3xl font-bold">{plans.heading}</h2>
+            <h2 data-reveal="" className="text-center text-3xl font-bold">{plans.heading}</h2>
             <p className="mt-2 text-center text-muted">{plans.subheading}</p>
 
             <div className="mt-10 grid gap-6 lg:grid-cols-3">
@@ -734,7 +737,7 @@ export default async function Home({ searchParams }) {
               {portfolioItems.map((item) => (
                 <figure
                   key={item.id}
-                  className="overflow-hidden rounded-xl glass-surface shine shadow-sm"
+                  data-reveal="" className="overflow-hidden rounded-xl glass-surface shine shadow-sm"
                 >
                   <div className="relative aspect-square overflow-hidden bg-gray-200 dark:bg-gray-800">
                     {/* Admin-editable image source (Blob URL or local path) — plain <img>
@@ -806,7 +809,7 @@ export default async function Home({ searchParams }) {
           className={`mx-auto ${sectionMaxW} px-6 py-20`}
           style={{ order: sectionOrder.reviews }}
         >
-          <h2 className="text-center text-3xl font-bold">{reviews.heading}</h2>
+          <h2 data-reveal="" className="text-center text-3xl font-bold">{reviews.heading}</h2>
           <div className="mt-10 flex flex-wrap justify-center gap-6">
             {reviewItems.map((platform) => (
               <a
@@ -814,7 +817,7 @@ export default async function Home({ searchParams }) {
                 href={platform.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex w-full max-w-xs flex-1 flex-col items-center rounded-xl glass-surface shine p-6 text-center transition hover:shadow-md sm:w-72 sm:flex-none"
+                data-reveal="" className="flex w-full max-w-xs flex-1 flex-col items-center rounded-xl glass-surface shine p-6 text-center transition hover:shadow-md sm:w-72 sm:flex-none"
               >
                 {platform.logo ? (
                   // Admin-editable image source — plain <img>, same reasoning as products/blog.
@@ -853,7 +856,7 @@ export default async function Home({ searchParams }) {
           {testimonials.length > 0 && (
             <div className="grid gap-6 sm:grid-cols-3">
               {testimonials.map((t) => (
-                <div key={t.id} className="rounded-xl glass-surface shine p-6">
+                <div key={t.id} data-reveal="" className="rounded-xl glass-surface shine p-6">
                   <p className="text-yellow-500" aria-label={`${t.rating} out of 5 stars`}>
                     {"★".repeat(t.rating)}
                     <span className="text-gray-300 dark:text-gray-600">
@@ -893,7 +896,7 @@ export default async function Home({ searchParams }) {
                 <a
                   key={post.slug}
                   href={`/blog/${post.slug}`}
-                  className="overflow-hidden rounded-xl glass-surface shine bg-background shadow-sm transition hover:shadow-md"
+                  data-reveal="" className="overflow-hidden rounded-xl glass-surface shine bg-background shadow-sm transition hover:shadow-md"
                 >
                   <div className="relative aspect-video overflow-hidden bg-gray-100 dark:bg-gray-800">
                     {post.image && (
@@ -948,7 +951,7 @@ export default async function Home({ searchParams }) {
                 <a
                   key={item.slug}
                   href={`/news-events/${item.slug}`}
-                  className="overflow-hidden rounded-xl glass-surface shine shadow-sm transition hover:shadow-md"
+                  data-reveal="" className="overflow-hidden rounded-xl glass-surface shine shadow-sm transition hover:shadow-md"
                 >
                   <div className="relative aspect-video overflow-hidden bg-gray-100 dark:bg-gray-800">
                     {item.image && (
@@ -1042,7 +1045,7 @@ export default async function Home({ searchParams }) {
       {isEnabled("team", moduleStates) && teamGroups.length > 0 && (
         <section id="team" className="bg-surface-alt py-20" style={{ order: sectionOrder.team }}>
           <div className={`mx-auto ${sectionMaxW} px-6`}>
-            <h2 className="text-center text-3xl font-bold">{team.heading}</h2>
+            <h2 data-reveal="" className="text-center text-3xl font-bold">{team.heading}</h2>
             {team.subheading && (
               <p className="mt-2 text-center text-muted">{team.subheading}</p>
             )}
@@ -1058,7 +1061,7 @@ export default async function Home({ searchParams }) {
                     {group.members.map((member) => (
                       <div
                         key={member.id}
-                        className="glass-surface shine rounded-2xl p-6 text-center transition-transform duration-300 hover:-translate-y-1"
+                        data-reveal="" className="glass-surface shine rounded-2xl p-6 text-center transition-transform duration-300 hover:-translate-y-1"
                       >
                         {member.photo ? (
                           <img
@@ -1138,9 +1141,9 @@ export default async function Home({ searchParams }) {
           className={`mx-auto ${sectionMaxW} px-6 py-20`}
           style={{ order: sectionOrder.map }}
         >
-          <h2 className="text-center text-3xl font-bold">{map.heading}</h2>
+          <h2 data-reveal="" className="text-center text-3xl font-bold">{map.heading}</h2>
           <p className="mt-2 text-center text-muted">{contactInfo.address}</p>
-          <div className="mt-10 aspect-16/6 w-full overflow-hidden rounded-xl glass-surface shine">
+          <div data-reveal="" className="mt-10 aspect-16/6 w-full overflow-hidden rounded-xl glass-surface shine">
             <iframe
               title="Business location map"
               className="h-full w-full grayscale"
@@ -1169,7 +1172,7 @@ export default async function Home({ searchParams }) {
               {parseOffices(contactInfo.offices).map((office) => (
                 <div
                   key={office.name || office.address}
-                  className="glass-surface shine flex flex-col items-center gap-2 rounded-xl p-5 text-sm"
+                  data-reveal="" className="glass-surface shine flex flex-col items-center gap-2 rounded-xl p-5 text-sm"
                 >
                   <span className="btn-glossy flex h-10 w-10 items-center justify-center rounded-full text-primary-foreground">
                     <IconMapPin size={18} />
@@ -1179,7 +1182,7 @@ export default async function Home({ searchParams }) {
                 </div>
               ))}
               {contactInfo.address && parseOffices(contactInfo.offices).length === 0 && (
-                <div className="glass-surface shine flex flex-col items-center gap-2 rounded-xl p-5 text-sm">
+                <div data-reveal="" className="glass-surface shine flex flex-col items-center gap-2 rounded-xl p-5 text-sm">
                   <span className="btn-glossy flex h-10 w-10 items-center justify-center rounded-full text-primary-foreground">
                     <IconMapPin size={18} />
                   </span>
@@ -1187,7 +1190,7 @@ export default async function Home({ searchParams }) {
                 </div>
               )}
               {contactInfo.phone && (
-                <div className="glass-surface shine flex flex-col items-center gap-2 rounded-xl p-5 text-sm">
+                <div data-reveal="" className="glass-surface shine flex flex-col items-center gap-2 rounded-xl p-5 text-sm">
                   <span className="btn-glossy flex h-10 w-10 items-center justify-center rounded-full text-primary-foreground">
                     <IconPhone size={18} />
                   </span>
@@ -1197,7 +1200,7 @@ export default async function Home({ searchParams }) {
                 </div>
               )}
               {contactInfo.email && (
-                <div className="glass-surface shine flex flex-col items-center gap-2 rounded-xl p-5 text-sm">
+                <div data-reveal="" className="glass-surface shine flex flex-col items-center gap-2 rounded-xl p-5 text-sm">
                   <span className="btn-glossy flex h-10 w-10 items-center justify-center rounded-full text-primary-foreground">
                     <IconMail size={18} />
                   </span>
@@ -1222,7 +1225,7 @@ export default async function Home({ searchParams }) {
           style={{ order: sectionOrder.enquiryForm }}
         >
           <div className="mx-auto max-w-xl px-6">
-            <h2 className="text-center text-3xl font-bold">{enquiryForm.heading}</h2>
+            <h2 data-reveal="" className="text-center text-3xl font-bold">{enquiryForm.heading}</h2>
             <p className="mt-2 text-center text-muted">{enquiryForm.subheading}</p>
 
             {/* EnquiryForm's own top-level <form> already carries mt-10 for its gap from the

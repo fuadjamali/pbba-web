@@ -35,7 +35,7 @@ export default async function NewsEventsIndexPage() {
             <a
               key={item.slug}
               href={`/news-events/${item.slug}`}
-              className="overflow-hidden rounded-xl glass-surface shine shadow-sm transition hover:shadow-md"
+              data-reveal="" className="overflow-hidden rounded-xl glass-surface shine shadow-sm transition hover:shadow-md"
             >
               <div className="relative aspect-video overflow-hidden bg-gray-100 dark:bg-gray-800">
                 {item.image && (
