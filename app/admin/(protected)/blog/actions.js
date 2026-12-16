@@ -25,6 +25,7 @@ export async function createPostAction(formData) {
   const slug = await createPost(data);
 
   // Revalidate immediately rather than waiting for /blog's ISR window.
+  revalidatePath("/");
   revalidatePath("/blog");
   revalidatePath(`/blog/${slug}`);
   revalidatePath("/admin/blog");
@@ -47,6 +48,7 @@ export async function updatePostAction(id, formData) {
 
   const newSlug = await updatePost(id, data);
 
+  revalidatePath("/");
   revalidatePath("/blog");
   revalidatePath(`/blog/${newSlug}`);
   if (oldPost && oldPost.slug !== newSlug) {
@@ -67,6 +69,7 @@ export async function deletePostAction(formData) {
   await deleteImage(existing?.image);
   const slug = await deletePost(id);
 
+  revalidatePath("/");
   revalidatePath("/blog");
   if (slug) revalidatePath(`/blog/${slug}`);
   revalidatePath("/admin/blog");

@@ -14,7 +14,7 @@ export async function updateCookieConsentAction(prevState, formData) {
   }
 
   await updateCookieConsentText({ message, acceptLabel, declineLabel });
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/site-text");
   return { success: "Cookie consent banner saved." };
 }

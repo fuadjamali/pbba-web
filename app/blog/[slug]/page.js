@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPostBySlug } from "@/lib/blog";
 import { buildArticleMetadata } from "@/lib/pageMetadata";
+import { isLegacyPlainTextBody, legacyPlainTextToHtml } from "@/lib/blogBodyFormat";
+import { sanitizeBlogBody } from "@/lib/sanitizeBlogBody";
 
 export const revalidate = 3600;
 
@@ -26,7 +28,11 @@ export default async function BlogPostPage({ params }) {
     notFound();
   }
 
-  const paragraphs = (post.body || "").split(/\n\s*\n/).filter(Boolean);
+  // Posts saved before the rich text editor have a plain-text body; newer ones carry HTML, cleaned
+  // again here because it is rendered unescaped.
+  const bodyHtml = isLegacyPlainTextBody(post.body)
+    ? legacyPlainTextToHtml(post.body)
+    : sanitizeBlogBody(post.body) || "";
 
   return (
     <article>
@@ -50,11 +56,7 @@ export default async function BlogPostPage({ params }) {
         </div>
       )}
 
-      <div className="mt-8 space-y-4 text-foreground">
-        {paragraphs.map((paragraph, i) => (
-          <p key={i}>{paragraph}</p>
-        ))}
-      </div>
+      <div className="blog-rich-content mt-8" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
     </article>
   );
 }

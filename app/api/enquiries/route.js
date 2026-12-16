@@ -1,35 +1,28 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-
-async function ensureTable() {
-  await db.query(`
-    CREATE TABLE IF NOT EXISTS enquiries (
-      id SERIAL PRIMARY KEY,
-      name VARCHAR(255) NOT NULL,
-      email VARCHAR(255) NOT NULL,
-      phone VARCHAR(50),
-      message TEXT NOT NULL,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-    );
-  `);
-}
+import { createEnquiry, enquiryReference, isRateLimited, readEnquiry } from "@/lib/enquiries";
 
 export async function POST(request) {
   const body = await request.json().catch(() => null);
 
-  if (!body?.name || !body?.email || !body?.message) {
+  // Honeypot: people never see this field, so anything in it came from a bot. Answer as if it
+  // worked, and save nothing.
+  if (body?.website) {
+    return NextResponse.json({ ok: true }, { status: 201 });
+  }
+
+  const { data, error } = readEnquiry(body);
+  if (error) {
+    return NextResponse.json({ error }, { status: 400 });
+  }
+
+  if (await isRateLimited(data.email)) {
     return NextResponse.json(
-      { error: "Name, email, and message are required." },
-      { status: 400 }
+      { error: "Too many enquiries just now. Please try again in a few minutes." },
+      { status: 429 }
     );
   }
 
-  await ensureTable();
+  const id = await createEnquiry(data);
 
-  await db.query(
-    "INSERT INTO enquiries (name, email, phone, message) VALUES ($1, $2, $3, $4)",
-    [body.name, body.email, body.phone || null, body.message]
-  );
-
-  return NextResponse.json({ ok: true }, { status: 201 });
+  return NextResponse.json({ ok: true, reference: enquiryReference(id) }, { status: 201 });
 }

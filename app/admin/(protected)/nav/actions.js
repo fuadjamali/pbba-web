@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createNavItem, updateNavItem, deleteNavItem, setNavItemOrder } from "@/lib/navItems";
 
 function refresh() {
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/nav");
 }
 

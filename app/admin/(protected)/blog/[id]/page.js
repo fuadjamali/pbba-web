@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPostById } from "@/lib/blog";
 import DetailField from "@/components/DetailField";
+import { isLegacyPlainTextBody, legacyPlainTextToHtml } from "@/lib/blogBodyFormat";
+import { sanitizeBlogBody } from "@/lib/sanitizeBlogBody";
 
 export const dynamic = "force-dynamic";
 
@@ -51,7 +53,17 @@ export default async function AdminBlogDetailPage({ params }) {
           />
         </div>
         <DetailField label="Excerpt" value={post.excerpt} className="mt-4" />
-        <DetailField label="Body" value={post.body} className="mt-4" />
+        <div className="mt-4">
+          <p className="text-sm font-medium text-muted">Body</p>
+          <div
+            className="blog-rich-content mt-1"
+            dangerouslySetInnerHTML={{
+              __html: isLegacyPlainTextBody(post.body)
+                ? legacyPlainTextToHtml(post.body)
+                : sanitizeBlogBody(post.body) || "",
+            }}
+          />
+        </div>
 
         <p className="mt-6 border-t border-border pt-4 text-xs text-muted">
           Added {new Date(post.created_at).toLocaleString()} · Updated{" "}

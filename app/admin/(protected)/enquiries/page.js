@@ -1,30 +1,9 @@
-import { db } from "@/lib/db";
+import { enquiryReference, getEnquiries } from "@/lib/enquiries";
 
 export const dynamic = "force-dynamic";
 
-async function getEnquiries() {
-  try {
-    await db.query(`
-      CREATE TABLE IF NOT EXISTS enquiries (
-        id SERIAL PRIMARY KEY,
-        name VARCHAR(255) NOT NULL,
-        email VARCHAR(255) NOT NULL,
-        phone VARCHAR(50),
-        message TEXT NOT NULL,
-        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-      );
-    `);
-    const result = await db.query(
-      "SELECT id, name, email, phone, message, created_at FROM enquiries ORDER BY created_at DESC LIMIT 100"
-    );
-    return result.rows;
-  } catch {
-    return [];
-  }
-}
-
 export default async function EnquiriesPage() {
-  const enquiries = await getEnquiries();
+  const enquiries = await getEnquiries().catch(() => []);
 
   return (
     <div className="w-full max-w-4xl px-6">
@@ -50,7 +29,14 @@ export default async function EnquiriesPage() {
                   {enquiry.email}
                   {enquiry.phone ? ` · ${enquiry.phone}` : ""}
                 </p>
-                <p className="mt-3 text-sm text-foreground">{enquiry.message}</p>
+                <p className="mt-1 text-sm text-muted">
+                  {enquiryReference(enquiry.id)}
+                  {enquiry.company ? ` · ${enquiry.company}` : ""}
+                </p>
+                <p className="mt-3 whitespace-pre-line text-sm text-foreground">{enquiry.message}</p>
+                <p className="mt-2 text-xs text-muted">
+                  {enquiry.consent_at ? "Privacy box ticked" : "Received before the privacy box was added"}
+                </p>
               </div>
             ))}
           </div>

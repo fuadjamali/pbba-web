@@ -1,14 +1,9 @@
 import Link from "next/link";
 import ImageFileInput from "@/components/ImageFileInput";
+import { toDateInputValue } from "@/lib/dateInput";
 
 const fieldClass =
   "mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder-muted focus:border-accent focus:outline-none";
-
-function toDateInputValue(date) {
-  if (!date) return "";
-  const d = new Date(date);
-  return Number.isNaN(d.getTime()) ? "" : d.toISOString().slice(0, 10);
-}
 
 export default function GalleryPhotoForm({ action, photo, submitLabel }) {
   return (

@@ -9,6 +9,7 @@ function readForm(formData) {
   return {
     title: formData.get("title")?.toString().trim() || "",
     description: formData.get("description")?.toString().trim() || "",
+    icon: formData.get("icon")?.toString() || null,
     displayOrder: parseInt(formData.get("displayOrder"), 10) || 0,
   };
 }
@@ -20,7 +21,7 @@ export async function createStepAction(formData) {
 
   await createStep(data);
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/how-it-works");
   redirect("/admin/how-it-works");
 }
@@ -32,7 +33,7 @@ export async function updateStepAction(id, formData) {
 
   await updateStep(id, data);
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/how-it-works");
   redirect("/admin/how-it-works");
 }
@@ -44,7 +45,7 @@ export async function deleteStepAction(formData) {
 
   await deleteStep(id);
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/how-it-works");
   redirect("/admin/how-it-works");
 }

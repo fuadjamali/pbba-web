@@ -49,6 +49,9 @@ else.** A Server Action can be requested directly, so `proxy.js` guarding the pa
 enough. The `"/admin/:path*"` matcher entry in `proxy.js` is also required: without it, addresses
 ending like image files (`/admin/products/x.png`) skip the proxy. `npm run smoke-test` checks both.
 
+An admin action that changes data shown on more than one public page must call
+`revalidatePath("/", "layout")`, because public pages are cached.
+
 **Two independent gates stack on every request**: `proxy.js`'s allowlist (route exists at all /
 requires admin auth) and `lib/plan.js`'s module system (route belongs to a module this deployment's
 tier — and the client's own Feature Config — actually includes). A module outside the plan 401s

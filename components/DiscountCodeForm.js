@@ -1,10 +1,7 @@
+import { toDateInputValue } from "@/lib/dateInput";
+
 const fieldClass =
   "mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder-muted focus:border-accent focus:outline-none";
-
-function toDateInputValue(value) {
-  if (!value) return "";
-  return new Date(value).toISOString().slice(0, 10);
-}
 
 export default function DiscountCodeForm({ action, discountCode, submitLabel }) {
   return (

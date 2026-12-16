@@ -53,6 +53,7 @@ import { getCertifications } from "@/lib/certifications";
 import { getModuleStates, isEnabled, isPublicPathEnabled } from "@/lib/plan";
 import { getHomeLayout } from "@/lib/homeLayout";
 import { TIERS } from "@/lib/planFeatures";
+import { HOW_IT_WORKS_ICONS } from "@/lib/howItWorksIcons";
 
 // ISR: cached for up to an hour, but /admin/products' Server Actions call revalidatePath("/")
 // on every create/update/delete, so admin edits actually show up immediately — this window is
@@ -555,7 +556,8 @@ export default async function Home({ searchParams }) {
                 carry on their own — hidden on mobile where the steps stack vertically instead */}
             <div className="absolute top-7 right-[16.5%] left-[16.5%] hidden h-0.5 bg-gradient-to-r from-primary via-accent to-primary sm:block" />
             {howItWorksSteps.map((step, index) => {
-              const StepIcon = [IconUserPlus, IconUsers, IconSparkles][index % 3];
+              const StepIcon =
+                HOW_IT_WORKS_ICONS[step.icon]?.Icon || [IconUserPlus, IconUsers, IconSparkles][index % 3];
               return (
                 <div key={step.id} className="glass-surface shine relative rounded-2xl p-6 text-center">
                   <span className="btn-glossy mx-auto flex h-14 w-14 items-center justify-center rounded-full text-primary-foreground">
@@ -1210,7 +1212,7 @@ export default async function Home({ searchParams }) {
             {/* EnquiryForm's own top-level <form> already carries mt-10 for its gap from the
                 subheading above — omitted here to avoid doubling that spacing inside the card. */}
             <div className="glass-surface rounded-2xl p-6 sm:p-8">
-              <EnquiryForm />
+              <EnquiryForm businessName={business.name} privacyHref={publishedLegalPages.some((p) => p.slug === "privacy-policy") ? "/privacy-policy" : null} />
             </div>
           </div>
         </section>

@@ -23,7 +23,7 @@ export async function updateLegalPageAction(prevState, formData) {
   });
 
   revalidatePath(`/${slug}`);
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/legal");
 
   return { success: `${title} saved.` };

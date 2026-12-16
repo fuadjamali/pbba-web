@@ -16,6 +16,6 @@ export async function updateContactInfoAction(formData) {
   await updateContactInfo({ heading, subheading, address, phone, email, enabled });
 
   // Revalidate immediately rather than waiting for the home page's ISR window.
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/contact");
 }

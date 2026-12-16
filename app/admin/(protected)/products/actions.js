@@ -32,7 +32,7 @@ export async function createProductAction(formData) {
 
   const product = await createProduct(data);
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/products");
   // Straight to the edit page — that's where photos get added, since a product needs to
   // exist before photos can attach to it.
@@ -46,7 +46,7 @@ export async function updateProductAction(id, formData) {
 
   await updateProduct(id, data);
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/products");
   redirect("/admin/products");
 }
@@ -62,7 +62,7 @@ export async function deleteProductAction(formData) {
   }
   await deleteProduct(id);
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/products");
   // Always redirect to the list — used from both the list page (harmless, already there)
   // and the edit page (avoids that page re-rendering for a product that no longer exists).
@@ -76,7 +76,7 @@ export async function deleteProductAction(formData) {
 export async function addProductPhotoAction(productId, imageUrl, aspectRatio) {
   await requireAdmin();
   const photo = await addProductPhoto(productId, imageUrl, aspectRatio);
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath(`/products/${productId}`);
   revalidatePath(`/admin/products/${productId}/edit`);
   return photo;
@@ -89,7 +89,7 @@ export async function setCoverPhotoAction(formData) {
   if (!productId || !photoId) return;
 
   await setCoverPhoto(productId, photoId);
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath(`/products/${productId}`);
   revalidatePath(`/admin/products/${productId}/edit`);
 }
@@ -115,7 +115,7 @@ export async function deleteProductPhotoAction(formData) {
 
   await deleteProductPhoto(photoId);
   await deleteImage(imageUrl);
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath(`/products/${productId}`);
   revalidatePath(`/admin/products/${productId}/edit`);
 }

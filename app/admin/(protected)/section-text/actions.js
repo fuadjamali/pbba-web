@@ -26,7 +26,7 @@ export async function updateSectionHeadingAction(prevState, formData) {
   // revalidating only "/" left those four showing stale text until ISR's own 3600s window
   // expired, same class of bug the Fill-browser-width toggle had before it revalidated all
   // four pages too.
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/blog");
   revalidatePath("/gallery");
   revalidatePath("/news-events");
