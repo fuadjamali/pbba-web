@@ -5,7 +5,7 @@ const THEME_SCRIPT = `
   var mode = storedMode || (prefersDark ? "dark" : "light");
   if (mode === "dark") document.documentElement.classList.add("dark");
 
-  var storedColor = localStorage.getItem("swap-color-theme") || "ocean";
+  var storedColor = localStorage.getItem("swap-color-theme") || "pbba";
   document.documentElement.setAttribute("data-theme", storedColor);
 
   // Scroll reveal (components/RevealOnScroll.js): public pages only, and not for visitors who

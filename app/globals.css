@@ -21,48 +21,52 @@
  *   text-muted                — secondary/supporting text
  *
  * Eight selectable color themes, picked via ColorThemeSwitcher (sets [data-theme] on
- * <html>) crossed with ThemeToggle (toggles the .dark class on <html>). "Ocean" is the
+ * <html>) crossed with ThemeToggle (toggles the .dark class on <html>). "PBBA" is the
  * default/fallback and lives on plain :root / .dark so the page still has colors before
  * the inline ThemeScript runs. Six of the eight have both a light and dark variant;
  * "Burgundy" and "Onyx Gold" are dark-only by design (same values under both the light
  * and .dark selector), so they don't shift when the light/dark toggle is used.
  */
 
-/* Ocean Blue — crystal glossy finishing (default). Primary/accent match SWAP's own logo
-   (flag blue + red), not a generic ocean palette, since this deployment is SWAP's dedicated
-   site rather than the reusable template. */
+/* PBBA (default): taken from the logo. Red #ab1f25 (the disc) for buttons, the sail's blue for
+   links and highlights (darkened so small text stays readable), and the wordmark's navy
+   #0f1520 for text and the footer. */
 :root {
-  --background: #f0f9ff;
-  --foreground: #0c2d48;
+  --background: #f7f9fc;
+  --foreground: #0f1520;
 
-  --primary: #1565c0;
-  --primary-hover: #0d4c96;
+  --primary: #ab1f25;
+  --primary-hover: #8a191e;
   --primary-foreground: #ffffff;
 
-  --accent: #e5252a;
+  --accent: #2f6ea8;
   --accent-foreground: #ffffff;
 
   --surface: #ffffff;
-  --surface-alt: #e0f2fe;
-  --border-color: #bae6fd;
-  --text-muted: #475569;
+  --surface-alt: #ecf3fa;
+  --border-color: #d3e1ef;
+  --text-muted: #4b5567;
+
+  --footer: #0f1520;
 }
 
 .dark {
-  --background: #01121f;
-  --foreground: #e0f2fe;
+  --background: #0f1520;
+  --foreground: #e8eef6;
 
-  --primary: #4d94e0;
-  --primary-hover: #7db3ea;
-  --primary-foreground: #01121f;
+  --primary: #c5353b;
+  --primary-hover: #d94b51;
+  --primary-foreground: #ffffff;
 
-  --accent: #f0555a;
-  --accent-foreground: #01121f;
+  --accent: #6ea8dc;
+  --accent-foreground: #0f1520;
 
-  --surface: #0c2d48;
-  --surface-alt: #123a5c;
-  --border-color: #1e4a70;
-  --text-muted: #94a3b8;
+  --surface: #18202e;
+  --surface-alt: #1d2839;
+  --border-color: #2d3b52;
+  --text-muted: #9aa8bc;
+
+  --footer: #080b12;
 }
 
 /* Forest Green — matte finishing */
@@ -292,6 +296,7 @@
   --color-surface-alt: var(--surface-alt);
   --color-border: var(--border-color);
   --color-text-muted: var(--text-muted);
+  --color-footer: var(--footer);
   --font-sans: var(--font-public-sans);
   --font-mono: var(--font-plex-mono);
   --font-display: var(--font-archivo);

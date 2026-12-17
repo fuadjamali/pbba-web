@@ -51,7 +51,7 @@ export default async function SiteFooter({ style }) {
     .map((item) => ({ ...item, href: item.href.startsWith("#") ? `/${item.href}` : item.href }));
 
   return (
-    <footer id="contact" className="relative overflow-hidden bg-gray-900 text-white dark:bg-black" style={style}>
+    <footer id="contact" className="relative overflow-hidden bg-footer text-white" style={style}>
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-20 -top-32 h-96 w-96 rounded-full bg-accent opacity-20 blur-3xl"

@@ -71,7 +71,7 @@ export default function SiteHeader({
           {logoUrl ? (
             <Logo
               className={`h-[45px] w-auto rounded-sm lg:h-[83px] ${
-                clear ? "bg-white shadow-[0_0_0_8px_white]" : ""
+                clear ? "bg-white shadow-[0_0_0_8px_white]" : "dark:bg-white dark:shadow-[0_0_0_8px_white]"
               }`}
             />
           ) : (

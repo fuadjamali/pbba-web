@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 const COLOR_THEMES = [
-  { id: "ocean", label: "Ocean Blue" },
+  { id: "pbba", label: "PBBA" },
   { id: "forest", label: "Forest Green" },
   { id: "desert", label: "Desert Orange" },
   { id: "royal", label: "Royal Purple" },
@@ -22,14 +22,16 @@ export default function ColorThemeSwitcher({ className = "" }) {
   const selectRef = useRef(null);
 
   useEffect(() => {
-    const current = document.documentElement.getAttribute("data-theme") || "ocean";
-    if (selectRef.current) selectRef.current.value = current;
+    const current = document.documentElement.getAttribute("data-theme");
+    // A name saved earlier that no longer exists shows the default colours, so say so.
+    const known = COLOR_THEMES.some((theme) => theme.id === current);
+    if (selectRef.current) selectRef.current.value = known ? current : "pbba";
   }, []);
 
   return (
     <select
       ref={selectRef}
-      defaultValue="ocean"
+      defaultValue="pbba"
       onChange={(e) => applyColorTheme(e.target.value)}
       aria-label="Color theme"
       className={`rounded-full border border-border bg-surface px-3 py-1.5 text-sm font-medium text-foreground hover:bg-surface-alt focus:outline-none ${className}`}

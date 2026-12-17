@@ -36,7 +36,7 @@ enforced automatically per pricing tier).
 - `robots.txt`, `sitemap.xml`
 
 ### 1.3 Theme system
-- 8 built-in color themes (Ocean Blue, Forest Green, Desert Orange, Royal Purple, Ferrari Red,
+- 8 built-in color themes (PBBA, the default, taken from the logo colours; Forest Green, Desert Orange, Royal Purple, Ferrari Red,
   Golden, Burgundy, Onyx Gold) — 6 with independent light/dark variants, 2 dark-only by design
 - Light/dark mode toggle, persisted client-side
 - Theme switcher gated by plan tier (Basic = one fixed theme, no switcher shown)
