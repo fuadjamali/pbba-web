@@ -97,6 +97,7 @@ const PROTECTED_PREFIXES = [
   "/admin/bookings",
   "/admin/discount-codes",
   "/admin/testimonials",
+  "/admin/endorsements",
   "/admin/booking-waitlist",
 ];
 

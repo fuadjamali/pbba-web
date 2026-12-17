@@ -76,6 +76,13 @@ Row of platform icon links (X, Facebook, Instagram, TikTok, etc.), each optional
 
 Business Info also holds an optional footer copyright line and an external privacy policy address.
 
+### 1.8b Messages of Support
+- Module `endorsements`: quotes from named people with job title, organisation and photo, shown in
+  the home page's `#testimonials` section. Managed at `/admin/endorsements` (`endorsements`
+  table); heading in Section Text; position in Home Page Layout
+- Separate from customer reviews (`/leave-a-review`, `/admin/testimonials`), which are star-rated
+  and moderated
+
 ### 1.9 "Site Unavailable" (401) handling
 Any route not on the explicit public/protected allowlist in `proxy.js` — or that belongs to a
 module outside the current plan tier — renders this page with a real 401 status, not a

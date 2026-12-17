@@ -35,6 +35,7 @@ import { getNavTree } from "@/lib/navItems";
 import { getSiteText } from "@/lib/siteText";
 import { getReviews } from "@/lib/reviews";
 import { getApprovedTestimonials, getTestimonialStats } from "@/lib/testimonials";
+import { getEndorsements } from "@/lib/endorsements";
 import { getAboutInfo } from "@/lib/aboutInfo";
 import { getVisionMissionInfo } from "@/lib/visionMissionInfo";
 import { getHistoryInfo } from "@/lib/historyInfo";
@@ -212,6 +213,7 @@ export default async function Home({ searchParams }) {
     recentPhotos,
     portfolioItems,
     certificationItems,
+    endorsementItems,
   ] = await Promise.all([
     getProducts({ category: selectedCategory || undefined }),
     getProductCategories(),
@@ -232,6 +234,7 @@ export default async function Home({ searchParams }) {
     isEnabled("gallery", moduleStates) ? getRecentPhotos(10) : Promise.resolve([]),
     isEnabled("portfolio", moduleStates) ? getPortfolioItems() : Promise.resolve([]),
     isEnabled("certifications", moduleStates) ? getCertifications() : Promise.resolve([]),
+    isEnabled("endorsements", moduleStates) ? getEndorsements() : Promise.resolve([]),
   ]);
 
   const footerWhatsappHref = getWhatsappHref(
@@ -515,30 +518,30 @@ export default async function Home({ searchParams }) {
                   <CardTag
                     key={partner.id}
                     {...cardProps}
-                    data-reveal="" className="glass-surface shine flex w-full flex-col items-center gap-6 rounded-2xl p-6 text-center transition-transform duration-300 hover:-translate-y-1"
+                    data-reveal="" className="glass-surface shine flex w-full flex-col items-center justify-center gap-4 rounded-2xl p-3 text-center transition-transform duration-300 hover:-translate-y-1"
                   >
+                    {/* A logo fills its card and stands for the name, which stays as the image's
+                        text for screen readers. Without one, show the initial and name. */}
                     {partner.logo ? (
-                      <div className="flex h-20 w-32 shrink-0 items-center justify-center rounded-xl bg-white p-2">
+                      <div className="w-full rounded-xl bg-white">
                         {/* Admin-editable image source — plain <img>, same reasoning as
                             products/blog/reviews. */}
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={partner.logo}
                           alt={partner.name}
-                          className="h-full max-h-16 w-auto object-contain"
+                          className="aspect-[2/1] w-full object-contain"
                         />
                       </div>
                     ) : (
-                      <div className="btn-glossy flex h-20 w-20 shrink-0 items-center justify-center rounded-full text-2xl font-bold text-primary-foreground">
-                        {partner.name.charAt(0)}
-                      </div>
+                      <>
+                        <div className="btn-glossy flex h-20 w-20 shrink-0 items-center justify-center rounded-full text-2xl font-bold text-primary-foreground">
+                          {partner.name.charAt(0)}
+                        </div>
+                        <p className="text-lg font-semibold text-foreground">{partner.name}</p>
+                      </>
                     )}
-                    <div>
-                      <p className="text-lg font-semibold text-foreground">{partner.name}</p>
-                      {partner.description && (
-                        <p className="mt-1 text-sm text-muted">{partner.description}</p>
-                      )}
-                    </div>
+                    {partner.description && <p className="px-3 pb-3 text-sm text-muted">{partner.description}</p>}
                   </CardTag>
                 );
               })}
@@ -873,6 +876,45 @@ export default async function Home({ searchParams }) {
               Leave us a review &rarr;
             </a>
           </p>
+        </section>
+      )}
+
+      {/* COMPONENT: endorsements (optional — quotes from named people, /admin/endorsements) */}
+      {endorsementItems.length > 0 && (
+        <section
+          id="testimonials"
+          className="bg-surface-alt py-20"
+          style={{ order: sectionOrder.endorsements }}
+        >
+          <div className={`mx-auto ${sectionMaxW} px-6`}>
+            <h2 data-reveal="" className="text-center text-3xl font-bold">{sectionHeadings.endorsements.heading}</h2>
+            {sectionHeadings.endorsements.subheading && (
+              <p className="mt-2 text-center text-muted">{sectionHeadings.endorsements.subheading}</p>
+            )}
+            <div className="mt-10 flex flex-wrap justify-center gap-6">
+              {endorsementItems.map((item) => (
+                <figure
+                  key={item.id}
+                  data-reveal=""
+                  className="glass-surface flex w-full flex-col rounded-2xl p-8 md:w-[calc(50%-0.75rem)]"
+                >
+                  <blockquote className="flex-1 leading-relaxed text-foreground">&ldquo;{item.quote}&rdquo;</blockquote>
+                  <figcaption className="mt-6 flex items-center gap-4">
+                    {item.photo && (
+                      // Admin-editable image source — plain <img>, same reasoning as products/blog.
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={item.photo} alt="" className="h-20 w-20 shrink-0 rounded-full object-cover" />
+                    )}
+                    <span>
+                      <span className="block text-lg font-semibold">{item.name}</span>
+                      {item.job_title && <span className="block text-sm font-medium">{item.job_title}</span>}
+                      {item.organisation && <span className="block text-sm text-muted">{item.organisation}</span>}
+                    </span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
         </section>
       )}
 

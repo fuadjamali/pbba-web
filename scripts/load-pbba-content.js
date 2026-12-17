@@ -93,6 +93,7 @@ const HEADINGS = [
   ["team", "Our Board", "Volunteer directors supporting local business."],
   ["newsEvents", "News & Events", "Trade missions and briefings."],
   ["gallery", "Gallery", "Members and events."],
+  ["endorsements", "Messages of Support", null],
   ["enquiryForm", "Get in touch", "Send us a question or a message."],
   ["map", "Find us", null],
   ["footer", "Join PBBA", "Membership is currently free."],
@@ -100,7 +101,7 @@ const HEADINGS = [
 
 const OFF = ["stats", "howItWorks", "products", "portfolio", "blog", "reviews", "certifications",
   "booking", "cart", "members", "visionMission", "history"];
-const ON = ["hero", "about", "partners", "team", "newsEvents", "gallery", "enquiryForm", "joinForm", "map", "footer"];
+const ON = ["hero", "about", "partners", "team", "newsEvents", "gallery", "enquiryForm", "joinForm", "endorsements", "map", "footer"];
 
 // The wording of the /join page, as on the old site.
 const JOIN = {
@@ -109,6 +110,12 @@ const JOIN = {
   benefits: "Meet & network with different types of businesses and organisations\nPromote your business in the community increasing your reach\nInvitation to business seminars, training and conferences",
   terms: "PBBA will hold your details on our database. PBBA will send out information, newsletters or leaflets which will promote PBBA events and workshops. From time to time PBBA may email you information on training, workshops and courses including other local and national initiatives that may be of interest to you. PBBA may also forward relevant information from other organisations, including their events and any offers, however in doing so PBBA does not take responsibility or endorse the activities that they may be promoting. It will be your individual responsibility if you choose to engage with other organisations. PBBA will not share your details with any other organisations or with a third party. You can de-register anytime by emailing us at info@pbba.org.uk",
 };
+
+// Quotes as published on the old site.
+const QUOTES = [
+  ["Joe Hall","Global Engagement Officer","University of Portsmouth","joe-hall.png","The University of Portsmouth is very pleased to support and work with the Portsmouth Bangladesh Business Association. The work to support and encourage collaborations with the Portsmouth community is something which the University actively champions and would like to take part with. This will allow not only for a great network for incoming students from Bangladesh but also to foster strong links between the community and University in ways which benefit both parties"],
+  ["Mark Pembleton","Economic Growth Manager","Portsmouth City Council","mark-pembleton.png","Portsmouth City Council Economic Growth Team is delighted to be working closely with the PBBA to boost the existing very significant economic contribution the Portsmouth Bangladeshi Business community makes to the economy of Portsmouth and working jointly to realise the even greater potential it has. We are also excited to be working with the PBBA to establish a sister city link with Sylhet in Bangladesh and jointly working on education, trade and investment links and missions between our great cities and our great countries"],
+];
 
 async function load(db) {
   await db.query(
@@ -167,6 +174,20 @@ async function load(db) {
     "UPDATE about_info SET heading='About PBBA', body=$1, image=$2, image_position='left', updated_at=now() WHERE id=1",
     [ABOUT, `${IMG}/members.jpg`]
   );
+
+  await db.query(
+    `CREATE TABLE IF NOT EXISTS endorsements (id SERIAL PRIMARY KEY, name VARCHAR(255) NOT NULL,
+       job_title VARCHAR(255), organisation VARCHAR(255), quote TEXT NOT NULL, photo VARCHAR(500),
+       display_order INT NOT NULL DEFAULT 0, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`
+  );
+  await db.query("DELETE FROM endorsements");
+  for (const [i, [name, jobTitle, organisation, photo, quote]] of QUOTES.entries()) {
+    await db.query(
+      `INSERT INTO endorsements (name, job_title, organisation, quote, photo, display_order)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [name, jobTitle, organisation, quote, `${IMG}/${photo}`, i + 1]
+    );
+  }
 
   await db.query("DELETE FROM partners");
   for (const [i, [name, logo]] of PARTNERS.entries()) {
@@ -231,7 +252,7 @@ async function load(db) {
   // Home page order. News is its own section, not a side column.
   await db.query(
     "UPDATE home_layout SET layout_name='custom', section_order=$1, updated_at=now()",
-    [JSON.stringify(["trustedBy", "about", "newsEvents", "gallery", "team", "map", "contactInfo", "enquiryForm"])]
+    [JSON.stringify(["trustedBy", "about", "newsEvents", "endorsements", "gallery", "team", "map", "contactInfo", "enquiryForm"])]
   );
 
   for (const [modules, enabled] of [[OFF, false], [ON, true]]) {
