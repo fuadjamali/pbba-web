@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { IconUsers, IconHistory, IconMenu2, IconX, IconChevronDown, IconChevronRight } from "@tabler/icons-react";
+import { nameInitial } from "@/lib/nameInitial";
 
 // One member card — identical markup for current and former views, so switching views never
 // looks like a different feature, just a different roster.
@@ -16,7 +17,7 @@ function MemberCard({ member }) {
         />
       ) : (
         <div className="btn-glossy mx-auto flex h-20 w-20 items-center justify-center rounded-full text-2xl font-bold text-primary-foreground">
-          {member.name.charAt(0)}
+          {nameInitial(member.name)}
         </div>
       )}
       <p className="mt-4 font-semibold text-foreground">{member.name}</p>

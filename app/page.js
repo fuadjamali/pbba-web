@@ -57,6 +57,7 @@ import CountUp from "@/components/CountUp";
 import SiteFooter from "@/components/SiteFooter";
 import ScrollToHash from "@/components/ScrollToHash";
 import { parseOffices } from "@/lib/offices";
+import { nameInitial } from "@/lib/nameInitial";
 
 // ISR: cached for up to an hour, but /admin/products' Server Actions call revalidatePath("/")
 // on every create/update/delete, so admin edits actually show up immediately — this window is
@@ -1071,7 +1072,7 @@ export default async function Home({ searchParams }) {
                           />
                         ) : (
                           <div className="btn-glossy mx-auto flex h-20 w-20 items-center justify-center rounded-full text-2xl font-bold text-primary-foreground">
-                            {member.name.charAt(0)}
+                            {nameInitial(member.name)}
                           </div>
                         )}
                         <p className="mt-4 font-semibold text-foreground">{member.name}</p>

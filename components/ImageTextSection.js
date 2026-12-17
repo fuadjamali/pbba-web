@@ -272,8 +272,8 @@ export default function ImageTextSection({ id, data, sectionStyle, maxW = "max-w
   if (data.image) {
     return (
       <section id={id} className={`mx-auto ${maxW} px-6 py-20`} style={sectionStyle}>
-        <div className="grid items-center gap-10 md:grid-cols-2">
-          <div className={data.image_position === "right" ? "md:order-2" : ""}>
+        <div className="grid items-start gap-10 md:grid-cols-2">
+          <div className={`md:sticky md:top-40 ${data.image_position === "right" ? "md:order-2" : ""}`}>
             <div className="relative">
               <div className="absolute -inset-3 -z-10 rounded-[2rem] bg-gradient-to-br from-primary/30 to-accent/30 blur-xl" />
               {/* eslint-disable-next-line @next/next/no-img-element */}

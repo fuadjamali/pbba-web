@@ -1,0 +1,246 @@
+// Loads PBBA's content (docs/pbba-site-content.md) into the database in place of the template's
+// sample content.
+//
+//   node --env-file=.env.local scripts/load-pbba-content.js
+//
+// Run it once, after the site has been opened at least once (tables are created on first use).
+// It REPLACES the slides, menu, partners, board, news and gallery, so it refuses to run on a
+// database that no longer holds the template's sample content. Pass --force to override.
+
+const { Pool } = require("pg");
+
+const IMG = "/images/pbba";
+
+const ABOUT = [
+  "Portsmouth Bangladesh Business Association (PBBA) is a not-for-profit organisation formed to support local businesses and strengthen economic ties between Portsmouth and Bangladesh. We work with Portsmouth City Council, the University of Portsmouth and other local organisations.",
+  "A board of volunteer directors leads the association. They have links with local businesses, the Bangladesh High Commission in the UK, the British Embassy in Bangladesh and business chambers in both countries.",
+  "Networking: Events that bring local businesses together.",
+  "Training: Seminars, training and conferences for members.",
+  "New businesses: Support for start-ups and new ventures.",
+  "Apprenticeships: Backing for apprenticeships and women in business.",
+  "Representation: A voice for local business views.",
+  "Portsmouth: Promoting the city and its international links.",
+  "We encourage TIES (Trade, Investment, Education and Sustainability), promote bilateral trade between Bangladesh, the UK and the European Community, and aim to attract and keep a diverse membership.",
+  "Membership is currently free. It is open to individuals in business, companies, organisations, educational establishments and anyone interested in Portsmouth's development.",
+].join("\n\n");
+
+const BOARD = [
+  ["Board of Directors", "Volunteer directors of the association.", [
+    ["Mr Raja Ali", "Chairperson"],
+    ["Mrs Shipa Ahmed Khan", "Vice Chair"],
+    ["Mr Mohammad Miah", "General Secretary"],
+    ["Mrs Rowshonara Reza", "Assistant Secretary"],
+    ["Mrs Salina Ahmed", "Treasurer"],
+  ]],
+  ["Executive Board Members", null, [
+    ["Mr Faz Ahmed", "Executive Board Member"],
+    ["Mr Samuj Ali", "Executive Board Member"],
+    ["Mr Kadir Miah", "Executive Board Member"],
+    ["Mr Mosud Miah", "Executive Board Member"],
+  ]],
+];
+
+const NEWS = [
+  {
+    slug: "trade-mission-to-bangladesh-2019",
+    title: "Trade Mission to Bangladesh (15th–22nd November 2019)",
+    summary: "PBBA and Portsmouth City Council invited businesses to join a trade mission to Bangladesh.",
+    description: "Bangladesh was projected to reach 8.1% GDP growth, ahead of China, India and the Philippines. PBBA and Portsmouth City Council invited businesses to join them on a trade mission from 15th to 22nd November 2019.",
+    image: `${IMG}/trade-mission-bd.png`,
+    published: "2019-10-01",
+    eventDate: "2019-11-15",
+    location: "Bangladesh",
+  },
+  {
+    slug: "pre-trade-mission-briefing-2019",
+    title: "Pre Trade Mission Briefing (28th August 2019)",
+    summary: "PBBA's first official meeting, ahead of the trade mission.",
+    description: "PBBA held its first official meeting on 28th August 2019, filmed and aired by Europe Ntv. Joe Hall of the University of Portsmouth was Master of Ceremony, and speakers included Steve Pitt of Portsmouth City Council.",
+    image: `${IMG}/meeting.jpg`,
+    published: "2019-08-28",
+    eventDate: "2019-08-28",
+    location: "Portsmouth",
+  },
+];
+
+const PARTNERS = [
+  ["Portsmouth City Council", `${IMG}/pcc.png`],
+  ["Portsmouth Waterfront", `${IMG}/portsmouth-waterfront-city.png`],
+  ["University of Portsmouth", `${IMG}/uop.png`],
+];
+
+const PHOTOS = [
+  ["members.jpg", "PBBA members"],
+  ["members2.jpg", "PBBA members at an event"],
+  ["flags.jpg", "Bangladesh and UK flags"],
+  ["meeting.jpg", "A PBBA meeting"],
+  ["first-event.png", "PBBA's first event"],
+];
+
+// label, address, highlighted as a button
+const MENU = [
+  // Not plain "About": lib/navItems.js adds two sub-items under a menu item with that name.
+  ["About PBBA", "#about", false],
+  ["Our Board", "/team", false],
+  ["News & Events", "/news-events", false],
+  ["Gallery", "/gallery", false],
+  ["Contact", "#contact-info", false],
+  ["Join PBBA", "#enquiry", true],
+];
+
+const HEADINGS = [
+  ["partners", "Proudly working with", null],
+  ["team", "Our Board", "Volunteer directors supporting local business."],
+  ["newsEvents", "News & Events", "Trade missions and briefings."],
+  ["gallery", "Gallery", "Members and events."],
+  ["enquiryForm", "Join PBBA", "Membership is currently free. Send us your details, or ask a question."],
+  ["map", "Find us", null],
+  ["footer", "Join PBBA", "Membership is currently free."],
+];
+
+const OFF = ["stats", "howItWorks", "products", "portfolio", "blog", "reviews", "certifications",
+  "booking", "cart", "members", "visionMission", "history"];
+const ON = ["hero", "about", "partners", "team", "newsEvents", "gallery", "enquiryForm", "map", "footer"];
+
+async function load(db) {
+  await db.query(
+    `UPDATE business_info SET name=$1, tagline=$2, description=$3, domain=$4, updated_at=now() WHERE id=1`,
+    ["Portsmouth Bangladesh Business Association", "Connecting business in Portsmouth and Bangladesh",
+      "A not-for-profit organisation supporting local businesses and economic ties between Portsmouth and Bangladesh.",
+      "pbba.org.uk"]
+  );
+  await db.query("UPDATE branding SET logo_url=$1, updated_at=now() WHERE id=1", [`${IMG}/pbba-logo.png`]);
+  await db.query("UPDATE root_alert SET enabled=false, message=$1, updated_at=now() WHERE id=1", [""]);
+  await db.query(
+    `UPDATE contact_info SET heading='Contact Us', subheading=$1, address=$2, phone=$3, email=$4,
+       enabled=true, updated_at=now() WHERE id=1`,
+    ["Get in touch with the association.",
+      "St. George's Business Centre, 9 St George's Square, Portsmouth, PO1 3EZ",
+      "07508 612 486", "info@pbba.org.uk"]
+  );
+  await db.query(
+    `UPDATE social_settings SET whatsapp_number=NULL, whatsapp_group_url=NULL,
+       facebook_url=$1, facebook_enabled=true, linkedin_url=$2, linkedin_enabled=true,
+       x_url=NULL, x_enabled=false, instagram_url=NULL, instagram_enabled=false,
+       tiktok_url=NULL, tiktok_enabled=false, youtube_url=NULL, youtube_enabled=false,
+       updated_at=now() WHERE id=1`,
+    ["https://www.facebook.com/portsmouthbangladesh",
+      "https://www.linkedin.com/company/pbba-portsmouth-bangladesh-business-association/"]
+  );
+
+  await db.query("DELETE FROM hero_slides");
+  await db.query(
+    `INSERT INTO hero_slides (display_order, heading, subheading, media_type, background_image,
+       primary_cta_label, primary_cta_href, secondary_cta_label, secondary_cta_href)
+     VALUES (1, $1, $2, 'image', $3, 'Join PBBA', '#enquiry', 'Learn more', '#about')`,
+    ["Our Mission", "Supporting local businesses and strengthening economic ties between Portsmouth and Bangladesh.",
+      `${IMG}/spinnaker.jpg`]
+  );
+
+  await db.query(
+    "UPDATE about_info SET heading='About PBBA', body=$1, image=$2, image_position='left', updated_at=now() WHERE id=1",
+    [ABOUT, `${IMG}/members.jpg`]
+  );
+
+  await db.query("DELETE FROM partners");
+  for (const [i, [name, logo]] of PARTNERS.entries()) {
+    await db.query(
+      "INSERT INTO partners (name, logo, status, display_order) VALUES ($1, $2, 'Active', $3)",
+      [name, logo, i + 1]
+    );
+  }
+
+  await db.query("DELETE FROM team_members");
+  await db.query("DELETE FROM teams");
+  await db.query("DELETE FROM people");
+  let number = 0;
+  for (const [t, [team, description, members]] of BOARD.entries()) {
+    const { rows: [{ id: teamId }] } = await db.query(
+      "INSERT INTO teams (name, description, display_order, show_on_home) VALUES ($1, $2, $3, true) RETURNING id",
+      [team, description, t + 1]
+    );
+    for (const [m, [name, title]] of members.entries()) {
+      const idNo = `PBBA-${String(++number).padStart(2, "0")}`;
+      const { rows: [{ id: personId }] } = await db.query(
+        "INSERT INTO people (id_no, name) VALUES ($1, $2) RETURNING id",
+        [idNo, name]
+      );
+      await db.query(
+        `INSERT INTO team_members (id_no, name, title, team_id, person_id, active, show_on_home, display_order)
+         VALUES ($1, $2, $3, $4, $5, true, true, $6)`,
+        [idNo, name, title, teamId, personId, m + 1]
+      );
+    }
+  }
+
+  await db.query("DELETE FROM news_events");
+  for (const n of NEWS) {
+    await db.query(
+      `INSERT INTO news_events (slug, type, title, summary, description, image, published_date, event_date, event_location)
+       VALUES ($1, 'Event', $2, $3, $4, $5, $6, $7, $8)`,
+      [n.slug, n.title, n.summary, n.description, n.image, n.published, n.eventDate, n.location]
+    );
+  }
+
+  await db.query("DELETE FROM gallery_photos");
+  for (const [file, caption] of PHOTOS) {
+    await db.query("INSERT INTO gallery_photos (image, caption) VALUES ($1, $2)", [`${IMG}/${file}`, caption]);
+  }
+
+  await db.query("DELETE FROM nav_items");
+  for (const [i, [label, href, cta]] of MENU.entries()) {
+    await db.query(
+      "INSERT INTO nav_items (label, href, cta, highlight, display_order) VALUES ($1, $2, $3, false, $4)",
+      [label, href, cta, i + 1]
+    );
+  }
+
+  for (const [key, heading, subheading] of HEADINGS) {
+    await db.query(
+      "UPDATE section_headings SET heading=$2, subheading=$3, updated_at=now() WHERE section_key=$1",
+      [key, heading, subheading]
+    );
+  }
+
+  // Home page order. News is its own section, not a side column.
+  await db.query(
+    "UPDATE home_layout SET layout_name='custom', section_order=$1, updated_at=now()",
+    [JSON.stringify(["trustedBy", "about", "newsEvents", "gallery", "team", "map", "contactInfo", "enquiryForm"])]
+  );
+
+  for (const [modules, enabled] of [[OFF, false], [ON, true]]) {
+    for (const name of modules) {
+      await db.query(
+        `INSERT INTO module_settings (module_name, enabled) VALUES ($1, $2)
+         ON CONFLICT (module_name) DO UPDATE SET enabled=$2, updated_at=now()`,
+        [name, enabled]
+      );
+    }
+  }
+}
+
+async function main() {
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+  const db = await pool.connect();
+  try {
+    const { rows } = await db.query("SELECT name FROM business_info WHERE id = 1");
+    if (rows[0]?.name !== "Swap Web Suite" && !process.argv.includes("--force")) {
+      throw new Error("This database already has its own content. Run with --force to replace it.");
+    }
+    await db.query("BEGIN");
+    await load(db);
+    await db.query("COMMIT");
+    console.log("PBBA content loaded.");
+  } catch (err) {
+    await db.query("ROLLBACK").catch(() => {});
+    throw err;
+  } finally {
+    db.release();
+    await pool.end();
+  }
+}
+
+main().catch((err) => {
+  console.error(err.message);
+  process.exit(1);
+});
