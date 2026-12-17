@@ -1,5 +1,4 @@
 import SiteHeader from "@/components/SiteHeader";
-import TopBar from "@/components/TopBar";
 import SiteFooter from "@/components/SiteFooter";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import BackToTopButton from "@/components/BackToTopButton";
@@ -22,7 +21,6 @@ export default async function SiteShell({ children }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <TopBar />
       <SiteHeader
         nav={nav}
         businessName={business.name}

@@ -52,7 +52,6 @@ import { getModuleStates, isEnabled, isPublicPathEnabled } from "@/lib/plan";
 import { getHomeLayout } from "@/lib/homeLayout";
 import { TIERS } from "@/lib/planFeatures";
 import { HOW_IT_WORKS_ICONS } from "@/lib/howItWorksIcons";
-import TopBar from "@/components/TopBar";
 import CountUp from "@/components/CountUp";
 import SiteFooter from "@/components/SiteFooter";
 import ScrollToHash from "@/components/ScrollToHash";
@@ -403,10 +402,9 @@ export default async function Home({ searchParams }) {
       <VisitTracker />
 
       <ScrollToHash />
-      <TopBar />
-
       {/* COMPONENT: header-nav (required) */}
       <SiteHeader
+        overlay={isEnabled("hero", moduleStates) && heroSlides.length > 0}
         nav={filteredNav}
         businessName={business.name}
         cartEnabled={cartEnabled}

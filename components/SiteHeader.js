@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { IconChevronDown, IconMenu2, IconUserCircle } from "@tabler/icons-react";
 import Logo from "@/components/Logo";
+import { useLogoUrl } from "@/components/LogoContext";
 import CartIcon from "@/components/CartIcon";
 import SiteNavDropdown from "@/components/SiteNavDropdown";
 import { isCurrentPage, resolveNavHref } from "@/lib/navLinks";
@@ -14,6 +15,7 @@ export default function SiteHeader({
   cartEnabled = true,
   membersEnabled = true,
   footerEnabled = true,
+  overlay = false,
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileGroupOpen, setMobileGroupOpen] = useState(null);
@@ -28,6 +30,17 @@ export default function SiteHeader({
   const navItems = (nav || []).map((item) =>
     item.children ? { ...item, children: item.children.map(link) } : link(item)
   );
+  const logoUrl = useLogoUrl();
+  // Over a full-screen banner the header is see-through until the page is scrolled.
+  const scrolled = useSyncExternalStore(
+    (onChange) => {
+      window.addEventListener("scroll", onChange, { passive: true });
+      return () => window.removeEventListener("scroll", onChange);
+    },
+    () => window.scrollY > 10,
+    () => false
+  );
+  const clear = overlay && !scrolled && !menuOpen;
   // Derived, not hardcoded, so a business-name edit at /admin/business keeps this in sync —
   // e.g. "Student Welfare Association Portsmouth" -> "SWAP", alternating brand colors.
   const initials = (businessName || "")
@@ -37,8 +50,13 @@ export default function SiteHeader({
     .join("");
 
   return (
-    <header className="glass-surface sticky top-0 z-10 border-b border-border">
-      <nav className="mx-auto flex max-w-7xl flex-nowrap items-center justify-between gap-y-2 px-0.5 py-3 sm:gap-x-6 sm:px-6 sm:py-4 lg:px-4">
+    <header
+      // The negative margin pulls the banner up underneath; it matches the header's height.
+      className={`sticky top-0 z-20 border-b transition-colors duration-300 ${
+        overlay ? "-mb-[70px] sm:-mb-[78px] lg:-mb-[116px]" : ""
+      } ${clear ? "border-transparent text-white" : "glass-surface border-border"}`}
+    >
+      <nav className="mx-auto flex max-w-7xl flex-nowrap items-center justify-between gap-y-2 px-3 py-3 sm:gap-x-6 sm:px-6 sm:py-4 lg:px-4">
         <button
           type="button"
           onClick={() => {
@@ -48,21 +66,33 @@ export default function SiteHeader({
           aria-label={`${businessName} home`}
           className="flex shrink-0 cursor-pointer items-center gap-0.5 text-left sm:gap-3 lg:gap-4"
         >
-          <span className="flex h-[101px] w-[101px] shrink-0 items-center justify-center rounded-full bg-transparent lg:h-[133px] lg:w-[133px]">
-            <Logo className="h-[65px] w-[65px] text-primary lg:h-[96px] lg:w-[96px]" />
-          </span>
-          <span className="shrink-0">
-            <span className="block text-[50px] leading-none font-extrabold tracking-tight whitespace-nowrap lg:text-[100px]">
-              {initials.split("").map((letter, i) => (
-                <span key={i} className={i % 2 === 0 ? "text-primary" : "text-accent"}>
-                  {letter}
+          {/* An uploaded logo stands on its own, as it usually spells out the name already.
+              Without one, show the built-in mark beside the initials and business name. */}
+          {logoUrl ? (
+            <Logo
+              className={`h-[45px] w-auto rounded-sm lg:h-[83px] ${
+                clear ? "bg-white shadow-[0_0_0_8px_white]" : ""
+              }`}
+            />
+          ) : (
+            <>
+              <span className="flex h-[101px] w-[101px] shrink-0 items-center justify-center rounded-full bg-transparent lg:h-[133px] lg:w-[133px]">
+                <Logo className="h-[65px] w-[65px] text-primary lg:h-[96px] lg:w-[96px]" />
+              </span>
+              <span className="shrink-0">
+                <span className="block text-[50px] leading-none font-extrabold tracking-tight whitespace-nowrap lg:text-[100px]">
+                  {initials.split("").map((letter, i) => (
+                    <span key={i} className={i % 2 === 0 ? "text-primary" : "text-accent"}>
+                      {letter}
+                    </span>
+                  ))}
                 </span>
-              ))}
-            </span>
-            <span className="mt-1 block whitespace-nowrap text-[8px] leading-tight font-semibold tracking-wide text-foreground uppercase lg:text-[12px]">
-              {businessName}
-            </span>
-          </span>
+                <span className="mt-1 block whitespace-nowrap text-[8px] leading-tight font-semibold tracking-wide text-foreground uppercase lg:text-[12px]">
+                  {businessName}
+                </span>
+              </span>
+            </>
+          )}
         </button>
 
         <div className="hidden items-center gap-3 text-sm font-medium xl:flex">
@@ -105,7 +135,7 @@ export default function SiteHeader({
           {membersEnabled && (
             <a
               href="/member/login"
-              className="hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-border px-5 py-2.5 text-sm font-medium text-foreground hover:bg-surface-alt xl:inline-flex"
+              className={`hidden items-center gap-1.5 whitespace-nowrap rounded-full border px-5 py-2.5 text-sm font-medium hover:bg-surface-alt hover:text-foreground xl:inline-flex ${clear ? "border-white/60" : "border-border text-foreground"}`}
             >
               <IconUserCircle size={16} />
               Member Login
@@ -123,7 +153,7 @@ export default function SiteHeader({
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
             aria-label="Toggle menu"
-            className="rounded-lg border border-border p-2 xl:hidden"
+            className={`rounded-lg border p-2 xl:hidden ${clear ? "border-white/60" : "border-border"}`}
           >
             <IconMenu2 size={18} />
           </button>

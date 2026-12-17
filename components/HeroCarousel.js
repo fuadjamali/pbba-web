@@ -11,7 +11,7 @@ const AUTOPLAY_MS = 7000;
 // always used (see the long object-contain/object-bottom comment this was lifted from), plus a
 // video variant. `active` drives the Ken Burns pan/zoom (CSS class further down) and, for video,
 // imperative play()/pause() so only the on-screen slide's video actually decodes/plays.
-function SlideMedia({ slide, active, reducedMotion }) {
+function SlideMedia({ slide, active, reducedMotion, fit }) {
   const videoRef = useRef(null);
 
   useEffect(() => {
@@ -44,6 +44,37 @@ function SlideMedia({ slide, active, reducedMotion }) {
   }
 
   if (!slide.background_image) return null;
+
+  // With no fixed banner height the banner fills the screen. Phones and upright screens show the
+  // whole picture; wider screens fill the frame, which trims the sides a little.
+  if (fit) {
+    return (
+      <>
+        {/* A blurred copy fills whatever the whole picture leaves empty. */}
+        <img
+          src={slide.background_image}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl"
+        />
+        <picture>
+        {slide.background_image_mobile && (
+          <source media="(max-width: 639px)" srcSet={slide.background_image_mobile} />
+        )}
+        <img
+          src={slide.background_image}
+          alt=""
+          style={{ "--hero-focal": `center ${slide.focal_position ?? 50}%` }}
+          className={`relative h-full w-full sm:landscape:object-cover sm:landscape:[object-position:var(--hero-focal)] ${
+            // A phone picture is made to fill the screen; a wide one is shown whole instead.
+            slide.background_image_mobile ? "object-cover max-sm:object-center sm:object-contain sm:object-bottom" : "object-contain object-bottom"
+          }`}
+        />
+        </picture>
+      </>
+    );
+  }
+
 
   if (slide.background_image_mobile) {
     return (
@@ -136,7 +167,7 @@ export default function HeroCarousel({ slides, sectionMaxW, heightPx }) {
 
   return (
     <section
-      className="relative isolate flex items-center justify-center overflow-hidden min-h-[497px] sm:min-h-[700px]"
+      className="relative isolate flex items-center justify-center overflow-hidden min-h-svh"
       style={{ order: -1, ...(heightPx ? { height: heightPx, minHeight: heightPx } : {}) }}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -167,7 +198,7 @@ export default function HeroCarousel({ slides, sectionMaxW, heightPx }) {
             i === index ? "opacity-100" : "pointer-events-none opacity-0"
           }`}
         >
-          <SlideMedia slide={s} active={i === index} reducedMotion={reducedMotion} />
+          <SlideMedia slide={s} active={i === index} reducedMotion={reducedMotion} fit={!heightPx} />
           {/* A fixed dark scrim guarantees enough contrast for the white heading text (below)
               on ANY photo, bright/busy ones included — text was previously stamped directly on
               the raw image with nothing darkening it, a real legibility bug on high-contrast
@@ -175,6 +206,8 @@ export default function HeroCarousel({ slides, sectionMaxW, heightPx }) {
               darkening treatment, not a themed UI surface, so it stays correct across all 8
               color themes and both light/dark mode instead of following them. */}
           <div aria-hidden="true" className="absolute inset-0 bg-black/40" />
+          {/* Extra shade at the top, behind the menu that sits over the banner. */}
+          <div aria-hidden="true" className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-black/60 to-transparent" />
           {/* On top of that, the theme-color wash admins configure per-slide (Hero Slide form's
               "overlay strength") — schema, CRUD, and the admin form have supported this since
               hero slides shipped, but this render never actually applied it. Now a secondary,
@@ -186,7 +219,7 @@ export default function HeroCarousel({ slides, sectionMaxW, heightPx }) {
         </div>
       ))}
 
-      <div key={index} className={`relative mx-auto ${sectionMaxW} px-6 py-24 text-center`}>
+      <div key={index} className={`relative mx-auto w-full ${sectionMaxW} px-6 py-24 text-center`}>
         <h1
           className={`text-4xl font-extrabold tracking-tight sm:text-6xl ${heroStyle.heading} ${textAnimClass}`}
         >

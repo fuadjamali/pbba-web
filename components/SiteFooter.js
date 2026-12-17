@@ -1,6 +1,7 @@
 import { IconMail, IconMapPin, IconPhone } from "@tabler/icons-react";
 import Logo from "@/components/Logo";
 import SocialLinks from "@/components/SocialLinks";
+import { getBranding } from "@/lib/branding";
 import { getBusinessInfo } from "@/lib/businessInfo";
 import { getContactInfo } from "@/lib/contactInfo";
 import { getAllLegalPages } from "@/lib/legalPages";
@@ -17,7 +18,7 @@ const headingClass = "text-xs font-semibold uppercase tracking-wider text-gray-4
 // menu and contact columns, then copyright and legal links. Callers decide whether to show it
 // (Feature Config's "footer" switch). The band's text is the "Footer" entry in Section Text.
 export default async function SiteFooter({ style }) {
-  const [business, { footer }, social, legalPages, contact, navTree, states] = await Promise.all([
+  const [business, { footer }, social, legalPages, contact, navTree, states, branding] = await Promise.all([
     getBusinessInfo(),
     getSectionHeadings(),
     getSocialSettings(),
@@ -25,6 +26,7 @@ export default async function SiteFooter({ style }) {
     getContactInfo(),
     getNavTree(),
     getModuleStates(),
+    getBranding(),
   ]);
   const whatsappHref = getWhatsappHref(social, social.footer_whatsapp_message || social.whatsapp_message);
   const publishedLegalPages = legalPages.filter((p) => p.enabled);
@@ -82,10 +84,17 @@ export default async function SiteFooter({ style }) {
       {/* Columns */}
       <div className="relative mx-auto grid max-w-6xl gap-10 px-6 py-14 text-sm sm:grid-cols-2 lg:grid-cols-3">
         <div>
-          <p className="flex items-center gap-2 text-lg font-bold">
-            <Logo className="h-7 w-7" />
-            {business.name}
-          </p>
+          {/* An uploaded logo stands on its own, on a white tile so dark lettering can be read. */}
+          {branding.logo_url ? (
+            <span className="inline-block rounded-lg bg-white p-3">
+              <img src={branding.logo_url} alt={business.name} className="h-[83px] w-auto" />
+            </span>
+          ) : (
+            <p className="flex items-center gap-2 text-lg font-bold">
+              <Logo className="h-7 w-7" />
+              {business.name}
+            </p>
+          )}
           {business.tagline && <p className="mt-4 text-gray-300">{business.tagline}</p>}
           {/* COMPONENT: social-links (optional) */}
           <div className="-mt-4 [&>div]:justify-start">

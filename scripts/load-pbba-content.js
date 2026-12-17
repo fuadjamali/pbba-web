@@ -109,7 +109,7 @@ async function load(db) {
       "A not-for-profit organisation supporting local businesses and economic ties between Portsmouth and Bangladesh.",
       "pbba.org.uk"]
   );
-  await db.query("UPDATE branding SET logo_url=$1, updated_at=now() WHERE id=1", [`${IMG}/pbba-logo.png`]);
+  await db.query("UPDATE branding SET logo_url=$1, updated_at=now() WHERE id=1", [`${IMG}/2020pbba-final-logo.png`]);
   await db.query("UPDATE root_alert SET enabled=false, message=$1, updated_at=now() WHERE id=1", [""]);
   await db.query(
     `UPDATE contact_info SET heading='Contact Us', subheading=$1, address=$2, phone=$3, email=$4,
@@ -130,11 +130,11 @@ async function load(db) {
 
   await db.query("DELETE FROM hero_slides");
   await db.query(
-    `INSERT INTO hero_slides (display_order, heading, subheading, media_type, background_image,
+    `INSERT INTO hero_slides (display_order, heading, subheading, media_type, background_image, background_image_mobile,
        primary_cta_label, primary_cta_href, secondary_cta_label, secondary_cta_href)
-     VALUES (1, $1, $2, 'image', $3, 'Join PBBA', '#enquiry', 'Learn more', '#about')`,
+     VALUES (1, $1, $2, 'image', $3, $4, 'Join PBBA', '#enquiry', 'Learn more', '#about')`,
     ["Our Mission", "Supporting local businesses and strengthening economic ties between Portsmouth and Bangladesh.",
-      `${IMG}/spinnaker.jpg`]
+      `${IMG}/spinnaker.jpg`, `${IMG}/spinnaker-mobile.jpg`]
   );
 
   await db.query(
