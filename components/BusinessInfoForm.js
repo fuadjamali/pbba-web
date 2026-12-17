@@ -65,6 +65,36 @@ export default function BusinessInfoForm({ business }) {
         />
       </div>
 
+      <div>
+        <label className={labelClass}>Copyright line</label>
+        <p className="text-xs text-muted">
+          Shown at the bottom of every page. Leave empty for the current year and business name.
+        </p>
+        <input
+          type="text"
+          name="copyrightText"
+          maxLength={255}
+          defaultValue={business.copyright_text || ""}
+          className={fieldClass}
+        />
+      </div>
+
+      <div>
+        <label className={labelClass}>Privacy policy address</label>
+        <p className="text-xs text-muted">
+          Only if your policy is on another website. A policy published under Legal Pages is used
+          first.
+        </p>
+        <input
+          type="url"
+          name="privacyUrl"
+          maxLength={490}
+          defaultValue={business.privacy_url || ""}
+          placeholder="https://"
+          className={fieldClass}
+        />
+      </div>
+
       {state?.error && <p className="text-sm text-red-600 dark:text-red-400">{state.error}</p>}
       {state?.success && (
         <p className="text-sm text-green-600 dark:text-green-400">{state.success}</p>

@@ -10,6 +10,7 @@ const PUBLIC_ROUTES = [
   "/opengraph-image",
   "/twitter-image",
   "/membership",
+  "/join",
   "/compare-plans",
   "/privacy-policy",
   "/terms-of-service",
@@ -17,6 +18,7 @@ const PUBLIC_ROUTES = [
 const PUBLIC_PREFIXES = [
   "/api/auth",
   "/api/enquiries",
+  "/api/membership-applications",
   "/api/track-visit",
   "/api/verify-membership",
   "/api/upload-product-photo",
@@ -51,6 +53,7 @@ const PROTECTED_ROUTES = [
   "/admin/admin-text",
   "/admin/admin-nav",
   "/admin/enquiries",
+  "/admin/applications",
   "/admin/analytics",
   "/admin/contact",
   "/admin/social",

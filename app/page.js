@@ -1230,7 +1230,7 @@ export default async function Home({ searchParams }) {
             {/* EnquiryForm's own top-level <form> already carries mt-10 for its gap from the
                 subheading above — omitted here to avoid doubling that spacing inside the card. */}
             <div className="glass-surface rounded-2xl p-6 sm:p-8">
-              <EnquiryForm businessName={business.name} privacyHref={publishedLegalPages.some((p) => p.slug === "privacy-policy") ? "/privacy-policy" : null} />
+              <EnquiryForm businessName={business.name} privacyHref={publishedLegalPages.some((p) => p.slug === "privacy-policy") ? "/privacy-policy" : business.privacy_url} />
             </div>
           </div>
         </section>

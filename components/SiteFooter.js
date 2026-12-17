@@ -30,8 +30,18 @@ export default async function SiteFooter({ style }) {
   ]);
   const whatsappHref = getWhatsappHref(social, social.footer_whatsapp_message || social.whatsapp_message);
   const publishedLegalPages = legalPages.filter((p) => p.enabled);
+  const externalPrivacy = publishedLegalPages.some((p) => p.slug === "privacy-policy")
+    ? null
+    : business.privacy_url;
   const offices = contact.enabled ? parseOffices(contact.offices) : [];
-  const ctaHref = isEnabled("enquiryForm", states) ? "/#enquiry" : contact.enabled ? "/#contact-info" : null;
+  const canJoin = isEnabled("joinForm", states);
+  const ctaHref = canJoin
+    ? "/join"
+    : isEnabled("enquiryForm", states)
+      ? "/#enquiry"
+      : contact.enabled
+        ? "/#contact-info"
+        : null;
   // The top menu flattened, without switched-off features. Section links go via the home page.
   const menu = navTree
     .flatMap((item) => item.children || [item])
@@ -64,7 +74,7 @@ export default async function SiteFooter({ style }) {
                 href={ctaHref}
                 className="shine rounded-full bg-white px-6 py-3 text-sm font-semibold text-gray-900 hover:bg-gray-200"
               >
-                Get in touch
+                {canJoin ? "Apply to join" : "Get in touch"}
               </a>
             )}
             {whatsappHref && (
@@ -155,7 +165,12 @@ export default async function SiteFooter({ style }) {
       <div className="relative border-t border-white/10">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-6 text-xs text-gray-400 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {new Date().getFullYear()} {business.name}. All rights reserved.
+            {business.copyright_text || `© ${new Date().getFullYear()} ${business.name}. All rights reserved.`}
+            {externalPrivacy && (
+              <a href={externalPrivacy} target="_blank" rel="noopener noreferrer" className="ml-3 underline hover:text-white">
+                Privacy Policy
+              </a>
+            )}
           </p>
           {publishedLegalPages.length > 0 && (
             <p className="flex gap-4">

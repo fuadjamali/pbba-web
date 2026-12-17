@@ -80,6 +80,7 @@ const GATED_ROUTES = {
 };
 
 const CORE_PUBLIC_ROUTES = [
+  "/join",
   "/",
   "/products/1",
   "/admin/login",
@@ -87,6 +88,7 @@ const CORE_PUBLIC_ROUTES = [
   "/terms-of-service",
 ];
 const CORE_ADMIN_ROUTES = [
+  "/admin/applications",
   "/admin",
   "/admin/hero",
   "/admin/section-text",

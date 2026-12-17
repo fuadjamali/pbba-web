@@ -63,6 +63,19 @@ Row of platform icon links (X, Facebook, Instagram, TikTok, etc.), each optional
   at this volume)
 - Dashboard shows unread/recent count
 
+### 1.8a Membership application form
+- `/join` (module `joinForm`) → `/api/membership-applications` → `membership_applications` table
+- Fields: registration type, company (required for a business), name, telephone, email, and a
+  required tick box for the terms. Honeypot and rate limit as on the enquiry form
+- Admin at `/admin/applications`: list and delete applications, and edit the page's heading,
+  introduction, benefits and terms (`membership_form` table). The admin page stays reachable when
+  the public form is switched off
+- While the form is on, the footer's button reads "Apply to join" and links to it
+- Separate from the Members module (`/member`, `/membership`), which is login accounts
+- No email is sent for a new application; they are only listed in the admin panel
+
+Business Info also holds an optional footer copyright line and an external privacy policy address.
+
 ### 1.9 "Site Unavailable" (401) handling
 Any route not on the explicit public/protected allowlist in `proxy.js` — or that belongs to a
 module outside the current plan tier — renders this page with a real 401 status, not a

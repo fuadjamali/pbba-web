@@ -28,6 +28,15 @@ export default async function sitemap() {
     });
   }
 
+  if (isEnabled("joinForm", moduleStates)) {
+    entries.push({
+      url: `${baseUrl}/join`,
+      lastModified: new Date(),
+      changeFrequency: "yearly",
+      priority: 0.7,
+    });
+  }
+
   if (isEnabled("products", moduleStates)) {
     const products = await getProducts();
     for (const product of products) {

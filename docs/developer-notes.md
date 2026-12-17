@@ -56,7 +56,7 @@ Cumulative — Plus includes everything Basic has, Premium includes everything P
 
 | Module | Basic | Plus | Premium |
 |---|:---:|:---:|:---:|
-| Home, about, stats, how-it-works, map, contact info, enquiry form | ✅ | ✅ | ✅ |
+| Home, about, stats, how-it-works, map, contact info, enquiry form, membership application form (`/join`) | ✅ | ✅ | ✅ |
 | Products / Portfolio (choose one at onboarding via `config/site.js`, not code-gated) | ✅ | ✅ | ✅ |
 | Blog, Gallery, News & Events | — | ✅ | ✅ |
 | Reviews, Partners strip | — | ✅ | ✅ |

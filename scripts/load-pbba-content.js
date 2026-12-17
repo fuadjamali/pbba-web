@@ -85,7 +85,7 @@ const MENU = [
   ["News & Events", "/news-events", false],
   ["Gallery", "/gallery", false],
   ["Contact", "#contact-info", false],
-  ["Join PBBA", "#enquiry", true],
+  ["Join PBBA", "/join", true],
 ];
 
 const HEADINGS = [
@@ -93,14 +93,22 @@ const HEADINGS = [
   ["team", "Our Board", "Volunteer directors supporting local business."],
   ["newsEvents", "News & Events", "Trade missions and briefings."],
   ["gallery", "Gallery", "Members and events."],
-  ["enquiryForm", "Join PBBA", "Membership is currently free. Send us your details, or ask a question."],
+  ["enquiryForm", "Get in touch", "Send us a question or a message."],
   ["map", "Find us", null],
   ["footer", "Join PBBA", "Membership is currently free."],
 ];
 
 const OFF = ["stats", "howItWorks", "products", "portfolio", "blog", "reviews", "certifications",
   "booking", "cart", "members", "visionMission", "history"];
-const ON = ["hero", "about", "partners", "team", "newsEvents", "gallery", "enquiryForm", "map", "footer"];
+const ON = ["hero", "about", "partners", "team", "newsEvents", "gallery", "enquiryForm", "joinForm", "map", "footer"];
+
+// The wording of the /join page, as on the old site.
+const JOIN = {
+  heading: "Join PBBA",
+  intro: "Membership is currently free.\n\nMembership to PBBA is open to any individual who is in a business, part of a company, organisation, educational establishment or any individual with an interest in the development and progress of Portsmouth City.\n\nMembership is not limited to those from the Bangladeshi Diaspora, or only from the Portsmouth area. The membership is extended to all community groups and to all individuals from all backgrounds, with the interest of promoting Portsmouth City and businesses.",
+  benefits: "Meet & network with different types of businesses and organisations\nPromote your business in the community increasing your reach\nInvitation to business seminars, training and conferences",
+  terms: "PBBA will hold your details on our database. PBBA will send out information, newsletters or leaflets which will promote PBBA events and workshops. From time to time PBBA may email you information on training, workshops and courses including other local and national initiatives that may be of interest to you. PBBA may also forward relevant information from other organisations, including their events and any offers, however in doing so PBBA does not take responsibility or endorse the activities that they may be promoting. It will be your individual responsibility if you choose to engage with other organisations. PBBA will not share your details with any other organisations or with a third party. You can de-register anytime by emailing us at info@pbba.org.uk",
+};
 
 async function load(db) {
   await db.query(
@@ -108,6 +116,12 @@ async function load(db) {
     ["Portsmouth Bangladesh Business Association", "Connecting business in Portsmouth and Bangladesh",
       "A not-for-profit organisation supporting local businesses and economic ties between Portsmouth and Bangladesh.",
       "pbba.org.uk"]
+  );
+  await db.query("ALTER TABLE business_info ADD COLUMN IF NOT EXISTS copyright_text VARCHAR(255)");
+  await db.query("ALTER TABLE business_info ADD COLUMN IF NOT EXISTS privacy_url VARCHAR(500)");
+  await db.query(
+    "UPDATE business_info SET copyright_text=$1, privacy_url=$2 WHERE id=1",
+    ["© Copyright 2021 – Portsmouth Bangladesh Business Association", "https://www.pbba.org.uk/privacy"]
   );
   await db.query("UPDATE branding SET logo_url=$1, updated_at=now() WHERE id=1", [`${IMG}/2020pbba-final-logo.png`]);
   await db.query("UPDATE root_alert SET enabled=false, message=$1, updated_at=now() WHERE id=1", [""]);
@@ -128,11 +142,23 @@ async function load(db) {
       "https://www.linkedin.com/company/pbba-portsmouth-bangladesh-business-association/"]
   );
 
+  // The application tables are normally made on first visit; make sure the text row's exists.
+  await db.query(
+    `CREATE TABLE IF NOT EXISTS membership_form (id INT PRIMARY KEY, heading VARCHAR(255) NOT NULL,
+       intro TEXT NOT NULL, benefits TEXT NOT NULL, terms TEXT NOT NULL,
+       updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`
+  );
+  await db.query(
+    `INSERT INTO membership_form (id, heading, intro, benefits, terms) VALUES (1, $1, $2, $3, $4)
+     ON CONFLICT (id) DO UPDATE SET heading=$1, intro=$2, benefits=$3, terms=$4, updated_at=now()`,
+    [JOIN.heading, JOIN.intro, JOIN.benefits, JOIN.terms]
+  );
+
   await db.query("DELETE FROM hero_slides");
   await db.query(
     `INSERT INTO hero_slides (display_order, heading, subheading, media_type, background_image, background_image_mobile,
        primary_cta_label, primary_cta_href, secondary_cta_label, secondary_cta_href)
-     VALUES (1, $1, $2, 'image', $3, $4, 'Join PBBA', '#enquiry', 'Learn more', '#about')`,
+     VALUES (1, $1, $2, 'image', $3, $4, 'Join PBBA', '/join', 'Learn more', '#about')`,
     ["Our Mission", "Supporting local businesses and strengthening economic ties between Portsmouth and Bangladesh.",
       `${IMG}/spinnaker.jpg`, `${IMG}/spinnaker-mobile.jpg`]
   );
