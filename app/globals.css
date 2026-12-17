@@ -297,9 +297,9 @@
   --color-border: var(--border-color);
   --color-text-muted: var(--text-muted);
   --color-footer: var(--footer);
-  --font-sans: var(--font-public-sans);
+  --font-sans: var(--font-body-face);
   --font-mono: var(--font-plex-mono);
-  --font-display: var(--font-archivo);
+  --font-display: var(--font-display-face);
 }
 
 html {
@@ -332,13 +332,63 @@ body {
   max-width: 100vw;
 }
 
-/* Headings get the display face (Archivo) site-wide — a crisp, high-clarity grotesk distinct
-   from the Public Sans body copy, so headings read with more authority without needing a
-   `font-display` class stamped on every <h1>-<h6> in every component. */
+/* Headings get the display face site-wide, so no component needs a font class on them. */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.03em;
   text-wrap: balance;
+}
+
+/* Home page type and section styles. A small coloured label over each section heading, the
+   large heading itself, and the dark bands (they use the footer colour, so every colour theme
+   gets a matching dark band). */
+.eyebrow {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.section-title {
+  font-size: clamp(2.125rem, 4vw, 3.375rem);
+  line-height: 1.05;
+  font-weight: 700;
+}
+.band-dark {
+  background: var(--footer);
+  color: #fff;
+  --band-muted: #b9c4d4;
+  --band-line: #2d3b52;
+}
+/* The red label is lifted in dark mode so small text stays readable on navy. */
+.dark .eyebrow {
+  color: #f0787d;
+}
+.band-dark .eyebrow {
+  color: #8dbbe6;
+}
+.dark .band-dark {
+  border-block: 1px solid var(--border-color);
+}
+.tile {
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    translate 0.3s ease;
+}
+@media (hover: hover) {
+  .tile:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .tile:hover .tile-text {
+    color: color-mix(in oklab, var(--primary-foreground) 85%, transparent);
+  }
+  .tile:hover .tile-icon {
+    background: rgb(255 255 255 / 0.15);
+    color: #fff;
+  }
 }
 
 /* Compensates for SiteHeader's sticky ~150px header (grew from ~69px once the SWAP wordmark

@@ -119,7 +119,7 @@ const QUOTES = [
 
 // Extra banner pictures of Bangladesh, and the "About Bangladesh" section, in the old site's words.
 const BANGLADESH_SLIDES = [
-  [2,"Trade and Investment","Promote and strengthen bilateral trade between Bangladesh and the UK and the European Community.","bd-day"],
+  [2,"Trade and Investment","Promote and strengthen bilateral trade between Bangladesh and the UK and the European Community.","bd-sunset"],
   [3,"About Bangladesh","Two times smaller than the UK but home to over 160 million people. What makes Bangladesh unique?","bd-village"],
 ];
 const BANGLADESH_TEXT = "Two times smaller than the UK but home to over 160 million people. What makes Bangladesh unique?";
@@ -170,12 +170,23 @@ async function load(db) {
   );
 
   await db.query("DELETE FROM hero_slides");
+  // The split banner's columns (lib/heroSlides.js adds them too, on first use).
+  await db.query(`
+    ALTER TABLE hero_slides
+      ADD COLUMN IF NOT EXISTS secondary_image VARCHAR(500),
+      ADD COLUMN IF NOT EXISTS badge_text VARCHAR(120),
+      ADD COLUMN IF NOT EXISTS image_caption VARCHAR(80),
+      ADD COLUMN IF NOT EXISTS secondary_caption VARCHAR(80)
+  `);
+  // First slide: Portsmouth and Dhaka side by side.
   await db.query(
     `INSERT INTO hero_slides (display_order, heading, subheading, media_type, background_image, background_image_mobile,
-       primary_cta_label, primary_cta_href, secondary_cta_label, secondary_cta_href)
-     VALUES (1, $1, $2, 'image', $3, $4, 'Join PBBA', '/join', 'Learn more', '#about')`,
-    ["Our Mission", "Supporting local businesses and strengthening economic ties between Portsmouth and Bangladesh.",
-      `${IMG}/spinnaker.jpg`, `${IMG}/spinnaker-mobile.jpg`]
+       primary_cta_label, primary_cta_href, secondary_cta_label, secondary_cta_href,
+       secondary_image, badge_text, image_caption, secondary_caption)
+     VALUES (1, $1, $2, 'image', $3, $4, 'Join PBBA', '/join', 'Learn more', '#about', $5, $6, $7, $8)`,
+    ["Portsmouth × Bangladesh", "Supporting local businesses and strengthening economic ties between Portsmouth and Bangladesh.",
+      `${IMG}/spinnaker.jpg`, `${IMG}/spinnaker-mobile.jpg`, `${IMG}/bd-day.jpg`,
+      "Membership is currently free", "Portsmouth, UK", "Dhaka, Bangladesh"]
   );
 
   for (const [order, heading, subheading, file] of BANGLADESH_SLIDES) {

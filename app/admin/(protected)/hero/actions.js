@@ -7,6 +7,7 @@ import {
   getHeroSlide,
   createHeroSlide,
   updateHeroSlide,
+  updateHeroSlideExtras,
   deleteHeroSlide,
   setHeroSlideOrder,
   toggleHeroSlideActive,
@@ -84,6 +85,22 @@ async function resolveMedia(formData, existing) {
   return { mediaType, backgroundImage, backgroundImageMobile, backgroundVideo: null };
 }
 
+// The split banner's second photo, badge and captions. A video slide keeps no second photo.
+async function saveExtras(id, formData, existing, mediaType) {
+  const uploaded = mediaType === "video" ? null : await uploadImage(formData.get("secondaryImageFile"), "hero");
+  let secondaryImage = existing?.secondary_image || null;
+  if (uploaded || mediaType === "video" || formData.get("removeSecondaryImage") === "on") {
+    await deleteImage(existing?.secondary_image);
+    secondaryImage = uploaded;
+  }
+  await updateHeroSlideExtras(id, {
+    secondaryImage,
+    badgeText: formData.get("badgeText")?.toString().trim(),
+    imageCaption: formData.get("imageCaption")?.toString().trim(),
+    secondaryCaption: formData.get("secondaryCaption")?.toString().trim(),
+  });
+}
+
 function readCommon(formData) {
   return {
     heading: formData.get("heading")?.toString().trim(),
@@ -105,7 +122,8 @@ export async function createHeroSlideAction(formData) {
   if (!heading) return;
 
   const media = await resolveMedia(formData, null);
-  await createHeroSlide({ ...readCommon(formData), ...media });
+  const created = await createHeroSlide({ ...readCommon(formData), ...media });
+  await saveExtras(created.id, formData, null, media.mediaType);
 
   refresh();
   redirect("/admin/hero");
@@ -119,6 +137,7 @@ export async function updateHeroSlideAction(id, formData) {
   const existing = await getHeroSlide(id);
   const media = await resolveMedia(formData, existing);
   await updateHeroSlide(id, { ...readCommon(formData), ...media });
+  await saveExtras(id, formData, existing, media.mediaType);
 
   refresh();
   redirect("/admin/hero");
@@ -132,6 +151,7 @@ export async function deleteHeroSlideAction(formData) {
     await deleteImage(slide.background_image);
     await deleteImage(slide.background_image_mobile);
     await deleteImage(slide.background_video);
+    await deleteImage(slide.secondary_image);
   }
   await deleteHeroSlide(id);
   refresh();

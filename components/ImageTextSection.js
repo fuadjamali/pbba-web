@@ -227,10 +227,113 @@ function FeatureList({ features, onImage }) {
 // the text-only layouts (no image, and the "behind" full-bleed one) keep their own narrower
 // max-w-4xl regardless of Fill, since a solid paragraph of body text reading edge-to-edge on a
 // wide monitor is a readability regression, not a win, unlike a two-column image+text layout.
-export default function ImageTextSection({ id, data, sectionStyle, maxW = "max-w-6xl" }) {
+// A paragraph like "We encourage TIES (Trade, Investment, Education and Sustainability), promote
+// ..." becomes a dark band with one large letter per word. Returns null when there is none.
+function parseAcronym(paragraph) {
+  const m = paragraph.match(/^(.*?)\b([A-Z]{2,8})\s*\(([^)]+)\)\s*,?\s*([\s\S]*)$/);
+  if (!m) return null;
+  const [, lead, acronym, wordList, rest] = m;
+  const words = wordList.split(/\s*,\s*|\s+and\s+/).map((w) => w.trim()).filter(Boolean);
+  if (words.length !== acronym.length) return null;
+  if (!words.every((w, i) => w[0].toUpperCase() === acronym[i])) return null;
+  const subject = lead.trim().split(/\s+/)[0] || "";
+  return {
+    lead: lead.trim(),
+    acronym,
+    words,
+    // "We encourage TIES (...), promote bilateral trade ..." → "We promote bilateral trade ..."
+    text: rest ? `${subject} ${rest.trim()}` : "",
+  };
+}
+
+// The About section's own layout: heading and introduction beside the photo, the "Label: text"
+// list as tiles underneath, and an acronym paragraph (TIES) as a dark band after the section.
+function FeatureAbout({ id, data, features, sectionStyle, maxW }) {
+  const intro = features.intro ? features.intro.split(/\n\s*\n/) : [];
+  const outro = features.outro ? features.outro.split(/\n\s*\n/) : [];
+  const acronym = outro.map(parseAcronym).find(Boolean) || null;
+  const rest = outro.filter((p) => !parseAcronym(p));
+  return (
+    <>
+      <section id={id} className="py-24" style={sectionStyle}>
+        <div className={`mx-auto ${maxW} px-5 sm:px-8`}>
+          <div className="grid items-start gap-12 lg:grid-cols-2">
+            <div data-reveal="">
+              <h2 className="section-title">{data.heading}</h2>
+              {intro.map((p, i) => (
+                <p key={i} className="mt-6 text-lg leading-relaxed text-muted">{p}</p>
+              ))}
+            </div>
+            {data.image && (
+              <div data-reveal="" className="relative">
+                <div aria-hidden="true" className="absolute -inset-4 -z-10 rounded-[36px] bg-gradient-to-br from-primary/20 to-accent/20 blur-2xl" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={data.image} alt="" className="aspect-[5/4] w-full rounded-[28px] object-cover" />
+              </div>
+            )}
+          </div>
+
+          <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {features.items.map((item, i) => {
+              const Icon = FEATURE_ICONS[i % FEATURE_ICONS.length];
+              return (
+                <div key={i} data-reveal="" className="tile flex items-start gap-4 rounded-[22px] border border-border bg-surface p-5 sm:block sm:p-7">
+                  <span className="tile-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors">
+                    <Icon size={22} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3 className="text-xl font-bold sm:mt-5">{item.label}</h3>
+                    <p className="tile-text mt-1 leading-relaxed text-muted sm:mt-2">{item.text}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {rest.map((p, i) => (
+            <p key={i} data-reveal="" className="mt-10 max-w-3xl text-lg leading-relaxed text-muted">{p}</p>
+          ))}
+        </div>
+      </section>
+
+      {acronym && (
+        <section className="band-dark py-24" style={sectionStyle}>
+          <div className={`mx-auto ${maxW} px-5 sm:px-8`}>
+            <div data-reveal="" className="flex flex-wrap items-end justify-between gap-6">
+              <h2 className="section-title max-w-2xl">
+                {acronym.lead} <span className="text-[#ff7a7f]">{acronym.acronym}</span>
+              </h2>
+              {acronym.text && <p className="max-w-md text-lg leading-relaxed text-[var(--band-muted)]">{acronym.text}</p>}
+            </div>
+            <div className="mt-14 grid border-t border-[var(--band-line)] sm:grid-cols-2 lg:grid-cols-4">
+              {acronym.words.map((word, i) => (
+                <div
+                  key={word}
+                  data-reveal=""
+                  style={{ "--reveal-delay": `${i * 0.1}s` }}
+                  className="border-b border-[var(--band-line)] py-8 pr-6 sm:border-r lg:border-b-0"
+                >
+                  <p aria-hidden="true" className="font-display text-[7.5rem] leading-[0.9] font-extrabold text-[#6ea8dc]">
+                    {acronym.acronym[i]}
+                  </p>
+                  <p className="font-display mt-4 text-2xl font-bold">{word}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
+
+export default function ImageTextSection({ id, data, sectionStyle, maxW = "max-w-6xl", variant }) {
   const missionVision = splitMissionVision(data.body);
   const timeline = missionVision ? null : parseTimeline(data.body);
   const featureList = missionVision || timeline ? null : parseFeatureList(data.body);
+  if (variant === "feature" && featureList && data.image_position !== "behind") {
+    return <FeatureAbout id={id} data={data} features={featureList} sectionStyle={sectionStyle} maxW={maxW} />;
+  }
   const wide = missionVision || timeline || featureList;
 
   if (data.image && data.image_position === "behind") {

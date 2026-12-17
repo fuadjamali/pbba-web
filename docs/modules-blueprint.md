@@ -20,6 +20,7 @@ remove it from the page entirely (and, combined with the plan system, that remov
 enforced automatically per pricing tier).
 
 - Hero: heading, subheading, primary/secondary CTA buttons (configurable label + link), admin-set banner height and per-slide picture focus
+- Hero split banner (per slide, optional): a second photo shown beside the first from `sm:` up, a small badge above the heading, and a caption over each photo. A "×" in the heading is shown in light red
 - Stats strip: up to N value/label pairs, admin-managed, display-ordered
 - "How it works": numbered step list, title + description, display-ordered
 - Trusted-by / Partners strip: active partners' logos
@@ -82,6 +83,13 @@ Business Info also holds an optional footer copyright line and an external priva
   table); heading in Section Text; position in Home Page Layout
 - Separate from customer reviews (`/leave-a-review`, `/admin/testimonials`), which are star-rated
   and moderated
+
+### 1.8b-2 Home page look
+- Fonts: Bricolage Grotesque headings, Inter body (`app/layout.js`). Shared classes in `app/globals.css`: `.eyebrow` (small red label), `.section-title` (large heading), `.band-dark` (dark band in the footer colour), `.tile` (card that turns red under the pointer)
+- Floating glass "pill" menu (`components/SiteHeader.js`)
+- About (`ImageTextSection variant="feature"`): the "Label: text" list shows as tiles; a paragraph like "We encourage TIES (Trade, Investment, Education and Sustainability), ..." becomes a dark band with one large letter per word
+- News: newest item as a large photo card. Bangladesh: dark band, "<n> million" in the text shown as a large "<n>m+"
+- The map, contact details and enquiry form share one section; the join band (membership form text) sits on top when the join form is on, and the footer then leaves out its own "Join" strip
 
 ### 1.8c About Bangladesh
 - Module `bangladesh`: heading, text, map and up to four photos in the home page's `#bangladesh`

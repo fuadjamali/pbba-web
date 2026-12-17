@@ -1,4 +1,4 @@
-import { Archivo, Public_Sans, IBM_Plex_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Inter, IBM_Plex_Mono } from "next/font/google";
 import SessionProviderWrapper from "@/components/SessionProviderWrapper";
 import ThemeScript from "@/components/ThemeScript";
 import RevealOnScroll from "@/components/RevealOnScroll";
@@ -11,17 +11,15 @@ import { getRootAlert } from "@/lib/rootAlert";
 import { getSiteUrl } from "@/lib/siteUrl";
 import "./globals.css";
 
-// Headline face — a crisp, high-clarity grotesk with no decorative curves, so headings read
-// instantly at any size. Public Sans (built for the US government's own web standards,
-// chosen specifically for legibility) carries body copy. IBM Plex Mono is reserved for
-// figures/labels — stat numbers, admin data — where a tabular, "data" feel is wanted.
-const archivo = Archivo({
-  variable: "--font-archivo",
+// Headings use Bricolage Grotesque, a modern display face that stays clear at large sizes.
+// Body text uses Inter. IBM Plex Mono is kept for figures and admin data.
+const display = Bricolage_Grotesque({
+  variable: "--font-display-face",
   subsets: ["latin"],
 });
 
-const publicSans = Public_Sans({
-  variable: "--font-public-sans",
+const body = Inter({
+  variable: "--font-body-face",
   subsets: ["latin"],
 });
 
@@ -63,7 +61,7 @@ export default async function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${archivo.variable} ${publicSans.variable} ${plexMono.variable} h-full antialiased`}
+      className={`${display.variable} ${body.variable} ${plexMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

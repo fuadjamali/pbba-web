@@ -17,7 +17,8 @@ const headingClass = "text-xs font-semibold uppercase tracking-wider text-gray-4
 // The footer of the home page and every other public page: a call-to-action band, then company,
 // menu and contact columns, then copyright and legal links. Callers decide whether to show it
 // (Feature Config's "footer" switch). The band's text is the "Footer" entry in Section Text.
-export default async function SiteFooter({ style }) {
+// `hideCallToAction`: the home page leaves out the "Join" strip when its own join band is shown.
+export default async function SiteFooter({ style, hideCallToAction = false }) {
   const [business, { footer }, social, legalPages, contact, navTree, states, branding] = await Promise.all([
     getBusinessInfo(),
     getSectionHeadings(),
@@ -62,8 +63,9 @@ export default async function SiteFooter({ style }) {
       />
 
       {/* Call to action */}
+      {!hideCallToAction && (
       <div className="relative border-b border-white/10">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-6 py-12 md:flex-row md:items-center">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-6 py-12 md:flex-row md:items-center">
           <div>
             <h2 className="text-2xl font-bold">{footer.heading}</h2>
             {footer.subheading && <p className="mt-2 text-gray-300">{footer.subheading}</p>}
@@ -91,8 +93,10 @@ export default async function SiteFooter({ style }) {
         </div>
       </div>
 
+      )}
+
       {/* Columns */}
-      <div className="relative mx-auto grid max-w-6xl gap-10 px-6 py-14 text-sm sm:grid-cols-2 lg:grid-cols-3">
+      <div className="relative mx-auto grid max-w-7xl gap-10 px-6 py-14 text-sm sm:grid-cols-2 lg:grid-cols-3">
         <div>
           {/* An uploaded logo stands on its own, on a white tile so dark lettering can be read. */}
           {branding.logo_url ? (
@@ -163,7 +167,7 @@ export default async function SiteFooter({ style }) {
 
       {/* Copyright and legal links (only pages published at /admin/legal) */}
       <div className="relative border-t border-white/10">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-6 text-xs text-gray-400 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-6 py-6 text-xs text-gray-400 sm:flex-row sm:items-center sm:justify-between">
           <p>
             {business.copyright_text || `© ${new Date().getFullYear()} ${business.name}. All rights reserved.`}
             {externalPrivacy && (

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  IconCheck,
   IconMapPin,
   IconPhone,
   IconMail,
@@ -37,6 +38,7 @@ import { getReviews } from "@/lib/reviews";
 import { getApprovedTestimonials, getTestimonialStats } from "@/lib/testimonials";
 import { getEndorsements } from "@/lib/endorsements";
 import { getBangladeshInfo } from "@/lib/bangladesh";
+import { getMembershipFormText } from "@/lib/membershipApplications";
 import { getAboutInfo } from "@/lib/aboutInfo";
 import { getVisionMissionInfo } from "@/lib/visionMissionInfo";
 import { getHistoryInfo } from "@/lib/historyInfo";
@@ -91,6 +93,42 @@ export async function generateMetadata() {
       images,
     },
   };
+}
+
+// Two initials for a board member without a photo, leaving out a title such as "Mr" or "Mrs".
+function personInitials(name) {
+  const words = (name || "").split(/\s+/).filter((w) => w && !/^(mr|mrs|ms|miss|dr|prof)\.?$/i.test(w));
+  if (words.length === 0) return "";
+  return (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : "")).toUpperCase();
+}
+const INITIAL_TONES = ["bg-primary", "bg-accent", "bg-[#0f1520] dark:bg-[#2d3b52]"];
+
+// One contact line (address, phone, email) in the contact section.
+function ContactDetail({ icon: Icon, label, children }) {
+  return (
+    <div className="flex items-start gap-4 rounded-[18px] border border-border bg-surface p-5">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+        <Icon size={20} aria-hidden="true" />
+      </span>
+      <span>
+        <span className="block text-[13px] font-semibold text-muted">{label}</span>
+        <span className="block text-foreground">{children}</span>
+      </span>
+    </div>
+  );
+}
+
+// A section's opening: with a subheading, the heading becomes a small red label over a large
+// subheading; without one, the heading itself is shown large.
+function SectionIntro({ heading, subheading }) {
+  return subheading ? (
+    <>
+      <p className="eyebrow">{heading}</p>
+      <h2 className="section-title mt-3">{subheading}</h2>
+    </>
+  ) : (
+    <h2 className="section-title">{heading}</h2>
+  );
 }
 
 export default async function Home({ searchParams }) {
@@ -179,7 +217,7 @@ export default async function Home({ searchParams }) {
   // of Fill — Contact Info and Send an Enquiry (a form/short info block, not a grid, has no
   // business spanning 1900px) and the text-only fallback inside ImageTextSection.js (About/
   // Vision/History with no image — a paragraph of body text, same reasoning).
-  const sectionMaxW = isFillWidth ? "max-w-none" : "max-w-6xl";
+  const sectionMaxW = isFillWidth ? "max-w-none" : "max-w-7xl";
   // Drops any nav item (or child of a group) whose module isn't in this deployment's plan,
   // and drops a group entirely if every one of its children got filtered out — same pattern
   // as the admin nav's filterNav in app/admin/(protected)/layout.js.
@@ -216,6 +254,7 @@ export default async function Home({ searchParams }) {
     certificationItems,
     endorsementItems,
     bangladeshInfo,
+    membershipText,
   ] = await Promise.all([
     getProducts({ category: selectedCategory || undefined }),
     getProductCategories(),
@@ -238,7 +277,17 @@ export default async function Home({ searchParams }) {
     isEnabled("certifications", moduleStates) ? getCertifications() : Promise.resolve([]),
     isEnabled("endorsements", moduleStates) ? getEndorsements() : Promise.resolve([]),
     isEnabled("bangladesh", moduleStates) ? getBangladeshInfo() : Promise.resolve(null),
+    isEnabled("joinForm", moduleStates) ? getMembershipFormText() : Promise.resolve(null),
   ]);
+  const showMap = isEnabled("map", moduleStates) && Boolean(contactInfo.address);
+  // The join band: the membership text's first line as the headline, its next paragraph below.
+  const joinParagraphs = (membershipText?.intro || "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  const joinHeadline = joinParagraphs[0] || membershipText?.heading || "";
+  const joinText = joinParagraphs[1] || "";
+  const joinBenefits = (membershipText?.benefits || "").split("\n").map((b) => b.trim()).filter(Boolean);
+  // "home to over 160 million people" → "160m", shown large in the Bangladesh section.
+  const bangladeshMillions = bangladeshInfo?.body?.match(/(\d[\d,.]*)\s*million/i);
+  const bangladeshFigure = bangladeshMillions ? `${bangladeshMillions[1]}m` : null;
 
   const footerWhatsappHref = getWhatsappHref(
     socialSettings,
@@ -494,20 +543,12 @@ export default async function Home({ searchParams }) {
       {/* COMPONENT: trusted-by (optional — live from Postgres, editable at /admin/partners;
           only status "Active" partners shown) */}
       {partnersEnabled && partnerItems.length > 0 && (
-        <section
-          id="partners"
-          className="border-b border-border bg-surface-alt py-16"
-          style={{ order: sectionOrder.trustedBy }}
-        >
-          <div className={`mx-auto ${sectionMaxW} px-6 text-center`}>
-            <p className="text-gradient-brand text-lg font-bold sm:text-xl">{partners.heading}</p>
-            {/* 3-column grid from `sm:` up (order controlled by `display_order`, admin-set);
-                one full-width card per row below that, on mobile. */}
-            <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-3">
+        <section id="partners" className="border-b border-border" style={{ order: sectionOrder.trustedBy }}>
+          <div className={`mx-auto flex flex-wrap items-center justify-between gap-x-12 gap-y-6 ${sectionMaxW} px-5 py-10 sm:px-8`}>
+            <p className="eyebrow !text-muted">{partners.heading}</p>
+            <div className="grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-6">
               {partnerItems.map((partner) => {
-                // Optional action link (admin-set, any internal path/anchor or external URL) —
-                // renders the whole card as an <a> instead of a <div> only when set, so a
-                // partner with no link stays a plain, non-interactive card.
+                // Optional link (admin-set): the logo becomes a link only when one is set.
                 const CardTag = partner.link_url ? "a" : "div";
                 const cardProps = partner.link_url
                   ? {
@@ -521,30 +562,21 @@ export default async function Home({ searchParams }) {
                   <CardTag
                     key={partner.id}
                     {...cardProps}
-                    data-reveal="" className="glass-surface shine flex w-full flex-col items-center justify-center gap-4 rounded-2xl p-3 text-center transition-transform duration-300 hover:-translate-y-1"
+                    data-reveal=""
+                    className="group flex h-20 items-center justify-center rounded-2xl border border-border bg-white px-2 sm:h-28 sm:px-6"
                   >
-                    {/* A logo fills its card and stands for the name, which stays as the image's
-                        text for screen readers. Without one, show the initial and name. */}
+                    {/* The logo stands for the name, kept as the image's text for screen readers.
+                        Logos show in grey and take their colours under the pointer. */}
                     {partner.logo ? (
-                      <div className="w-full rounded-xl bg-white">
-                        {/* Admin-editable image source — plain <img>, same reasoning as
-                            products/blog/reviews. */}
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={partner.logo}
-                          alt={partner.name}
-                          className="aspect-[2/1] w-full object-contain"
-                        />
-                      </div>
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={partner.logo}
+                        alt={partner.name}
+                        className="h-14 w-full object-contain opacity-75 sm:w-auto sm:max-w-[240px] grayscale transition duration-300 group-hover:opacity-100 group-hover:grayscale-0 sm:h-24"
+                      />
                     ) : (
-                      <>
-                        <div className="btn-glossy flex h-20 w-20 shrink-0 items-center justify-center rounded-full text-2xl font-bold text-primary-foreground">
-                          {partner.name.charAt(0)}
-                        </div>
-                        <p className="text-lg font-semibold text-foreground">{partner.name}</p>
-                      </>
+                      <span className="font-semibold text-gray-900">{partner.name}</span>
                     )}
-                    {partner.description && <p className="px-3 pb-3 text-sm text-muted">{partner.description}</p>}
                   </CardTag>
                 );
               })}
@@ -783,22 +815,19 @@ export default async function Home({ searchParams }) {
           // link off-screen to the right, since overflow-x-hidden alone only clips content
           // *within* an already-correctly-sized box, not a box that's wrong-sized to begin with.
           // An explicit width forces WebKit off that broken auto-sizing path.
-          className={`mx-auto ${sectionMaxW} w-full min-w-0 overflow-x-hidden px-6 py-20`}
+          className={`mx-auto ${sectionMaxW} w-full min-w-0 overflow-x-hidden px-5 py-24 sm:px-8`}
           style={{ order: sectionOrder.gallery }}
         >
-          <h2 className="text-3xl font-bold break-words">{gallery.heading}</h2>
-          <p className="mt-2 text-muted break-words">{gallery.subheading}</p>
-
-          <GalleryGrid photos={recentPhotos} layout="slider" />
-
-          <div className="mt-10 text-center">
-            <a
-              href="/gallery"
-              className="rounded-full border border-border px-6 py-3 text-sm font-semibold hover:bg-surface-alt"
-            >
-              View full gallery
+          <div data-reveal="" className="flex flex-wrap items-end justify-between gap-4 break-words">
+            <div>
+              <SectionIntro heading={gallery.heading} subheading={gallery.subheading} />
+            </div>
+            <a href="/gallery" className="font-semibold text-primary hover:text-primary-hover">
+              View full gallery →
             </a>
           </div>
+
+          <GalleryGrid photos={recentPhotos} layout="slider" />
         </section>
       )}
 
@@ -884,34 +913,36 @@ export default async function Home({ searchParams }) {
 
       {/* COMPONENT: endorsements (optional — quotes from named people, /admin/endorsements) */}
       {endorsementItems.length > 0 && (
-        <section
-          id="testimonials"
-          className="bg-surface-alt py-20"
-          style={{ order: sectionOrder.endorsements }}
-        >
-          <div className={`mx-auto ${sectionMaxW} px-6`}>
-            <h2 data-reveal="" className="text-center text-3xl font-bold">{sectionHeadings.endorsements.heading}</h2>
-            {sectionHeadings.endorsements.subheading && (
-              <p className="mt-2 text-center text-muted">{sectionHeadings.endorsements.subheading}</p>
-            )}
-            <div className="mt-10 flex flex-wrap justify-center gap-6">
+        <section id="testimonials" className="bg-surface-alt py-24" style={{ order: sectionOrder.endorsements }}>
+          <div className={`mx-auto ${sectionMaxW} px-5 sm:px-8`}>
+            <div data-reveal="">
+              <SectionIntro
+                heading={sectionHeadings.endorsements.heading}
+                subheading={sectionHeadings.endorsements.subheading}
+              />
+            </div>
+            <div className="mt-10 grid gap-6 md:grid-cols-2">
               {endorsementItems.map((item) => (
                 <figure
                   key={item.id}
                   data-reveal=""
-                  className="glass-surface flex w-full flex-col rounded-2xl p-8 md:w-[calc(50%-0.75rem)]"
+                  className="flex flex-col rounded-[28px] bg-surface p-8 shadow-[0_24px_60px_-36px_rgb(15_21_32/0.45)] sm:p-10"
                 >
-                  <blockquote className="flex-1 leading-relaxed text-foreground">&ldquo;{item.quote}&rdquo;</blockquote>
-                  <figcaption className="mt-6 flex items-center gap-4">
+                  <span aria-hidden="true" className="font-display text-8xl leading-[0.6] font-extrabold text-primary">
+                    &ldquo;
+                  </span>
+                  <blockquote className="mt-6 flex-1 text-lg leading-relaxed text-foreground">{item.quote}</blockquote>
+                  <figcaption className="mt-8 flex items-center gap-4 border-t border-border pt-6">
                     {item.photo && (
                       // Admin-editable image source — plain <img>, same reasoning as products/blog.
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={item.photo} alt="" className="h-20 w-20 shrink-0 rounded-full object-cover" />
+                      <img src={item.photo} alt="" className="h-14 w-14 shrink-0 rounded-full object-cover" />
                     )}
                     <span>
-                      <span className="block text-lg font-semibold">{item.name}</span>
-                      {item.job_title && <span className="block text-sm font-medium">{item.job_title}</span>}
-                      {item.organisation && <span className="block text-sm text-muted">{item.organisation}</span>}
+                      <span className="block font-semibold">{item.name}</span>
+                      <span className="block text-sm text-muted">
+                        {[item.job_title, item.organisation].filter(Boolean).join(", ")}
+                      </span>
                     </span>
                   </figcaption>
                 </figure>
@@ -923,12 +954,21 @@ export default async function Home({ searchParams }) {
 
       {/* COMPONENT: bangladesh (optional — map, text and photos, /admin/bangladesh) */}
       {bangladeshInfo?.body && (
-        <section id="bangladesh" className="py-20" style={{ order: sectionOrder.bangladesh }}>
-          <div className={`mx-auto ${sectionMaxW} px-6`}>
-            <div className="grid items-center gap-10 md:grid-cols-2">
-              <div data-reveal="" className={bangladeshInfo.map_image ? "" : "md:col-span-2 text-center"}>
-                <h2 className="text-3xl font-bold">{bangladeshInfo.heading}</h2>
-                <p className="mt-4 whitespace-pre-line text-lg leading-relaxed text-muted">{bangladeshInfo.body}</p>
+        <section id="bangladesh" className="band-dark overflow-hidden py-24" style={{ order: sectionOrder.bangladesh }}>
+          <div className={`mx-auto ${sectionMaxW} px-5 sm:px-8`}>
+            <div className="grid items-center gap-12 md:grid-cols-2">
+              <div data-reveal="" className={bangladeshInfo.map_image ? "" : "md:col-span-2"}>
+                <h2 className="eyebrow">{bangladeshInfo.heading}</h2>
+                {/* The body's first "<number> million" becomes a large figure, e.g. "160m+". */}
+                {bangladeshFigure && (
+                  <p className="font-display mt-4 text-[clamp(5rem,11vw,10.5rem)] leading-[0.85] font-extrabold tracking-tight">
+                    {bangladeshFigure}
+                    <span className="text-[#ff7a7f]">+</span>
+                  </p>
+                )}
+                <p className="mt-6 max-w-lg text-xl leading-relaxed whitespace-pre-line text-[#e8eef6] sm:text-2xl">
+                  {bangladeshInfo.body}
+                </p>
               </div>
               {bangladeshInfo.map_image && (
                 // Admin-editable image source — plain <img>, same reasoning as products/blog.
@@ -936,16 +976,21 @@ export default async function Home({ searchParams }) {
                 <img
                   src={bangladeshInfo.map_image}
                   alt="Map of Bangladesh in the colours of its flag"
-                  className="mx-auto h-[28rem] w-full object-contain"
+                  className="mx-auto h-[22rem] w-full object-contain drop-shadow-[0_30px_60px_rgb(0_0_0/0.5)] sm:h-[28rem]"
                 />
               )}
             </div>
             {bangladeshInfo.photos.length > 0 && (
-              <div className="mt-12 grid grid-cols-2 gap-4 lg:grid-cols-4">
+              <div className="mt-16 grid grid-cols-2 gap-4 lg:grid-cols-4">
                 {bangladeshInfo.photos.map((photo) => (
-                  <div key={photo} data-reveal="" className="overflow-hidden rounded-2xl">
+                  <div key={photo} data-reveal="" className="overflow-hidden rounded-[22px]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={photo} alt="Bangladesh" loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                    <img
+                      src={photo}
+                      alt="Bangladesh"
+                      loading="lazy"
+                      className="aspect-[4/3] w-full object-cover transition duration-500 hover:scale-105"
+                    />
                   </div>
                 ))}
               </div>
@@ -1018,61 +1063,73 @@ export default async function Home({ searchParams }) {
       {!(isSidebarLayout && homeLayout.asideContent?.includes("newsEvents")) &&
         isEnabled("newsEvents", moduleStates) &&
         recentNewsEvents.length > 0 && (
-        <section id="news-events" className="py-20" style={{ order: sectionOrder.newsEvents }}>
-          <div className={`mx-auto ${sectionMaxW} px-6`}>
-            <h2 className="text-3xl font-bold">{newsEvents.heading}</h2>
-            <p className="mt-2 text-muted">{newsEvents.subheading}</p>
+        <section id="news-events" className="py-24" style={{ order: sectionOrder.newsEvents }}>
+          <div className={`mx-auto ${sectionMaxW} px-5 sm:px-8`}>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <SectionIntro heading={newsEvents.heading} subheading={newsEvents.subheading} />
+              </div>
+              <Link href="/news-events" className="font-semibold text-primary hover:text-primary-hover">
+                View all news &amp; events →
+              </Link>
+            </div>
 
-            <div className="mt-10 grid gap-8 sm:grid-cols-3">
-              {recentNewsEvents.map((item) => (
-                <a
-                  key={item.slug}
-                  href={`/news-events/${item.slug}`}
-                  data-reveal="" className="overflow-hidden rounded-xl glass-surface shine shadow-sm transition hover:shadow-md"
-                >
-                  <div className="relative aspect-video overflow-hidden bg-gray-100 dark:bg-gray-800">
+            <div className="mt-10 grid gap-6 lg:grid-cols-3">
+              {recentNewsEvents.map((item, i) => {
+                const date = new Date(item.published_date).toLocaleDateString("en-GB", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                });
+                return i === 0 ? (
+                  <a
+                    key={item.slug}
+                    href={`/news-events/${item.slug}`}
+                    data-reveal=""
+                    className="group relative isolate flex min-h-[420px] flex-col justify-end overflow-hidden rounded-[28px] bg-[#0f1520] p-7 text-white sm:min-h-[480px] sm:p-9 lg:col-span-2"
+                  >
                     {item.image && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={item.image}
-                        alt={item.title}
-                        className="h-full w-full object-cover"
+                        alt=""
+                        className="absolute inset-0 -z-10 h-full w-full object-cover transition duration-700 group-hover:scale-105"
                       />
                     )}
-                  </div>
-                  <div className="p-5">
-                    <div className="flex items-center gap-2 text-xs text-muted">
-                      <span
-                        className={`rounded-full px-2 py-0.5 font-medium ${
-                          item.type === "Event"
-                            ? "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-400"
-                            : "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400"
-                        }`}
-                      >
-                        {item.type}
-                      </span>
-                      <span>
-                        {new Date(item.published_date).toLocaleDateString(undefined, {
-                          year: "numeric",
-                          month: "long",
-                          day: "numeric",
-                        })}
-                      </span>
+                    <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-transparent via-[#0f1520]/30 to-[#0f1520]/90" />
+                    <span className="self-start rounded-full bg-primary px-3 py-1.5 text-[13px] font-semibold">
+                      {item.type} · {date}
+                    </span>
+                    <h3 className="mt-4 max-w-2xl text-3xl leading-tight font-bold sm:text-4xl">{item.title}</h3>
+                    {item.summary && <p className="mt-3 max-w-xl text-white/85">{item.summary}</p>}
+                  </a>
+                ) : (
+                  <a
+                    key={item.slug}
+                    href={`/news-events/${item.slug}`}
+                    data-reveal=""
+                    className="group flex flex-col overflow-hidden rounded-[28px] border border-border bg-surface"
+                  >
+                    <div className="aspect-[16/10] overflow-hidden bg-surface-alt">
+                      {item.image && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={item.image}
+                          alt=""
+                          className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                        />
+                      )}
                     </div>
-                    <h3 className="mt-2 text-lg font-semibold">{item.title}</h3>
-                    <p className="mt-1 text-sm text-muted">{item.summary}</p>
-                  </div>
-                </a>
-              ))}
-            </div>
-
-            <div className="mt-10 text-center">
-              <Link
-                href="/news-events"
-                className="rounded-full border border-border px-6 py-3 text-sm font-semibold hover:bg-surface-alt"
-              >
-                View all news &amp; events
-              </Link>
+                    <div className="flex flex-1 flex-col p-7">
+                      <span className="self-start rounded-full bg-surface-alt px-3 py-1.5 text-[13px] font-semibold text-accent">
+                        {item.type} · {date}
+                      </span>
+                      <h3 className="mt-4 text-2xl leading-snug font-bold">{item.title}</h3>
+                      {item.summary && <p className="mt-2 text-muted">{item.summary}</p>}
+                    </div>
+                  </a>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -1086,6 +1143,7 @@ export default async function Home({ searchParams }) {
       {isEnabled("about", moduleStates) && (
         <ImageTextSection
           id="about"
+          variant="feature"
           data={aboutInfo}
           sectionStyle={{ order: sectionOrder.about }}
           maxW={sectionMaxW}
@@ -1120,57 +1178,50 @@ export default async function Home({ searchParams }) {
           /admin/team-members; only active members from teams/members with "Show on home"
           enabled are shown here, grouped by team — the full roster lives at /team) */}
       {isEnabled("team", moduleStates) && teamGroups.length > 0 && (
-        <section id="team" className="bg-surface-alt py-20" style={{ order: sectionOrder.team }}>
-          <div className={`mx-auto ${sectionMaxW} px-6`}>
-            <h2 data-reveal="" className="text-center text-3xl font-bold">{team.heading}</h2>
-            {team.subheading && (
-              <p className="mt-2 text-center text-muted">{team.subheading}</p>
-            )}
+        <section id="team" className="py-24" style={{ order: sectionOrder.team }}>
+          <div className={`mx-auto ${sectionMaxW} px-5 sm:px-8`}>
+            <div data-reveal="" className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <SectionIntro heading={team.heading} subheading={team.subheading} />
+              </div>
+              <a href="/team" className="font-semibold text-primary hover:text-primary-hover">
+                View full team →
+              </a>
+            </div>
 
-            <div className="mt-10 space-y-12">
+            <div className="mt-12 space-y-10">
               {teamGroups.map((group) => (
                 <div key={group.id}>
-                  <h3 className="flex items-center justify-center gap-2.5 text-xl font-bold text-foreground sm:text-2xl">
-                    <span className="h-2 w-2 rounded-full bg-accent" />
-                    {group.name}
-                  </h3>
-                  <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                    {group.members.map((member) => (
+                  <h3 className="text-sm font-semibold tracking-[0.12em] text-muted uppercase">{group.name}</h3>
+                  <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
+                    {group.members.map((member, i) => (
                       <div
                         key={member.id}
-                        data-reveal="" className="glass-surface shine rounded-2xl p-6 text-center transition-transform duration-300 hover:-translate-y-1"
+                        data-reveal=""
+                        className="tile flex items-center gap-4 rounded-[22px] border border-border bg-surface p-4 sm:flex-col sm:items-start sm:gap-5 sm:p-6"
                       >
                         {member.photo ? (
-                          <img
-                            src={member.photo}
-                            alt=""
-                            className="mx-auto h-20 w-20 rounded-full object-cover ring-4 ring-primary/20"
-                          />
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={member.photo} alt="" className="h-14 w-14 shrink-0 rounded-[18px] object-cover sm:h-16 sm:w-16" />
                         ) : (
-                          <div className="btn-glossy mx-auto flex h-20 w-20 items-center justify-center rounded-full text-2xl font-bold text-primary-foreground">
-                            {nameInitial(member.name)}
-                          </div>
+                          <span
+                            aria-hidden="true"
+                            className={`font-display flex h-14 w-14 shrink-0 items-center sm:h-16 sm:w-16 justify-center rounded-[18px] text-2xl font-bold text-white ${
+                              INITIAL_TONES[i % INITIAL_TONES.length]
+                            }`}
+                          >
+                            {personInitials(member.name)}
+                          </span>
                         )}
-                        <p className="mt-4 font-semibold text-foreground">{member.name}</p>
-                        {member.title && (
-                          <p className="mt-2 inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-                            {member.title}
-                          </p>
-                        )}
+                        <span>
+                          <span className="block text-lg font-semibold">{member.name}</span>
+                          {member.title && <span className="tile-text block text-sm text-muted">{member.title}</span>}
+                        </span>
                       </div>
                     ))}
                   </div>
                 </div>
               ))}
-            </div>
-
-            <div className="mt-10 text-center">
-              <a
-                href="/team"
-                className="rounded-full border border-border px-6 py-3 text-sm font-semibold hover:bg-surface-alt"
-              >
-                View full team
-              </a>
             </div>
           </div>
         </section>
@@ -1210,106 +1261,105 @@ export default async function Home({ searchParams }) {
         </section>
       )}
 
-      {/* COMPONENT: map (optional — live-queries Google Maps with contactInfo.address, the
-          same admin-editable value shown in the Contact Us section below, rather than a
-          second independent address that could drift out of sync with it) */}
-      {isEnabled("map", moduleStates) && contactInfo.address && (
-        <section
-          className={`mx-auto ${sectionMaxW} px-6 py-20`}
-          style={{ order: sectionOrder.map }}
-        >
-          <h2 data-reveal="" className="text-center text-3xl font-bold">{map.heading}</h2>
-          <p className="mt-2 text-center text-muted">{contactInfo.address}</p>
-          <div data-reveal="" className="mt-10 aspect-16/6 w-full overflow-hidden rounded-xl glass-surface shine">
-            <iframe
-              title="Business location map"
-              className="h-full w-full grayscale"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              src={`https://www.google.com/maps?q=${encodeURIComponent(contactInfo.address)}&output=embed`}
-            />
-          </div>
-        </section>
-      )}
-
-      {/* COMPONENT: contact-info (optional — admin-editable at /admin/contact, singleton with an enable/disable toggle) */}
-      {contactInfo?.enabled && (
+      {/* COMPONENT: join band + contact (the map, the contact details and the enquiry form share
+          one section, placed where the first of the three is in the Home Page Layout; the join
+          band sits on top when the membership form is on). */}
+      {(showMap || contactInfo?.enabled || isEnabled("enquiryForm", moduleStates) || membershipText) && (
         <section
           id="contact-info"
-          className="bg-surface-alt py-20"
-          style={{ order: sectionOrder.contactInfo }}
+          className="py-24"
+          style={{ order: Math.min(...[sectionOrder.map, sectionOrder.contactInfo, sectionOrder.enquiryForm].filter((n) => n !== undefined)) }}
         >
-          <div className="mx-auto max-w-2xl px-6 text-center">
-            <h2 className="text-3xl font-bold">{contactInfo.heading}</h2>
-            {contactInfo.subheading && (
-              <p className="mt-2 text-muted">{contactInfo.subheading}</p>
+          <div className={`mx-auto ${sectionMaxW} px-5 sm:px-8`}>
+            {membershipText && (
+              <div
+                id="join"
+                data-reveal=""
+                className="relative isolate mb-24 overflow-hidden rounded-[36px] bg-primary px-6 py-12 text-white sm:px-14 sm:py-16"
+              >
+                <div aria-hidden="true" className="absolute -top-32 -right-32 -z-10 h-[26rem] w-[26rem] rounded-full border-[60px] border-white/10" />
+                <div className="flex flex-wrap items-center justify-between gap-8">
+                  <div className="max-w-3xl">
+                    <h2 className="text-[clamp(2.125rem,4.4vw,3.75rem)] leading-none font-extrabold">{joinHeadline}</h2>
+                    {joinText && <p className="mt-5 text-lg leading-relaxed text-white/85">{joinText}</p>}
+                    {joinBenefits.length > 0 && (
+                      <ul className="mt-6 grid gap-2 text-white/95 sm:grid-cols-3 sm:gap-4">
+                        {joinBenefits.map((benefit) => (
+                          <li key={benefit} className="flex gap-2 text-sm leading-snug">
+                            <IconCheck size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+                            {benefit}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                  <a
+                    href="/join"
+                    className="rounded-full bg-white px-8 py-4 text-[17px] font-bold text-primary transition hover:bg-white/90"
+                  >
+                    Apply to join →
+                  </a>
+                </div>
+              </div>
             )}
 
-            <div className="mt-10 grid gap-4 sm:grid-cols-3">
-              {parseOffices(contactInfo.offices).map((office) => (
-                <div
-                  key={office.name || office.address}
-                  data-reveal="" className="glass-surface shine flex flex-col items-center gap-2 rounded-xl p-5 text-sm"
-                >
-                  <span className="btn-glossy flex h-10 w-10 items-center justify-center rounded-full text-primary-foreground">
-                    <IconMapPin size={18} />
-                  </span>
-                  {office.name && <span className="font-semibold text-foreground">{office.name}</span>}
-                  <span className="text-foreground">{office.address}</span>
+            {(showMap || contactInfo?.enabled || isEnabled("enquiryForm", moduleStates)) && (
+              <div className="grid gap-10 lg:grid-cols-2">
+                <div data-reveal="">
+                  {contactInfo?.enabled ? (
+                    <SectionIntro heading={contactInfo.heading} subheading={contactInfo.subheading} />
+                  ) : (
+                    <SectionIntro heading={map.heading} />
+                  )}
+                  {contactInfo?.enabled && (
+                    <div className="mt-8 grid gap-3">
+                      {parseOffices(contactInfo.offices).map((office) => (
+                        <ContactDetail key={office.name || office.address} icon={IconMapPin} label={office.name || "Address"}>
+                          {office.address}
+                        </ContactDetail>
+                      ))}
+                      {contactInfo.address && parseOffices(contactInfo.offices).length === 0 && (
+                        <ContactDetail icon={IconMapPin} label="Address">{contactInfo.address}</ContactDetail>
+                      )}
+                      {contactInfo.phone && (
+                        <ContactDetail icon={IconPhone} label="Telephone">
+                          <a href={`tel:${contactInfo.phone}`} className="hover:text-primary">{contactInfo.phone}</a>
+                        </ContactDetail>
+                      )}
+                      {contactInfo.email && (
+                        <ContactDetail icon={IconMail} label="Email">
+                          <a href={`mailto:${contactInfo.email}`} className="hover:text-primary">{contactInfo.email}</a>
+                        </ContactDetail>
+                      )}
+                    </div>
+                  )}
+                  {showMap && (
+                    <div className="mt-3 aspect-[16/9] w-full overflow-hidden rounded-[22px] border border-border">
+                      <iframe
+                        title="Business location map"
+                        className="h-full w-full grayscale"
+                        loading="lazy"
+                        referrerPolicy="no-referrer-when-downgrade"
+                        src={`https://www.google.com/maps?q=${encodeURIComponent(contactInfo.address)}&output=embed`}
+                      />
+                    </div>
+                  )}
                 </div>
-              ))}
-              {contactInfo.address && parseOffices(contactInfo.offices).length === 0 && (
-                <div data-reveal="" className="glass-surface shine flex flex-col items-center gap-2 rounded-xl p-5 text-sm">
-                  <span className="btn-glossy flex h-10 w-10 items-center justify-center rounded-full text-primary-foreground">
-                    <IconMapPin size={18} />
-                  </span>
-                  <span className="text-foreground">{contactInfo.address}</span>
-                </div>
-              )}
-              {contactInfo.phone && (
-                <div data-reveal="" className="glass-surface shine flex flex-col items-center gap-2 rounded-xl p-5 text-sm">
-                  <span className="btn-glossy flex h-10 w-10 items-center justify-center rounded-full text-primary-foreground">
-                    <IconPhone size={18} />
-                  </span>
-                  <a href={`tel:${contactInfo.phone}`} className="text-foreground hover:underline">
-                    {contactInfo.phone}
-                  </a>
-                </div>
-              )}
-              {contactInfo.email && (
-                <div data-reveal="" className="glass-surface shine flex flex-col items-center gap-2 rounded-xl p-5 text-sm">
-                  <span className="btn-glossy flex h-10 w-10 items-center justify-center rounded-full text-primary-foreground">
-                    <IconMail size={18} />
-                  </span>
-                  <a
-                    href={`mailto:${contactInfo.email}`}
-                    className="text-foreground hover:underline"
+
+                {isEnabled("enquiryForm", moduleStates) && (
+                  <div
+                    id="enquiry"
+                    data-reveal=""
+                    className="self-start rounded-[28px] border border-border bg-surface p-6 shadow-[0_30px_60px_-40px_rgb(15_21_32/0.45)] sm:p-9"
                   >
-                    {contactInfo.email}
-                  </a>
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* COMPONENT: enquiry-form (optional — submits to /api/enquiries, viewable at /admin/enquiries) */}
-      {isEnabled("enquiryForm", moduleStates) && (
-        <section
-          id="enquiry"
-          className="bg-surface-alt py-20"
-          style={{ order: sectionOrder.enquiryForm }}
-        >
-          <div className="mx-auto max-w-xl px-6">
-            <h2 data-reveal="" className="text-center text-3xl font-bold">{enquiryForm.heading}</h2>
-            <p className="mt-2 text-center text-muted">{enquiryForm.subheading}</p>
-
-            {/* EnquiryForm's own top-level <form> already carries mt-10 for its gap from the
-                subheading above — omitted here to avoid doubling that spacing inside the card. */}
-            <div className="glass-surface rounded-2xl p-6 sm:p-8">
-              <EnquiryForm businessName={business.name} privacyHref={publishedLegalPages.some((p) => p.slug === "privacy-policy") ? "/privacy-policy" : business.privacy_url} />
-            </div>
+                    <h3 className="text-2xl font-bold">{enquiryForm.heading}</h3>
+                    {enquiryForm.subheading && <p className="mt-1 text-muted">{enquiryForm.subheading}</p>}
+                    {/* EnquiryForm's own <form> carries its top margin. */}
+                    <EnquiryForm businessName={business.name} privacyHref={publishedLegalPages.some((p) => p.slug === "privacy-policy") ? "/privacy-policy" : business.privacy_url} />
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </section>
       )}
@@ -1320,7 +1370,7 @@ export default async function Home({ searchParams }) {
       </div>
 
       {/* COMPONENT: contact-footer (optional — toggled from Settings → Feature Config). */}
-      {footerEnabled && <SiteFooter style={{ order: 999 }} />}
+      {footerEnabled && <SiteFooter style={{ order: 999 }} hideCallToAction={Boolean(membershipText)} />}
       </main>
 
       {/* COMPONENT: floating-whatsapp-button (optional — tied to the same "footer" toggle as

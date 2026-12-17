@@ -50,13 +50,20 @@ export default function SiteHeader({
     .join("");
 
   return (
+    // A floating "pill" menu: see-through glass over the banner, solid once the page scrolls.
+    // The negative margin pulls the banner up underneath; it matches the header's height.
     <header
-      // The negative margin pulls the banner up underneath; it matches the header's height.
-      className={`sticky top-0 z-20 border-b transition-colors duration-300 ${
-        overlay ? "-mb-[70px] sm:-mb-[78px] lg:-mb-[116px]" : ""
-      } ${clear ? "border-transparent text-white" : "glass-surface border-border"}`}
+      className={`pointer-events-none sticky top-0 z-20 px-3 py-3 sm:px-6 sm:py-4 ${
+        overlay ? "-mb-[88px] sm:-mb-[96px] lg:-mb-[106px]" : ""
+      }`}
     >
-      <nav className="mx-auto flex max-w-7xl flex-nowrap items-center justify-between gap-y-2 px-3 py-3 sm:gap-x-6 sm:px-6 sm:py-4 lg:px-4">
+      <nav
+        className={`pointer-events-auto mx-auto flex max-w-7xl flex-nowrap items-center justify-between gap-x-4 rounded-full border py-2 pr-2 pl-2 backdrop-blur-xl transition-colors duration-300 sm:pl-3 ${
+          clear
+            ? "border-white/25 bg-white/10 text-white"
+            : "border-border bg-surface/85 text-foreground shadow-[0_12px_32px_-16px_rgb(15_21_32/0.35)]"
+        }`}
+      >
         <button
           type="button"
           onClick={() => {
@@ -69,11 +76,9 @@ export default function SiteHeader({
           {/* An uploaded logo stands on its own, as it usually spells out the name already.
               Without one, show the built-in mark beside the initials and business name. */}
           {logoUrl ? (
-            <Logo
-              className={`h-[45px] w-auto rounded-sm lg:h-[83px] ${
-                clear ? "bg-white shadow-[0_0_0_8px_white]" : "dark:bg-white dark:shadow-[0_0_0_8px_white]"
-              }`}
-            />
+            <span className="flex rounded-full bg-white px-3 py-1.5 lg:px-4">
+              <Logo className="h-[34px] w-auto lg:h-[44px]" />
+            </span>
           ) : (
             <>
               <span className="flex h-[101px] w-[101px] shrink-0 items-center justify-center rounded-full bg-transparent lg:h-[133px] lg:w-[133px]">
@@ -95,7 +100,7 @@ export default function SiteHeader({
           )}
         </button>
 
-        <div className="hidden items-center gap-3 text-sm font-medium xl:flex">
+        <div className="hidden items-center gap-6 text-[15px] font-medium xl:flex">
           {navItems.map((item) =>
             item.children ? (
               <SiteNavDropdown key={item.label} label={item.label} items={item.children} />
@@ -103,7 +108,7 @@ export default function SiteHeader({
               <a
                 key={item.href}
                 href={item.href}
-                className="btn-glossy shine whitespace-nowrap rounded-full px-5 py-2 text-primary-foreground"
+                className="whitespace-nowrap rounded-full bg-primary px-5 py-2.5 font-semibold text-primary-foreground hover:bg-primary-hover"
               >
                 {item.label}
               </a>
@@ -120,8 +125,8 @@ export default function SiteHeader({
                 key={item.href}
                 href={item.href}
                 aria-current={item.current ? "page" : undefined}
-                className={`whitespace-nowrap hover:text-accent ${
-                  item.current ? "text-accent underline decoration-2 underline-offset-8" : ""
+                className={`whitespace-nowrap transition-opacity hover:opacity-70 ${
+                  item.current ? "underline decoration-primary decoration-2 underline-offset-8" : ""
                 }`}
               >
                 {item.label}
@@ -144,7 +149,9 @@ export default function SiteHeader({
           {footerEnabled && (
             <a
               href="#contact"
-              className="btn-glossy shine hidden whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-medium text-primary-foreground xl:inline-block"
+              className={`hidden whitespace-nowrap rounded-full border px-5 py-2.5 text-[15px] font-semibold xl:inline-block ${
+                clear ? "border-white/50 hover:bg-white/15" : "border-border hover:bg-surface-alt"
+              }`}
             >
               Get in touch
             </a>
@@ -153,7 +160,7 @@ export default function SiteHeader({
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
             aria-label="Toggle menu"
-            className={`rounded-lg border p-2 xl:hidden ${clear ? "border-white/60" : "border-border"}`}
+            className={`flex h-11 w-11 items-center justify-center rounded-full border xl:hidden ${clear ? "border-white/50" : "border-border"}`}
           >
             <IconMenu2 size={18} />
           </button>
@@ -161,7 +168,7 @@ export default function SiteHeader({
       </nav>
 
       {menuOpen && (
-        <div className="border-t border-border xl:hidden">
+        <div className="pointer-events-auto mx-auto mt-2 max-w-7xl rounded-3xl border border-border bg-surface/95 text-foreground shadow-xl backdrop-blur-xl xl:hidden">
           <div className="flex flex-col gap-1 px-6 py-4 text-sm font-medium">
             {navItems.map((item) =>
               item.children ? (
@@ -202,10 +209,10 @@ export default function SiteHeader({
                   onClick={() => setMenuOpen(false)}
                   className={
                     item.cta
-                      ? "btn-glossy shine mt-2 rounded-lg px-3 py-2 text-center font-semibold text-primary-foreground"
+                      ? "mt-2 rounded-full bg-primary px-3 py-3 text-center font-semibold text-primary-foreground"
                       : item.highlight
                         ? "rounded-lg border border-accent px-3 py-2 font-semibold text-accent hover:bg-accent hover:text-white"
-                        : "rounded-lg px-3 py-2 hover:bg-surface-alt"
+                        : "rounded-xl px-3 py-3 text-base hover:bg-surface-alt"
                   }
                 >
                   {item.label}

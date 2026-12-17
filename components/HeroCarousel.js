@@ -3,9 +3,16 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
-import { TEXT_STYLE_CLASSES, OVERLAY_OPACITY_CLASSES } from "@/lib/overlaySettings";
+import { TEXT_STYLE_CLASSES } from "@/lib/overlaySettings";
 
 const AUTOPLAY_MS = 7000;
+
+// How dark the shade over the photo is, per the slide's overlay strength.
+const SCRIM_CLASSES = {
+  light: "bg-gradient-to-b from-[#0f1520]/50 via-[#0f1520]/10 to-[#0f1520]/80",
+  medium: "bg-gradient-to-b from-[#0f1520]/55 via-[#0f1520]/25 to-[#0f1520]/90",
+  dark: "bg-gradient-to-b from-[#0f1520]/70 via-[#0f1520]/45 to-[#0f1520]/95",
+};
 
 // Renders one slide's background — same image markup/reasoning app/page.js's hero section has
 // always used (see the long object-contain/object-bottom comment this was lifted from), plus a
@@ -44,6 +51,25 @@ function SlideMedia({ slide, active, reducedMotion, fit }) {
   }
 
   if (!slide.background_image) return null;
+
+  // Split banner: two photos side by side from `sm:` up, joined by a thin red line. Phones show
+  // the first photo only (its upright crop when there is one).
+  if (slide.secondary_image) {
+    return (
+      <div className="absolute inset-0 grid sm:grid-cols-2">
+        <picture>
+          {slide.background_image_mobile && (
+            <source media="(max-width: 639px)" srcSet={slide.background_image_mobile} />
+          )}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={slide.background_image} alt="" style={focalStyle} className={`h-full w-full object-cover ${kenBurnsClass}`} />
+        </picture>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={slide.secondary_image} alt="" style={focalStyle} className={`hidden h-full w-full object-cover sm:block ${kenBurnsClass}`} />
+        <div aria-hidden="true" className="absolute inset-y-0 left-1/2 hidden w-0.5 -translate-x-1/2 bg-gradient-to-b from-transparent via-primary to-transparent sm:block" />
+      </div>
+    );
+  }
 
   // With no fixed banner height the banner fills the screen. Phones and upright screens show the
   // whole picture; wider screens fill the frame, which trims the sides a little.
@@ -167,7 +193,7 @@ export default function HeroCarousel({ slides, sectionMaxW, heightPx }) {
 
   return (
     <section
-      className="relative isolate flex items-center justify-center overflow-hidden min-h-svh"
+      className="relative isolate flex min-h-svh flex-col justify-end overflow-hidden bg-footer"
       style={{ order: -1, ...(heightPx ? { height: heightPx, minHeight: heightPx } : {}) }}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -194,99 +220,82 @@ export default function HeroCarousel({ slides, sectionMaxW, heightPx }) {
         <div
           key={s.id}
           aria-hidden={i !== index}
-          className={`absolute inset-0 bg-gradient-to-br from-[#c7dcff] to-[#93b8f5] transition-opacity duration-700 ${
+          className={`absolute inset-0 bg-[#0f1520] transition-opacity duration-700 ${
             i === index ? "opacity-100" : "pointer-events-none opacity-0"
           }`}
         >
           <SlideMedia slide={s} active={i === index} reducedMotion={reducedMotion} fit={!heightPx} />
-          {/* A fixed dark scrim guarantees enough contrast for the white heading text (below)
-              on ANY photo, bright/busy ones included — text was previously stamped directly on
-              the raw image with nothing darkening it, a real legibility bug on high-contrast
-              photos. Black rather than a theme token deliberately: this is a photographic
-              darkening treatment, not a themed UI surface, so it stays correct across all 8
-              color themes and both light/dark mode instead of following them. */}
-          <div aria-hidden="true" className="absolute inset-0 bg-black/40" />
-          {/* Extra shade at the top, behind the menu that sits over the banner. */}
-          <div aria-hidden="true" className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-black/60 to-transparent" />
-          {/* On top of that, the theme-color wash admins configure per-slide (Hero Slide form's
-              "overlay strength") — schema, CRUD, and the admin form have supported this since
-              hero slides shipped, but this render never actually applied it. Now a secondary,
-              subtle brand-color tint rather than the sole contrast mechanism. */}
-          <div
-            aria-hidden="true"
-            className={`absolute inset-0 ${OVERLAY_OPACITY_CLASSES[s.overlay_strength] || OVERLAY_OPACITY_CLASSES.medium}`}
-          />
+          {/* A navy shade, darkest at the bottom where the text sits, so white text reads on any
+              photo. The slide's overlay strength picks how dark it is. Fixed colours on purpose:
+              this darkens a photo, it is not a themed surface. */}
+          <div aria-hidden="true" className={`absolute inset-0 ${SCRIM_CLASSES[s.overlay_strength] || SCRIM_CLASSES.medium}`} />
         </div>
       ))}
 
-      <div key={index} className={`relative mx-auto w-full ${sectionMaxW} px-6 py-24 text-center`}>
-        <h1
-          className={`text-4xl font-extrabold tracking-tight sm:text-6xl ${heroStyle.heading} ${textAnimClass}`}
-        >
-          {slide.heading.includes(". ") ? (
-            <>
-              {slide.heading.slice(0, slide.heading.indexOf(". ") + 1)}
-              <br />
-              {slide.heading.slice(slide.heading.indexOf(". ") + 2)}
-            </>
-          ) : (
-            slide.heading
-          )}
-        </h1>
+      <div key={index} className={`relative mx-auto w-full ${sectionMaxW} px-5 pt-36 pb-20 sm:px-8 sm:pb-24`}>
+        {(slide.image_caption || slide.secondary_caption) && (
+          <div className="mb-7 flex justify-between gap-4 text-xs font-semibold tracking-[0.14em] text-white/85 uppercase sm:text-[13px]">
+            <span>{slide.image_caption}</span>
+            <span className="hidden sm:inline">{slide.secondary_image ? slide.secondary_caption : ""}</span>
+          </div>
+        )}
         <div className={textAnimClass}>
-          <p className={`mx-auto mt-6 max-w-2xl text-lg ${heroStyle.subheading}`}>{slide.subheading}</p>
-        </div>
-        <div className={`mt-8 flex justify-center gap-4 ${textAnimClass}`}>
-          {slide.primary_cta_label && (
-            <a
-              href={slide.primary_cta_href || "#"}
-              className="btn-glossy shine rounded-full px-6 py-3 text-sm font-semibold text-primary-foreground"
-            >
-              {slide.primary_cta_label}
-            </a>
+          {slide.badge_text && (
+            <p className="mb-5 inline-flex rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+              {slide.badge_text}
+            </p>
           )}
-          {slide.secondary_cta_label && (
-            <a
-              href={slide.secondary_cta_href || "#"}
-              className={`rounded-full border px-6 py-3 text-sm font-semibold ${heroStyle.secondaryBtn}`}
-            >
-              {slide.secondary_cta_label}
-            </a>
+          <h1
+            className={`max-w-5xl text-[clamp(2.75rem,8vw,7rem)] leading-[0.95] font-extrabold ${heroStyle.heading}`}
+          >
+            {/* A "×" in the heading (as in "Portsmouth × Bangladesh") is picked out in a light red. */}
+            {slide.heading.split(/(×)/).map((part, i) =>
+              part === "×" ? (
+                <span key={i} className="text-[#ff7a7f]">×</span>
+              ) : (
+                part
+              )
+            )}
+          </h1>
+          {slide.subheading && (
+            <p className={`mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl ${heroStyle.subheading}`}>{slide.subheading}</p>
           )}
+          <div className="mt-8 flex flex-wrap gap-3">
+            {slide.primary_cta_label && (
+              <a
+                href={slide.primary_cta_href || "#"}
+                className="rounded-full bg-primary px-7 py-4 text-[15px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+              >
+                {slide.primary_cta_label}
+              </a>
+            )}
+            {slide.secondary_cta_label && (
+              <a
+                href={slide.secondary_cta_href || "#"}
+                className={`rounded-full border px-7 py-4 text-[15px] font-semibold backdrop-blur-sm ${heroStyle.secondaryBtn}`}
+              >
+                {slide.secondary_cta_label}
+              </a>
+            )}
+          </div>
         </div>
       </div>
 
       {multi && (
         <>
-          <button
-            type="button"
-            onClick={() => goTo(index - 1)}
-            aria-label="Previous slide"
-            className={`absolute left-4 top-1/2 z-10 hidden -translate-y-1/2 rounded-full sm:block border p-2 backdrop-blur transition hover:scale-105 ${
-              heroStyle === TEXT_STYLE_CLASSES.light
-                ? "border-white/40 bg-white/10 text-white hover:bg-white/20"
-                : "border-border bg-surface/70 text-foreground hover:bg-surface-alt"
-            }`}
-          >
-            <IconChevronLeft size={20} />
-          </button>
-          <button
-            type="button"
-            onClick={() => goTo(index + 1)}
-            aria-label="Next slide"
-            className={`absolute right-4 top-1/2 z-10 hidden -translate-y-1/2 rounded-full sm:block border p-2 backdrop-blur transition hover:scale-105 ${
-              heroStyle === TEXT_STYLE_CLASSES.light
-                ? "border-white/40 bg-white/10 text-white hover:bg-white/20"
-                : "border-border bg-surface/70 text-foreground hover:bg-surface-alt"
-            }`}
-          >
-            <IconChevronRight size={20} />
-          </button>
 
           {/* Segmented progress indicator — each bar fills over the autoplay interval (paused,
               via CSS animation-play-state, whenever hover/visibility/reduced-motion has paused
               autoplay itself), and doubles as click-to-jump navigation. */}
-          <div className="absolute bottom-5 left-1/2 z-10 flex -translate-x-1/2 gap-2">
+          <div className="absolute right-5 bottom-6 z-10 flex items-center gap-2 sm:right-8">
+            <button
+              type="button"
+              onClick={() => goTo(index - 1)}
+              aria-label="Previous slide"
+              className="hidden h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-white/10 text-white backdrop-blur transition hover:bg-white/20 sm:flex"
+            >
+              <IconChevronLeft size={18} />
+            </button>
             {slides.map((s, i) => (
               <button
                 key={s.id}
@@ -315,6 +324,14 @@ export default function HeroCarousel({ slides, sectionMaxW, heightPx }) {
                 />
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => goTo(index + 1)}
+              aria-label="Next slide"
+              className="hidden h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-white/10 text-white backdrop-blur transition hover:bg-white/20 sm:flex"
+            >
+              <IconChevronRight size={18} />
+            </button>
           </div>
         </>
       )}

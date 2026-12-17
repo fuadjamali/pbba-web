@@ -51,6 +51,18 @@ export default function HeroSlideForm({ slide, action, submitLabel = "Save" }) {
       </div>
 
       <div>
+        <label className={labelClass}>Badge (optional)</label>
+        <input
+          type="text"
+          name="badgeText"
+          maxLength={120}
+          defaultValue={slide?.badge_text || ""}
+          className={fieldClass}
+        />
+        <p className="mt-1 text-xs text-muted">A short note shown in a small red label above the heading.</p>
+      </div>
+
+      <div>
         <label className={labelClass}>Background</label>
         <div className="mt-1 flex gap-2">
           <button
@@ -117,6 +129,30 @@ export default function HeroSlideForm({ slide, action, submitLabel = "Save" }) {
               Remove the mobile image (phones fall back to the background image above)
             </label>
           )}
+
+          <ImageFileInput
+            name="secondaryImageFile"
+            label="Second photo (optional)"
+            currentImage={slide?.secondary_image}
+            previewClassName="mt-2 h-32 w-full rounded-lg border border-border object-cover"
+            helpText="Shown beside the background image on wider screens, splitting the banner in two. Phones show only the first photo."
+          />
+          {slide?.secondary_image && (
+            <label className="flex items-center gap-2 text-sm text-muted">
+              <input type="checkbox" name="removeSecondaryImage" className="h-4 w-4 rounded border-border" />
+              Remove the second photo
+            </label>
+          )}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className={labelClass}>Caption for the first photo</label>
+              <input type="text" name="imageCaption" maxLength={80} defaultValue={slide?.image_caption || ""} placeholder="e.g. Portsmouth, UK" className={fieldClass} />
+            </div>
+            <div>
+              <label className={labelClass}>Caption for the second photo</label>
+              <input type="text" name="secondaryCaption" maxLength={80} defaultValue={slide?.secondary_caption || ""} placeholder="e.g. Dhaka, Bangladesh" className={fieldClass} />
+            </div>
+          </div>
         </>
       ) : (
         <>
