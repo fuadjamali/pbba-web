@@ -262,7 +262,7 @@ export default function HeroCarousel({ slides, sectionMaxW, heightPx }) {
             type="button"
             onClick={() => goTo(index - 1)}
             aria-label="Previous slide"
-            className={`absolute left-4 top-1/2 z-10 -translate-y-1/2 rounded-full border p-2 backdrop-blur transition hover:scale-105 ${
+            className={`absolute left-4 top-1/2 z-10 hidden -translate-y-1/2 rounded-full sm:block border p-2 backdrop-blur transition hover:scale-105 ${
               heroStyle === TEXT_STYLE_CLASSES.light
                 ? "border-white/40 bg-white/10 text-white hover:bg-white/20"
                 : "border-border bg-surface/70 text-foreground hover:bg-surface-alt"
@@ -274,7 +274,7 @@ export default function HeroCarousel({ slides, sectionMaxW, heightPx }) {
             type="button"
             onClick={() => goTo(index + 1)}
             aria-label="Next slide"
-            className={`absolute right-4 top-1/2 z-10 -translate-y-1/2 rounded-full border p-2 backdrop-blur transition hover:scale-105 ${
+            className={`absolute right-4 top-1/2 z-10 hidden -translate-y-1/2 rounded-full sm:block border p-2 backdrop-blur transition hover:scale-105 ${
               heroStyle === TEXT_STYLE_CLASSES.light
                 ? "border-white/40 bg-white/10 text-white hover:bg-white/20"
                 : "border-border bg-surface/70 text-foreground hover:bg-surface-alt"

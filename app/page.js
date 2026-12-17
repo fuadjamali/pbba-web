@@ -36,6 +36,7 @@ import { getSiteText } from "@/lib/siteText";
 import { getReviews } from "@/lib/reviews";
 import { getApprovedTestimonials, getTestimonialStats } from "@/lib/testimonials";
 import { getEndorsements } from "@/lib/endorsements";
+import { getBangladeshInfo } from "@/lib/bangladesh";
 import { getAboutInfo } from "@/lib/aboutInfo";
 import { getVisionMissionInfo } from "@/lib/visionMissionInfo";
 import { getHistoryInfo } from "@/lib/historyInfo";
@@ -214,6 +215,7 @@ export default async function Home({ searchParams }) {
     portfolioItems,
     certificationItems,
     endorsementItems,
+    bangladeshInfo,
   ] = await Promise.all([
     getProducts({ category: selectedCategory || undefined }),
     getProductCategories(),
@@ -235,6 +237,7 @@ export default async function Home({ searchParams }) {
     isEnabled("portfolio", moduleStates) ? getPortfolioItems() : Promise.resolve([]),
     isEnabled("certifications", moduleStates) ? getCertifications() : Promise.resolve([]),
     isEnabled("endorsements", moduleStates) ? getEndorsements() : Promise.resolve([]),
+    isEnabled("bangladesh", moduleStates) ? getBangladeshInfo() : Promise.resolve(null),
   ]);
 
   const footerWhatsappHref = getWhatsappHref(
@@ -914,6 +917,39 @@ export default async function Home({ searchParams }) {
                 </figure>
               ))}
             </div>
+          </div>
+        </section>
+      )}
+
+      {/* COMPONENT: bangladesh (optional — map, text and photos, /admin/bangladesh) */}
+      {bangladeshInfo?.body && (
+        <section id="bangladesh" className="py-20" style={{ order: sectionOrder.bangladesh }}>
+          <div className={`mx-auto ${sectionMaxW} px-6`}>
+            <div className="grid items-center gap-10 md:grid-cols-2">
+              <div data-reveal="" className={bangladeshInfo.map_image ? "" : "md:col-span-2 text-center"}>
+                <h2 className="text-3xl font-bold">{bangladeshInfo.heading}</h2>
+                <p className="mt-4 whitespace-pre-line text-lg leading-relaxed text-muted">{bangladeshInfo.body}</p>
+              </div>
+              {bangladeshInfo.map_image && (
+                // Admin-editable image source — plain <img>, same reasoning as products/blog.
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={bangladeshInfo.map_image}
+                  alt="Map of Bangladesh in the colours of its flag"
+                  className="mx-auto h-[28rem] w-full object-contain"
+                />
+              )}
+            </div>
+            {bangladeshInfo.photos.length > 0 && (
+              <div className="mt-12 grid grid-cols-2 gap-4 lg:grid-cols-4">
+                {bangladeshInfo.photos.map((photo) => (
+                  <div key={photo} data-reveal="" className="overflow-hidden rounded-2xl">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={photo} alt="Bangladesh" loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </section>
       )}

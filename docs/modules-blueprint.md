@@ -83,6 +83,10 @@ Business Info also holds an optional footer copyright line and an external priva
 - Separate from customer reviews (`/leave-a-review`, `/admin/testimonials`), which are star-rated
   and moderated
 
+### 1.8c About Bangladesh
+- Module `bangladesh`: heading, text, map and up to four photos in the home page's `#bangladesh`
+  section, managed at `/admin/bangladesh` (`bangladesh_info` table). Hidden while the text is empty
+
 ### 1.9 "Site Unavailable" (401) handling
 Any route not on the explicit public/protected allowlist in `proxy.js` — or that belongs to a
 module outside the current plan tier — renders this page with a real 401 status, not a

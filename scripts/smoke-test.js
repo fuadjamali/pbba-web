@@ -88,6 +88,7 @@ const CORE_PUBLIC_ROUTES = [
   "/terms-of-service",
 ];
 const CORE_ADMIN_ROUTES = [
+  "/admin/bangladesh",
   "/admin/endorsements",
   "/admin/applications",
   "/admin",

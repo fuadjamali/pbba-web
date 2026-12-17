@@ -101,7 +101,7 @@ const HEADINGS = [
 
 const OFF = ["stats", "howItWorks", "products", "portfolio", "blog", "reviews", "certifications",
   "booking", "cart", "members", "visionMission", "history"];
-const ON = ["hero", "about", "partners", "team", "newsEvents", "gallery", "enquiryForm", "joinForm", "endorsements", "map", "footer"];
+const ON = ["hero", "about", "partners", "team", "newsEvents", "gallery", "enquiryForm", "joinForm", "endorsements", "bangladesh", "map", "footer"];
 
 // The wording of the /join page, as on the old site.
 const JOIN = {
@@ -116,6 +116,14 @@ const QUOTES = [
   ["Joe Hall","Global Engagement Officer","University of Portsmouth","joe-hall.png","The University of Portsmouth is very pleased to support and work with the Portsmouth Bangladesh Business Association. The work to support and encourage collaborations with the Portsmouth community is something which the University actively champions and would like to take part with. This will allow not only for a great network for incoming students from Bangladesh but also to foster strong links between the community and University in ways which benefit both parties"],
   ["Mark Pembleton","Economic Growth Manager","Portsmouth City Council","mark-pembleton.png","Portsmouth City Council Economic Growth Team is delighted to be working closely with the PBBA to boost the existing very significant economic contribution the Portsmouth Bangladeshi Business community makes to the economy of Portsmouth and working jointly to realise the even greater potential it has. We are also excited to be working with the PBBA to establish a sister city link with Sylhet in Bangladesh and jointly working on education, trade and investment links and missions between our great cities and our great countries"],
 ];
+
+// Extra banner pictures of Bangladesh, and the "About Bangladesh" section, in the old site's words.
+const BANGLADESH_SLIDES = [
+  [2,"Trade and Investment","Promote and strengthen bilateral trade between Bangladesh and the UK and the European Community.","bd-day"],
+  [3,"About Bangladesh","Two times smaller than the UK but home to over 160 million people. What makes Bangladesh unique?","bd-village"],
+];
+const BANGLADESH_TEXT = "Two times smaller than the UK but home to over 160 million people. What makes Bangladesh unique?";
+const BANGLADESH_PHOTOS = ["bd-sunset.jpg","bd-buildings.jpg","bd-village-trees.jpg","city.jpg"];
 
 async function load(db) {
   await db.query(
@@ -168,6 +176,25 @@ async function load(db) {
      VALUES (1, $1, $2, 'image', $3, $4, 'Join PBBA', '/join', 'Learn more', '#about')`,
     ["Our Mission", "Supporting local businesses and strengthening economic ties between Portsmouth and Bangladesh.",
       `${IMG}/spinnaker.jpg`, `${IMG}/spinnaker-mobile.jpg`]
+  );
+
+  for (const [order, heading, subheading, file] of BANGLADESH_SLIDES) {
+    await db.query(
+      `INSERT INTO hero_slides (display_order, heading, subheading, media_type, background_image,
+         background_image_mobile, primary_cta_label, primary_cta_href, secondary_cta_label, secondary_cta_href)
+       VALUES ($1, $2, $3, 'image', $4, $5, 'Join PBBA', '/join', 'Learn more', '#bangladesh')`,
+      [order, heading, subheading, `${IMG}/${file}.jpg`, `${IMG}/${file}-mobile.jpg`]
+    );
+  }
+  await db.query(
+    `CREATE TABLE IF NOT EXISTS bangladesh_info (id INT PRIMARY KEY, heading VARCHAR(255) NOT NULL,
+       body TEXT, map_image VARCHAR(500), photos TEXT[] NOT NULL DEFAULT '{}',
+       updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`
+  );
+  await db.query(
+    `INSERT INTO bangladesh_info (id, heading, body, map_image, photos) VALUES (1, 'About Bangladesh', $1, $2, $3)
+     ON CONFLICT (id) DO UPDATE SET body=$1, map_image=$2, photos=$3, updated_at=now()`,
+    [BANGLADESH_TEXT, `${IMG}/bangladesh-map.webp`, BANGLADESH_PHOTOS.map((file) => `${IMG}/${file}`)]
   );
 
   await db.query(
@@ -252,7 +279,7 @@ async function load(db) {
   // Home page order. News is its own section, not a side column.
   await db.query(
     "UPDATE home_layout SET layout_name='custom', section_order=$1, updated_at=now()",
-    [JSON.stringify(["trustedBy", "about", "newsEvents", "endorsements", "gallery", "team", "map", "contactInfo", "enquiryForm"])]
+    [JSON.stringify(["trustedBy", "about", "newsEvents", "endorsements", "bangladesh", "gallery", "team", "map", "contactInfo", "enquiryForm"])]
   );
 
   for (const [modules, enabled] of [[OFF, false], [ON, true]]) {
